@@ -32,6 +32,12 @@ The Dishwasher also has a **START button** on its front panel now (the sneak sho
 
 All blocks face the player when placed and are crafted from iron ingots plus a vanilla machine (see `data/cc_furniture/recipes`).
 
+## Block Previews
+![Blocks](https://raw.githubusercontent.com/Browndog7912/CC-Furniture/refs/heads/main/assets/123c7891-71ba-49ca-830c-f01e28c09b6f.png)
+![Blocks](https://raw.githubusercontent.com/Browndog7912/CC-Furniture/refs/heads/main/assets/8b212288-9a95-4a4b-8c14-048715264528.png)
+![Blocks](https://raw.githubusercontent.com/Browndog7912/CC-Furniture/refs/heads/main/assets/model_preview.png)
+
+
 ## Lua API
 
 ```lua
