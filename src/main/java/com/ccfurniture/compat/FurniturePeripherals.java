@@ -44,6 +44,12 @@ public final class FurniturePeripherals {
 			(be, side) -> new BlenderPeripheral((BlenderBlockEntity) be), ModBlockEntities.BLENDER);
 		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new WaffleMakerPeripheral((WaffleMakerBlockEntity) be), ModBlockEntities.WAFFLE_MAKER);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new CeilingFanPeripheral((CeilingFanBlockEntity) be), ModBlockEntities.CEILING_FAN);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new WashingMachinePeripheral((WashingMachineBlockEntity) be), ModBlockEntities.WASHING_MACHINE);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new DrinkingFountainPeripheral((DrinkingFountainBlockEntity) be), ModBlockEntities.DRINKING_FOUNTAIN);
 	}
 
 	private FurniturePeripherals() {}

@@ -18,6 +18,11 @@ public final class ModItems {
 	public static final Item WAFFLE = Registry.register(Registries.ITEM, CCFurniture.id("waffle"),
 		new Item(new Item.Settings().food(new FoodComponent.Builder().hunger(5).saturationModifier(0.7f).build())));
 
+	public static final Item REUSABLE_WATER_BOTTLE = Registry.register(Registries.ITEM,
+		CCFurniture.id("reusable_water_bottle"), new ReusableWaterBottleItem());
+	public static final Item DISPOSABLE_WATER_BOTTLE = Registry.register(Registries.ITEM,
+		CCFurniture.id("disposable_water_bottle"), new DisposableWaterBottleItem());
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

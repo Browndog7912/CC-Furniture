@@ -59,6 +59,14 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<BedsideTableBlockEntity> BEDSIDE_TABLE = register("bedside_table",
 		FabricBlockEntityTypeBuilder.create(BedsideTableBlockEntity::new, ModBlocks.BEDSIDE_TABLE).build());
 
+	public static final BlockEntityType<CeilingFanBlockEntity> CEILING_FAN = register("ceiling_fan",
+		FabricBlockEntityTypeBuilder.create(CeilingFanBlockEntity::new, ModBlocks.CEILING_FAN).build());
+
+	public static final BlockEntityType<WashingMachineBlockEntity> WASHING_MACHINE = register("washing_machine",
+		FabricBlockEntityTypeBuilder.create(WashingMachineBlockEntity::new, ModBlocks.WASHING_MACHINE).build());
+	public static final BlockEntityType<DrinkingFountainBlockEntity> DRINKING_FOUNTAIN = register("drinking_fountain",
+		FabricBlockEntityTypeBuilder.create(DrinkingFountainBlockEntity::new, ModBlocks.DRINKING_FOUNTAIN).build());
+
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}

@@ -20,6 +20,10 @@
     "cc_furniture:collection_box",
     "cc_furniture:fan",
     "cc_furniture:desk_lamp",
-    "cc_furniture:kitchen_floor"
+    "cc_furniture:kitchen_floor",
+    "cc_furniture:ceiling_fan",
+    "cc_furniture:road_barrier",
+    "cc_furniture:washing_machine",
+    "cc_furniture:drinking_fountain"
   ]
 }

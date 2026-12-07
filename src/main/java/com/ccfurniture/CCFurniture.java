@@ -32,6 +32,8 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.OVEN);
 				entries.add(ModBlocks.GRILL);
 				entries.add(ModBlocks.DISHWASHER);
+				entries.add(ModBlocks.WASHING_MACHINE);
+				entries.add(ModBlocks.DRINKING_FOUNTAIN);
 				entries.add(ModBlocks.KITCHEN_SINK);
 				entries.add(ModBlocks.FRIDGE);
 				entries.add(ModBlocks.MICROWAVE);
@@ -44,9 +46,12 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.KITCHEN_FLOOR);
 				entries.add(ModBlocks.BEDSIDE_TABLE);
 				entries.add(ModBlocks.FAN);
+				entries.add(ModBlocks.CEILING_FAN);
 				entries.add(ModBlocks.DESK_LAMP);
 				entries.add(ModBlocks.MAILBOX);
 				entries.add(ModBlocks.COLLECTION_BOX);
+				entries.add(ModBlocks.ROAD_BARRIER);
+				entries.add(ModBlocks.TRAFFIC_CONE);
 				entries.add(ModBlocks.BLENDER);
 				entries.add(ModBlocks.WAFFLE_MAKER);
 				entries.add(ModItems.COFFEE);
@@ -54,6 +59,12 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModItems.TOAST);
 				entries.add(ModItems.SMOOTHIE);
 				entries.add(ModItems.WAFFLE);
+				entries.add(ModItems.REUSABLE_WATER_BOTTLE);
+				ItemStack fullBottle = new ItemStack(ModItems.REUSABLE_WATER_BOTTLE);
+				com.ccfurniture.item.ReusableWaterBottleItem.setDrinks(fullBottle,
+					com.ccfurniture.item.ReusableWaterBottleItem.MAX_DRINKS);
+				entries.add(fullBottle);
+				entries.add(ModItems.DISPOSABLE_WATER_BOTTLE);
 			})
 			.build());
 

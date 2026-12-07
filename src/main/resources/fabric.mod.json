@@ -4,8 +4,8 @@
   "version": "${version}",
   "name": "CC: Furniture",
   "description": "Kitchen furniture that works: Stove, Oven, Dishwasher, Kitchen Sink, Fridge, Blender, Waffle Maker and more. Every block can be controlled from a CC: Tweaked computer.",
-  "authors": ["You"],
-  "license": "MIT",
+  "authors": ["Browndog7912"],
+  "license": "GNU GENERAL PUBLIC LICENSE",
   "icon": "assets/cc_furniture/icon.png",
   "environment": "*",
   "entrypoints": {

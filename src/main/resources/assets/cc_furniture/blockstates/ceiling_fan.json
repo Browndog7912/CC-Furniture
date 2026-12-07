@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "cc_furniture:block/ceiling_fan"
+    },
+    "lit=true": {
+      "model": "cc_furniture:block/ceiling_fan_on"
+    }
+  }
+}

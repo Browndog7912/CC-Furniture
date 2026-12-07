@@ -13,6 +13,8 @@ public class CCFurnitureClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		BlockEntityRendererFactories.register(ModBlockEntities.KITCHEN_HOOD, KitchenHoodRenderer::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.FAN, FanRenderer::new);
+		BlockEntityRendererFactories.register(ModBlockEntities.CEILING_FAN, CeilingFanRenderer::new);
+		BlockEntityRendererFactories.register(ModBlockEntities.WASHING_MACHINE, WashingMachineRenderer::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.MAILBOX, MailboxScreen::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.COLLECTION_BOX, CollectionBoxScreen::new);
 		// the blender jar is translucent glass

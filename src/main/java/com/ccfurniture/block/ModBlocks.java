@@ -64,6 +64,20 @@ public final class ModBlocks {
 		new BedsideTableBlock(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1.5f, 3.0f)
 			.sounds(BlockSoundGroup.WOOD).nonOpaque()));
 
+	public static final Block CEILING_FAN = register("ceiling_fan",
+		new CeilingFanBlock(metal(MapColor.IRON_GRAY).strength(1.5f, 3.0f).nonOpaque()
+			.luminance(s -> s.get(CeilingFanBlock.LIT) ? 15 : 0)));
+	public static final Block ROAD_BARRIER = register("road_barrier",
+		new RoadBarrierBlock(metal(MapColor.ORANGE).strength(2.0f, 4.0f).nonOpaque()));
+	public static final Block TRAFFIC_CONE = register("traffic_cone",
+		new TrafficConeBlock(AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).strength(0.5f)
+			.sounds(BlockSoundGroup.WOOL).nonOpaque()));
+
+	public static final Block WASHING_MACHINE = register("washing_machine",
+		new WashingMachineBlock(metal(MapColor.WHITE).nonOpaque()));
+	public static final Block DRINKING_FOUNTAIN = register("drinking_fountain",
+		new DrinkingFountainBlock(metal(MapColor.IRON_GRAY).strength(2.0f, 4.0f).nonOpaque()));
+
 	private static Block register(String name, Block block) {
 		Registry.register(Registries.ITEM, CCFurniture.id(name), new BlockItem(block, new Item.Settings()));
 		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);
