@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=lower,on=false": {
+      "model": "cc_furniture:block/floor_lamp_lower"
+    },
+    "half=lower,on=true": {
+      "model": "cc_furniture:block/floor_lamp_lower_on"
+    },
+    "half=upper,on=false": {
+      "model": "cc_furniture:block/floor_lamp_upper"
+    },
+    "half=upper,on=true": {
+      "model": "cc_furniture:block/floor_lamp_upper_on"
+    }
+  }
+}

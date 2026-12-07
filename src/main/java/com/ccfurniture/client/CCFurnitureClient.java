@@ -15,6 +15,9 @@ public class CCFurnitureClient implements ClientModInitializer {
 		BlockEntityRendererFactories.register(ModBlockEntities.FAN, FanRenderer::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.CEILING_FAN, CeilingFanRenderer::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.WASHING_MACHINE, WashingMachineRenderer::new);
+		BlockEntityRendererFactories.register(ModBlockEntities.WALL_SHELF, WallShelfRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+			com.ccfurniture.entity.ModEntities.SEAT, SeatRenderer::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.MAILBOX, MailboxScreen::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.COLLECTION_BOX, CollectionBoxScreen::new);
 		// the blender jar is translucent glass

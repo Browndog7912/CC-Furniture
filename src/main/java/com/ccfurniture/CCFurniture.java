@@ -47,6 +47,11 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.BEDSIDE_TABLE);
 				entries.add(ModBlocks.FAN);
 				entries.add(ModBlocks.CEILING_FAN);
+				entries.add(ModBlocks.FLOOR_LAMP);
+				entries.add(ModBlocks.TOOLBOX);
+				entries.add(ModBlocks.WALL_SHELF);
+				entries.add(ModBlocks.BLINDS);
+				entries.add(ModBlocks.ARMCHAIR);
 				entries.add(ModBlocks.DESK_LAMP);
 				entries.add(ModBlocks.MAILBOX);
 				entries.add(ModBlocks.COLLECTION_BOX);
@@ -73,6 +78,7 @@ public class CCFurniture implements ModInitializer {
 		ModItems.register();
 		ModBlocks.register();
 		ModBlockEntities.register();
+		com.ccfurniture.entity.ModEntities.register();
 		com.ccfurniture.screen.ModScreenHandlers.register();
 		com.ccfurniture.mail.MailboxNetworking.register();
 

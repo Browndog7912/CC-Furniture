@@ -24,6 +24,8 @@
     "cc_furniture:ceiling_fan",
     "cc_furniture:road_barrier",
     "cc_furniture:washing_machine",
-    "cc_furniture:drinking_fountain"
+    "cc_furniture:drinking_fountain",
+    "cc_furniture:floor_lamp",
+    "cc_furniture:toolbox"
   ]
 }

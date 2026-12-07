@@ -107,5 +107,11 @@
   "message.cc_furniture.fountain_off": "The fountain is switched off.",
   "message.cc_furniture.fountain_not_thirsty": "You're not thirsty.",
   "message.cc_furniture.fountain_tan_error": "Couldn't reach Tough As Nails (see the game log).",
-  "message.cc_furniture.bottle_full": "The bottle is already full."
+  "message.cc_furniture.bottle_full": "The bottle is already full.",
+  "block.cc_furniture.floor_lamp": "Floor Lamp",
+  "block.cc_furniture.toolbox": "Toolbox",
+  "container.cc_furniture.toolbox": "Toolbox",
+  "block.cc_furniture.wall_shelf": "Wall Shelf",
+  "block.cc_furniture.blinds": "Blinds",
+  "block.cc_furniture.armchair": "Armchair"
 }

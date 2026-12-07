@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "cc_furniture:bedside_table"
+    "cc_furniture:bedside_table",
+    "cc_furniture:wall_shelf",
+    "cc_furniture:blinds",
+    "cc_furniture:armchair"
   ]
 }

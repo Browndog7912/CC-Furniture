@@ -4,6 +4,8 @@ import com.ccfurniture.CCFurniture;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -77,6 +79,27 @@ public final class ModBlocks {
 		new WashingMachineBlock(metal(MapColor.WHITE).nonOpaque()));
 	public static final Block DRINKING_FOUNTAIN = register("drinking_fountain",
 		new DrinkingFountainBlock(metal(MapColor.IRON_GRAY).strength(2.0f, 4.0f).nonOpaque()));
+
+	public static final Block FLOOR_LAMP = register("floor_lamp",
+		new FloorLampBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque()
+			.pistonBehavior(PistonBehavior.DESTROY)
+			.luminance(s -> s.get(FloorLampBlock.ON) && s.get(FloorLampBlock.HALF) == DoubleBlockHalf.UPPER ? 15 : 0)));
+	public static final Block TOOLBOX = registerToolbox("toolbox",
+		new ToolboxBlock(metal(MapColor.RED).strength(2.0f, 4.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block WALL_SHELF = register("wall_shelf",
+		new WallShelfBlock(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1.5f, 3.0f)
+			.sounds(BlockSoundGroup.WOOD).nonOpaque()));
+	public static final Block BLINDS = register("blinds",
+		new BlindsBlock(AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(1.0f, 2.0f)
+			.sounds(BlockSoundGroup.BAMBOO_WOOD).nonOpaque()));
+	public static final Block ARMCHAIR = register("armchair",
+		new ArmchairBlock(AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(1.5f, 3.0f)
+			.sounds(BlockSoundGroup.WOOD).nonOpaque()));
+
+	private static Block registerToolbox(String name, Block block) {
+		Registry.register(Registries.ITEM, CCFurniture.id(name), new com.ccfurniture.item.ToolboxItem(block));
+		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);
+	}
 
 	private static Block register(String name, Block block) {
 		Registry.register(Registries.ITEM, CCFurniture.id(name), new BlockItem(block, new Item.Settings()));

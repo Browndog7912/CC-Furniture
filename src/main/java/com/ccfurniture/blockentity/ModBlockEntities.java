@@ -67,6 +67,15 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<DrinkingFountainBlockEntity> DRINKING_FOUNTAIN = register("drinking_fountain",
 		FabricBlockEntityTypeBuilder.create(DrinkingFountainBlockEntity::new, ModBlocks.DRINKING_FOUNTAIN).build());
 
+	public static final BlockEntityType<FloorLampBlockEntity> FLOOR_LAMP = register("floor_lamp",
+		FabricBlockEntityTypeBuilder.create(FloorLampBlockEntity::new, ModBlocks.FLOOR_LAMP).build());
+	public static final BlockEntityType<ToolboxBlockEntity> TOOLBOX = register("toolbox",
+		FabricBlockEntityTypeBuilder.create(ToolboxBlockEntity::new, ModBlocks.TOOLBOX).build());
+	public static final BlockEntityType<WallShelfBlockEntity> WALL_SHELF = register("wall_shelf",
+		FabricBlockEntityTypeBuilder.create(WallShelfBlockEntity::new, ModBlocks.WALL_SHELF).build());
+	public static final BlockEntityType<BlindsBlockEntity> BLINDS = register("blinds",
+		FabricBlockEntityTypeBuilder.create(BlindsBlockEntity::new, ModBlocks.BLINDS).build());
+
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}

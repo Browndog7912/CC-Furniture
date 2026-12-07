@@ -50,6 +50,14 @@ public final class FurniturePeripherals {
 			(be, side) -> new WashingMachinePeripheral((WashingMachineBlockEntity) be), ModBlockEntities.WASHING_MACHINE);
 		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new DrinkingFountainPeripheral((DrinkingFountainBlockEntity) be), ModBlockEntities.DRINKING_FOUNTAIN);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new PowerTogglePeripheral("floor_lamp", be, com.ccfurniture.block.FloorLampBlock.ON), ModBlockEntities.FLOOR_LAMP);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new StoragePeripheral("toolbox", (SimpleContainerBlockEntity) be), ModBlockEntities.TOOLBOX);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new StoragePeripheral("wall_shelf", (SimpleContainerBlockEntity) be), ModBlockEntities.WALL_SHELF);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new BlindsPeripheral((BlindsBlockEntity) be), ModBlockEntities.BLINDS);
 	}
 
 	private FurniturePeripherals() {}
