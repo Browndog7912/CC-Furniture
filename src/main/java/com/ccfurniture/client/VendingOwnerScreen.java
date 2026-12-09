@@ -40,10 +40,10 @@ public class VendingOwnerScreen extends HandledScreen<VendingOwnerScreenHandler>
 	}
 
 	@Override
-	protected void onMouseClickedSlot(Slot slot, int slotId, int button, SlotActionType actionType) {
+	protected void onMouseClick(Slot slot, int slotId, int button, SlotActionType actionType) {
 		int column = slotId - VendingOwnerScreenHandler.PRICE_START;
 		if (column >= 0 && column < 9) selected = column;
-		super.onMouseClickedSlot(slot, slotId, button, actionType);
+		super.onMouseClick(slot, slotId, button, actionType);
 	}
 
 	@Override
