@@ -1,5 +1,9 @@
 package com.ccfurniture.blockentity;
 
+import net.minecraft.inventory.Inventory;
+import com.ccfurniture.screen.MachineScreenHandler;
+import com.ccfurniture.screen.MachineKind;
+import com.ccfurniture.screen.Machine;
 import com.ccfurniture.block.BlenderBlock;
 import com.ccfurniture.item.ModItems;
 import net.minecraft.block.BlockState;
@@ -19,7 +23,7 @@ import net.minecraft.world.World;
  * Blender: 4 slots, one fruit each. A blend (button, redstone pulse or computer) needs at least 2 fruits
  * and turns every pair of them into one Smoothie.
  */
-public class BlenderBlockEntity extends SimpleContainerBlockEntity {
+public class BlenderBlockEntity extends SimpleContainerBlockEntity implements Machine {
 	public static final int SIZE = 4;
 	public static final int CYCLE_TICKS = 60;
 
@@ -158,11 +162,24 @@ public class BlenderBlockEntity extends SimpleContainerBlockEntity {
 	}
 
 	@Override
+	public MachineKind kind() { return MachineKind.BLENDER; }
+
+	@Override
+	public Inventory machineInventory() { return this; }
+
+	@Override
+	public Status status() {
+		if (isRunning()) return Status.RUNNING;
+		return count() < 2 ? Status.NEED_ITEMS : Status.READY;
+	}
+
+	@Override
 	protected Text getContainerName() { return Text.translatable("container.cc_furniture.blender"); }
 
-	/** The blender has no GUI. */
 	@Override
-	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) { return null; }
+	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
+		return new MachineScreenHandler(syncId, playerInventory, this);
+	}
 
 	@Override
 	protected void writeNbt(NbtCompound nbt) {

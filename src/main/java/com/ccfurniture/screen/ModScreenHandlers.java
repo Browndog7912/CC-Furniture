@@ -15,6 +15,18 @@ public final class ModScreenHandlers {
 		Registries.SCREEN_HANDLER, CCFurniture.id("collection_box"),
 		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new CollectionBoxScreenHandler(syncId, inv, buf)));
 
+	public static final ScreenHandlerType<VendingShopScreenHandler> VENDING_SHOP = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("vending_shop"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new VendingShopScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<VendingOwnerScreenHandler> VENDING_OWNER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("vending_owner"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new VendingOwnerScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<MachineScreenHandler> MACHINE = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("machine"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new MachineScreenHandler(syncId, inv, buf)));
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

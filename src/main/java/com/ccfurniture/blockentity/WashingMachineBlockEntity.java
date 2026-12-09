@@ -1,12 +1,15 @@
 package com.ccfurniture.blockentity;
 
+import net.minecraft.inventory.Inventory;
+import com.ccfurniture.screen.MachineScreenHandler;
+import com.ccfurniture.screen.MachineKind;
+import com.ccfurniture.screen.Machine;
 import com.ccfurniture.block.WashingMachineBlock;
 import com.ccfurniture.util.LaundryHelper;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.screen.Generic3x3ContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -18,7 +21,7 @@ import net.minecraft.world.World;
  * Washing machine: 9 slots + a water tank (4 loads, one water bucket fills it). A cycle takes 8 seconds.
  * Start it with the START button, a redstone pulse or a computer.
  */
-public class WashingMachineBlockEntity extends SimpleContainerBlockEntity {
+public class WashingMachineBlockEntity extends SimpleContainerBlockEntity implements Machine {
 	public static final int SIZE = 9;
 	public static final int MAX_WATER = 4;
 	public static final int CYCLE_TICKS = 160;
@@ -100,11 +103,24 @@ public class WashingMachineBlockEntity extends SimpleContainerBlockEntity {
 	}
 
 	@Override
+	public MachineKind kind() { return MachineKind.WASHING_MACHINE; }
+
+	@Override
+	public Inventory machineInventory() { return this; }
+
+	@Override
+	public Status status() {
+		if (isRunning()) return Status.RUNNING;
+		if (water <= 0) return Status.NEED_WATER;
+		return isEmpty() ? Status.NEED_ITEMS : Status.READY;
+	}
+
+	@Override
 	protected Text getContainerName() { return Text.translatable("container.cc_furniture.washing_machine"); }
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new Generic3x3ContainerScreenHandler(syncId, playerInventory, this);
+		return new MachineScreenHandler(syncId, playerInventory, this);
 	}
 
 	@Override

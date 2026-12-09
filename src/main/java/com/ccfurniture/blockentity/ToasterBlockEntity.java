@@ -1,5 +1,9 @@
 package com.ccfurniture.blockentity;
 
+import net.minecraft.inventory.Inventory;
+import com.ccfurniture.screen.MachineScreenHandler;
+import com.ccfurniture.screen.MachineKind;
+import com.ccfurniture.screen.Machine;
 import com.ccfurniture.block.ToasterBlock;
 import com.ccfurniture.item.ModItems;
 import net.minecraft.block.BlockState;
@@ -18,7 +22,7 @@ import net.minecraft.world.World;
  * Toaster: 2 slots, one bread slice each. A toasting cycle (start lever, redstone pulse or computer)
  * turns the slices into toast and pops it out of the top.
  */
-public class ToasterBlockEntity extends SimpleContainerBlockEntity {
+public class ToasterBlockEntity extends SimpleContainerBlockEntity implements Machine {
 	public static final int SIZE = 2;
 	public static final int CYCLE_TICKS = 100;
 
@@ -155,11 +159,24 @@ public class ToasterBlockEntity extends SimpleContainerBlockEntity {
 	}
 
 	@Override
+	public MachineKind kind() { return MachineKind.TOASTER; }
+
+	@Override
+	public Inventory machineInventory() { return this; }
+
+	@Override
+	public Status status() {
+		if (isRunning()) return Status.RUNNING;
+		return hasBread() ? Status.READY : Status.NEED_ITEMS;
+	}
+
+	@Override
 	protected Text getContainerName() { return Text.translatable("container.cc_furniture.toaster"); }
 
-	/** The toaster has no GUI. */
 	@Override
-	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) { return null; }
+	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
+		return new MachineScreenHandler(syncId, playerInventory, this);
+	}
 
 	@Override
 	protected void writeNbt(NbtCompound nbt) {

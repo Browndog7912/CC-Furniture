@@ -1,12 +1,15 @@
 package com.ccfurniture.blockentity;
 
+import net.minecraft.inventory.Inventory;
+import com.ccfurniture.screen.MachineScreenHandler;
+import com.ccfurniture.screen.MachineKind;
+import com.ccfurniture.screen.Machine;
 import com.ccfurniture.block.DishwasherBlock;
 import com.ccfurniture.util.WashingHelper;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.screen.Generic3x3ContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -19,7 +22,7 @@ import net.minecraft.world.World;
  * A wash cycle uses 1 unit and takes 5 seconds. It strips dye from leather armor and shulker boxes
  * and removes patterns from banners. Start it with sneak + empty hand, a redstone pulse or a computer.
  */
-public class DishwasherBlockEntity extends SimpleContainerBlockEntity {
+public class DishwasherBlockEntity extends SimpleContainerBlockEntity implements Machine {
 	public static final int SIZE = 9;
 	public static final int MAX_WATER = 4;
 	public static final int CYCLE_TICKS = 100;
@@ -101,11 +104,24 @@ public class DishwasherBlockEntity extends SimpleContainerBlockEntity {
 	}
 
 	@Override
+	public MachineKind kind() { return MachineKind.DISHWASHER; }
+
+	@Override
+	public Inventory machineInventory() { return this; }
+
+	@Override
+	public Status status() {
+		if (isRunning()) return Status.RUNNING;
+		if (water <= 0) return Status.NEED_WATER;
+		return isEmpty() ? Status.NEED_ITEMS : Status.READY;
+	}
+
+	@Override
 	protected Text getContainerName() { return Text.translatable("container.cc_furniture.dishwasher"); }
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new Generic3x3ContainerScreenHandler(syncId, playerInventory, this);
+		return new MachineScreenHandler(syncId, playerInventory, this);
 	}
 
 	@Override

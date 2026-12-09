@@ -1,5 +1,6 @@
 package com.ccfurniture.block;
 
+import net.minecraft.util.ItemScatterer;
 import com.ccfurniture.blockentity.CoffeeMakerBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.util.ButtonHelper;
@@ -40,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Coffee maker with a clickable brew button.
- * Water bucket = water, cocoa beans = coffee beans, empty hand = take a cup (or show status).
+ * Water bucket = water, cocoa beans = coffee beans, anything else opens the GUI.
  */
 public class CoffeeMakerBlock extends BlockWithEntity {
 	public static final MapCodec<CoffeeMakerBlock> CODEC = createCodec(CoffeeMakerBlock::new);
@@ -135,24 +136,24 @@ public class CoffeeMakerBlock extends BlockWithEntity {
 			return ActionResult.CONSUME;
 		}
 
-		if (held.isEmpty()) {
-			ItemStack cup = cm.takeCup();
-			if (!cup.isEmpty()) {
-				player.getInventory().offerOrDrop(cup);
-				world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.5f, 1.0f);
-			} else {
-				player.sendMessage(Text.translatable("message.cc_furniture.coffee_status",
-					cm.getWater(), CoffeeMakerBlockEntity.MAX_WATER, cm.getBeans(), cm.getCups()), true);
-			}
-			return ActionResult.CONSUME;
-		}
-		return ActionResult.PASS;
+		player.openHandledScreen(cm);
+		return ActionResult.CONSUME;
 	}
 
 	@Override
 	public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
 		if (!world.isClient && world.getBlockEntity(pos) instanceof CoffeeMakerBlockEntity cm) {
 			cm.onRedstone(world.isReceivingRedstonePower(pos));
+		}
+	}
+
+	@Override
+	public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+		if (!state.isOf(newState.getBlock())) {
+			if (world.getBlockEntity(pos) instanceof CoffeeMakerBlockEntity cm) {
+				ItemScatterer.spawn(world, pos, cm.machineInventory());
+			}
+			super.onStateReplaced(state, world, pos, newState, moved);
 		}
 	}
 

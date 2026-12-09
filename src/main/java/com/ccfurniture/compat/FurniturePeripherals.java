@@ -58,6 +58,10 @@ public final class FurniturePeripherals {
 			(be, side) -> new StoragePeripheral("wall_shelf", (SimpleContainerBlockEntity) be), ModBlockEntities.WALL_SHELF);
 		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new BlindsPeripheral((BlindsBlockEntity) be), ModBlockEntities.BLINDS);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new VendingMachinePeripheral((VendingMachineBlockEntity) be), ModBlockEntities.VENDING_MACHINE);
+		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new ThermostatPeripheral((ThermostatBlockEntity) be), ModBlockEntities.THERMOSTAT);
 	}
 
 	private FurniturePeripherals() {}

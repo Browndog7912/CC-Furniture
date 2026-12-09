@@ -76,6 +76,14 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<BlindsBlockEntity> BLINDS = register("blinds",
 		FabricBlockEntityTypeBuilder.create(BlindsBlockEntity::new, ModBlocks.BLINDS).build());
 
+	public static final BlockEntityType<VendingMachineBlockEntity> VENDING_MACHINE = register("vending_machine",
+		FabricBlockEntityTypeBuilder.create(VendingMachineBlockEntity::new, ModBlocks.VENDING_MACHINE).build());
+
+	public static final BlockEntityType<ClimateUnitBlockEntity> CLIMATE_UNIT = register("climate_unit",
+		FabricBlockEntityTypeBuilder.create(ClimateUnitBlockEntity::new, ModBlocks.AIR_CONDITIONER, ModBlocks.HEATER).build());
+	public static final BlockEntityType<ThermostatBlockEntity> THERMOSTAT = register("thermostat",
+		FabricBlockEntityTypeBuilder.create(ThermostatBlockEntity::new, ModBlocks.THERMOSTAT).build());
+
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}

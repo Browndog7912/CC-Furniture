@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Blender. Right-click with a fruit (apple, sweet/glow berries, melon slice) to load the jar (up to 4),
- * empty hand takes one back, click the button on the front (or redstone / computer) to blend.
+ * anything else opens the GUI, click the button on the front (or redstone / computer) to blend.
  * Every 2 fruits make 1 Smoothie.
  */
 public class BlenderBlock extends BlockWithEntity {
@@ -131,16 +131,8 @@ public class BlenderBlock extends BlockWithEntity {
 			return ActionResult.CONSUME;
 		}
 
-		if (held.isEmpty() && !blender.isRunning()) {
-			for (int i = blender.size() - 1; i >= 0; i--) {
-				if (!blender.getStack(i).isEmpty()) {
-					player.getInventory().offerOrDrop(blender.removeStack(i));
-					world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.4f, 1.2f);
-					return ActionResult.CONSUME;
-				}
-			}
-		}
-		return ActionResult.PASS;
+		player.openHandledScreen(blender);
+		return ActionResult.CONSUME;
 	}
 
 	@Override

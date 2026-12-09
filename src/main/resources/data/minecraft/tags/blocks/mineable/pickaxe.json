@@ -26,6 +26,10 @@
     "cc_furniture:washing_machine",
     "cc_furniture:drinking_fountain",
     "cc_furniture:floor_lamp",
-    "cc_furniture:toolbox"
+    "cc_furniture:toolbox",
+    "cc_furniture:vending_machine",
+    "cc_furniture:air_conditioner",
+    "cc_furniture:heater",
+    "cc_furniture:thermostat"
   ]
 }

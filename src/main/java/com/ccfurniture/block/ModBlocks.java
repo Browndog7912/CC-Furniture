@@ -96,6 +96,18 @@ public final class ModBlocks {
 		new ArmchairBlock(AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(1.5f, 3.0f)
 			.sounds(BlockSoundGroup.WOOD).nonOpaque()));
 
+	// high blast resistance and immovable, so it can't be blown open or pushed around
+	public static final Block VENDING_MACHINE = register("vending_machine",
+		new VendingMachineBlock(metal(MapColor.RED).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+
+	public static final Block AIR_CONDITIONER = register("air_conditioner",
+		new AirConditionerBlock(metal(MapColor.WHITE).strength(2.0f, 4.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block HEATER = register("heater",
+		new HeaterBlock(metal(MapColor.BLACK).strength(2.0f, 4.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
+			.luminance(s -> s.get(ClimateUnitBlock.ON) ? 8 : 0)));
+	public static final Block THERMOSTAT = register("thermostat",
+		new ThermostatBlock(metal(MapColor.WHITE).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+
 	private static Block registerToolbox(String name, Block block) {
 		Registry.register(Registries.ITEM, CCFurniture.id(name), new com.ccfurniture.item.ToolboxItem(block));
 		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);

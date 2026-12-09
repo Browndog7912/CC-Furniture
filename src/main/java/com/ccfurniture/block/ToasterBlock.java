@@ -41,7 +41,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Toaster. Right-click with a bread slice to load it, empty hand to take slices back out,
+ * Toaster. Right-click with a bread slice to load it, anything else opens the GUI,
  * click the lever on the front to toast.
  */
 public class ToasterBlock extends BlockWithEntity {
@@ -130,16 +130,8 @@ public class ToasterBlock extends BlockWithEntity {
 			return ActionResult.CONSUME;
 		}
 
-		if (held.isEmpty()) {
-			for (int i = toaster.size() - 1; i >= 0; i--) {
-				if (!toaster.getStack(i).isEmpty()) {
-					player.getInventory().offerOrDrop(toaster.removeStack(i));
-					world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.4f, 1.2f);
-					return ActionResult.CONSUME;
-				}
-			}
-		}
-		return ActionResult.PASS;
+		player.openHandledScreen(toaster);
+		return ActionResult.CONSUME;
 	}
 
 	@Override

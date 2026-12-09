@@ -59,6 +59,10 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.TRAFFIC_CONE);
 				entries.add(ModBlocks.BLENDER);
 				entries.add(ModBlocks.WAFFLE_MAKER);
+				entries.add(ModBlocks.VENDING_MACHINE);
+				entries.add(ModBlocks.AIR_CONDITIONER);
+				entries.add(ModBlocks.HEATER);
+				entries.add(ModBlocks.THERMOSTAT);
 				entries.add(ModItems.COFFEE);
 				entries.add(ModItems.BREAD_SLICE);
 				entries.add(ModItems.TOAST);
@@ -81,6 +85,9 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.entity.ModEntities.register();
 		com.ccfurniture.screen.ModScreenHandlers.register();
 		com.ccfurniture.mail.MailboxNetworking.register();
+		com.ccfurniture.vending.VendingEvents.register();
+		com.ccfurniture.climate.ClimateLinking.register();
+		com.ccfurniture.climate.ClimateCompat.register();
 
 		if (FabricLoader.getInstance().isModLoaded("computercraft")) {
 			com.ccfurniture.compat.FurniturePeripherals.register();
