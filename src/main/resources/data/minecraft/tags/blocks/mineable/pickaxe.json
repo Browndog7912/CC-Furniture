@@ -30,6 +30,7 @@
     "cc_furniture:vending_machine",
     "cc_furniture:air_conditioner",
     "cc_furniture:heater",
-    "cc_furniture:thermostat"
+    "cc_furniture:thermostat",
+    "cc_furniture:alarm_clock"
   ]
 }
