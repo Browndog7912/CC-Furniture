@@ -3,7 +3,14 @@ package com.ccfurniture.blockentity;
 import com.ccfurniture.climate.Climate;
 import com.ccfurniture.climate.ClimateCompat;
 import net.minecraft.block.BlockState;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -39,6 +46,23 @@ public class ThermostatBlockEntity extends BlockEntity {
 	public int getUnitCount() { return units.size(); }
 	public List<BlockPos> getUnits() { return List.copyOf(units); }
 	public boolean controls(BlockPos pos) { return units.contains(pos); }
+
+	/** Opens the thermostat GUI for a player (server side). */
+	public void openGui(PlayerEntity player) {
+		ThermostatBlockEntity thermostat = this;
+		player.openHandledScreen(new ExtendedScreenHandlerFactory() {
+			@Override
+			public Text getDisplayName() { return Text.translatable("container.cc_furniture.thermostat"); }
+
+			@Override
+			public ScreenHandler createMenu(int syncId, PlayerInventory inventory, PlayerEntity user) {
+				return new com.ccfurniture.screen.ThermostatScreenHandler(syncId, inventory, thermostat);
+			}
+
+			@Override
+			public void writeScreenOpeningData(ServerPlayerEntity user, PacketByteBuf buf) {}
+		});
+	}
 
 	public void setTarget(int celsius) {
 		target = Climate.clampTarget(celsius);

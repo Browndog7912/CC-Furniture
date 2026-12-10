@@ -81,6 +81,8 @@ public final class ModBlockEntities {
 
 	public static final BlockEntityType<ClimateUnitBlockEntity> CLIMATE_UNIT = register("climate_unit",
 		FabricBlockEntityTypeBuilder.create(ClimateUnitBlockEntity::new, ModBlocks.AIR_CONDITIONER, ModBlocks.HEATER).build());
+	public static final BlockEntityType<AlarmClockBlockEntity> ALARM_CLOCK = register("alarm_clock",
+		FabricBlockEntityTypeBuilder.create(AlarmClockBlockEntity::new, ModBlocks.ALARM_CLOCK).build());
 	public static final BlockEntityType<ThermostatBlockEntity> THERMOSTAT = register("thermostat",
 		FabricBlockEntityTypeBuilder.create(ThermostatBlockEntity::new, ModBlocks.THERMOSTAT).build());
 

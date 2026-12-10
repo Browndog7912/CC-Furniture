@@ -1,6 +1,17 @@
 package com.ccfurniture.block;
 
+import com.ccfurniture.blockentity.ClockBlockEntity;
 import com.ccfurniture.blockentity.KitchenHoodBlockEntity;
+import com.ccfurniture.blockentity.ModBlockEntities;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -19,7 +30,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-/** Decorative kitchen hood (extractor). The in-game clock on its front is drawn by KitchenHoodRenderer. */
+/** Kitchen hood (extractor). The clock on its front is drawn by KitchenHoodRenderer; right-click for the clock settings. */
 public class KitchenHoodBlock extends BlockWithEntity {
 	public static final MapCodec<KitchenHoodBlock> CODEC = createCodec(KitchenHoodBlock::new);
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
@@ -74,5 +85,19 @@ public class KitchenHoodBlock extends BlockWithEntity {
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
 		return new KitchenHoodBlockEntity(pos, state);
+	}
+
+	@Nullable
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+		return world.isClient ? null : validateTicker(type, ModBlockEntities.KITCHEN_HOOD, ClockBlockEntity::tick);
+	}
+
+	@Override
+	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (world.isClient) return ActionResult.SUCCESS;
+		if (!(world.getBlockEntity(pos) instanceof ClockBlockEntity clock)) return ActionResult.PASS;
+		clock.openSettings(player, Text.translatable("container.cc_furniture.kitchen_hood"));
+		return ActionResult.CONSUME;
 	}
 }

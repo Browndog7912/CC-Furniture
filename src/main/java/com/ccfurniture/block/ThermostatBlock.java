@@ -25,7 +25,8 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Wall thermostat. Three buttons under the screen: lower (left), mode (middle), raise (right).
+ * Wall thermostat. Three buttons under the screen: lower (left), mode (middle), raise (right); clicking anywhere
+ * else on it opens the GUI.
  * Sneak + right-click starts linking (see ClimateLinking).
  */
 public class ThermostatBlock extends WallMountedBlock {
@@ -68,9 +69,11 @@ public class ThermostatBlock extends WallMountedBlock {
 		if (lower) thermostat.setTarget(thermostat.getTarget() - 1);
 		else if (raise) thermostat.setTarget(thermostat.getTarget() + 1);
 		else if (mode) thermostat.setMode(thermostat.getMode().next());
-		if (lower || raise || mode) {
-			world.playSound(null, pos, SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, SoundCategory.BLOCKS, 0.5f, 1.6f);
+		if (!lower && !raise && !mode) {
+			thermostat.openGui(player);
+			return ActionResult.CONSUME;
 		}
+		world.playSound(null, pos, SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, SoundCategory.BLOCKS, 0.5f, 1.6f);
 		player.sendMessage(Text.translatable("message.cc_furniture.thermostat_status", thermostat.getRoomCelsius(),
 			thermostat.getTarget(), Text.translatable("message.cc_furniture.thermostat_mode_" + thermostat.getMode().id()),
 			thermostat.getUnitCount()), true);

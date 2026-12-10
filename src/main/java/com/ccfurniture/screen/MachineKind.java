@@ -11,7 +11,9 @@ public enum MachineKind {
 	COFFEE_MAKER(new int[][]{{20, 35}, {52, 35}, {88, 35}}, 4, 100),
 	TOASTER(new int[][]{{44, 35}, {62, 35}}, 0, 100),
 	DISHWASHER(grid(), 4, 100),
-	WASHING_MACHINE(grid(), 4, 160);
+	WASHING_MACHINE(grid(), 4, 160),
+	/** Slots 0-1 wheat (top row), slots 2-3 eggs (bottom row). */
+	WAFFLE_MAKER(new int[][]{{62, 26}, {80, 26}, {62, 50}, {80, 50}}, 0, 120);
 
 	/** Coffee maker slot numbers. */
 	public static final int COFFEE_WATER = 0;
@@ -38,6 +40,7 @@ public enum MachineKind {
 		return switch (this) {
 			case BLENDER -> BlenderBlockEntity.isIngredient(stack);
 			case TOASTER -> stack.isOf(ModItems.BREAD_SLICE);
+			case WAFFLE_MAKER -> slot < 2 ? stack.isOf(Items.WHEAT) : stack.isOf(Items.EGG);
 			case COFFEE_MAKER -> slot == COFFEE_WATER ? stack.isOf(Items.WATER_BUCKET)
 				: slot == COFFEE_BEANS && stack.isOf(Items.COCOA_BEANS);
 			case DISHWASHER, WASHING_MACHINE -> true;
@@ -46,7 +49,7 @@ public enum MachineKind {
 
 	public int maxCount(int slot) {
 		return switch (this) {
-			case BLENDER, TOASTER -> 1;
+			case BLENDER, TOASTER, WAFFLE_MAKER -> 1;
 			case COFFEE_MAKER -> slot == COFFEE_WATER ? 1 : slot == COFFEE_BEANS ? 16 : 8;
 			case DISHWASHER, WASHING_MACHINE -> 64;
 		};

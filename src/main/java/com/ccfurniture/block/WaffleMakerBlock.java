@@ -133,16 +133,8 @@ public class WaffleMakerBlock extends BlockWithEntity {
 			return ActionResult.CONSUME;
 		}
 
-		if (held.isEmpty() && !maker.isRunning()) {
-			for (int i = maker.size() - 1; i >= 0; i--) {
-				if (!maker.getStack(i).isEmpty()) {
-					player.getInventory().offerOrDrop(maker.removeStack(i));
-					world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.4f, 1.2f);
-					return ActionResult.CONSUME;
-				}
-			}
-		}
-		return ActionResult.PASS;
+		player.openHandledScreen(maker);
+		return ActionResult.CONSUME;
 	}
 
 	@Override

@@ -63,6 +63,7 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.AIR_CONDITIONER);
 				entries.add(ModBlocks.HEATER);
 				entries.add(ModBlocks.THERMOSTAT);
+				entries.add(ModBlocks.ALARM_CLOCK);
 				entries.add(ModItems.COFFEE);
 				entries.add(ModItems.BREAD_SLICE);
 				entries.add(ModItems.TOAST);

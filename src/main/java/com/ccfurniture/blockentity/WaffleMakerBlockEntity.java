@@ -1,6 +1,10 @@
 package com.ccfurniture.blockentity;
 
 import com.ccfurniture.block.WaffleMakerBlock;
+import com.ccfurniture.screen.Machine;
+import com.ccfurniture.screen.MachineKind;
+import com.ccfurniture.screen.MachineScreenHandler;
+import net.minecraft.inventory.Inventory;
 import com.ccfurniture.item.ModItems;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ItemEntity;
@@ -19,7 +23,7 @@ import net.minecraft.world.World;
  * Waffle maker: slots 0-1 hold wheat, slots 2-3 hold eggs. Each wheat + egg pair makes one waffle
  * (so up to 2 per batch). Start with the button, a redstone pulse or a computer; the lid closes while it cooks.
  */
-public class WaffleMakerBlockEntity extends SimpleContainerBlockEntity {
+public class WaffleMakerBlockEntity extends SimpleContainerBlockEntity implements Machine {
 	public static final int SIZE = 4;
 	public static final int CYCLE_TICKS = 120;
 
@@ -164,9 +168,22 @@ public class WaffleMakerBlockEntity extends SimpleContainerBlockEntity {
 	@Override
 	protected Text getContainerName() { return Text.translatable("container.cc_furniture.waffle_maker"); }
 
-	/** The waffle maker has no GUI. */
 	@Override
-	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) { return null; }
+	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
+		return new MachineScreenHandler(syncId, playerInventory, this);
+	}
+
+	@Override
+	public MachineKind kind() { return MachineKind.WAFFLE_MAKER; }
+
+	@Override
+	public Inventory machineInventory() { return this; }
+
+	@Override
+	public Status status() {
+		if (isRunning()) return Status.RUNNING;
+		return batches() >= 1 ? Status.READY : Status.NEED_ITEMS;
+	}
 
 	@Override
 	protected void writeNbt(NbtCompound nbt) {

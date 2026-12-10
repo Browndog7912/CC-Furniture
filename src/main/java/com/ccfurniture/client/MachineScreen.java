@@ -65,6 +65,13 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 		}
 		String status = handler.getStatus().name().toLowerCase(Locale.ROOT);
 		context.drawText(textRenderer, Text.translatable("gui.cc_furniture.machine." + status), PANEL_X, 61, 0x404040, false);
+		if (handler.kind == MachineKind.WAFFLE_MAKER) {
+			String[] rows = {"wheat_row", "eggs_row"};
+			for (int i = 0; i < rows.length; i++) {
+				context.drawText(textRenderer, Text.translatable("gui.cc_furniture.machine." + rows[i]), 8,
+					handler.kind.slots[i * 2][1] + 5, 0x404040, false);
+			}
+		}
 		if (handler.kind == MachineKind.COFFEE_MAKER) {
 			String[] labels = {"water_slot", "beans_slot", "cups_slot"};
 			for (int i = 0; i < labels.length; i++) {

@@ -27,6 +27,14 @@ public final class ModScreenHandlers {
 		Registries.SCREEN_HANDLER, CCFurniture.id("machine"),
 		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new MachineScreenHandler(syncId, inv, buf)));
 
+	public static final ScreenHandlerType<AlarmClockScreenHandler> ALARM_CLOCK = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("alarm_clock"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new AlarmClockScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<ThermostatScreenHandler> THERMOSTAT = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("thermostat"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new ThermostatScreenHandler(syncId, inv, buf)));
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

@@ -61,7 +61,7 @@ public class MachineScreenHandler extends ScreenHandler {
 				@Override
 				public boolean canInsert(ItemStack stack) {
 					// no topping up a toaster or blender mid-cycle
-					boolean locked = (kind == MachineKind.TOASTER || kind == MachineKind.BLENDER)
+					boolean locked = (kind == MachineKind.TOASTER || kind == MachineKind.BLENDER || kind == MachineKind.WAFFLE_MAKER)
 						&& getStatus() == Machine.Status.RUNNING;
 					return !locked && kind.accepts(slotNumber, stack);
 				}
