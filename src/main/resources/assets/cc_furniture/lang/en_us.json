@@ -162,5 +162,13 @@
   "gui.cc_furniture.alarm_clock.hour_12": "12-hour",
   "gui.cc_furniture.alarm_clock.hour_24": "24-hour",
   "gui.cc_furniture.machine.wheat_row": "Wheat",
-  "gui.cc_furniture.machine.eggs_row": "Eggs"
+  "gui.cc_furniture.machine.eggs_row": "Eggs",
+  "container.cc_furniture.thermostat": "Thermostat",
+  "gui.cc_furniture.thermostat.off": "Off",
+  "gui.cc_furniture.thermostat.cool": "Cool",
+  "gui.cc_furniture.thermostat.heat": "Heat",
+  "gui.cc_furniture.thermostat.auto": "Auto",
+  "gui.cc_furniture.thermostat.set": "Set %s\u00b0C",
+  "gui.cc_furniture.thermostat.units": "%s linked unit(s)",
+  "container.cc_furniture.kitchen_hood": "Kitchen Hood"
 }
