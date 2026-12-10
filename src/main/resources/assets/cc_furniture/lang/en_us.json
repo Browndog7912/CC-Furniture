@@ -152,5 +152,15 @@
   "message.cc_furniture.thermostat_mode_off": "off",
   "message.cc_furniture.thermostat_mode_cool": "cooling",
   "message.cc_furniture.thermostat_mode_heat": "heating",
-  "message.cc_furniture.thermostat_mode_auto": "auto"
+  "message.cc_furniture.thermostat_mode_auto": "auto",
+  "block.cc_furniture.alarm_clock": "Alarm Clock",
+  "container.cc_furniture.alarm_clock": "Alarm Clock",
+  "gui.cc_furniture.alarm_clock.source": "Show time from",
+  "gui.cc_furniture.alarm_clock.game_time": "In-game time",
+  "gui.cc_furniture.alarm_clock.server_time": "Server time",
+  "gui.cc_furniture.alarm_clock.format": "Format",
+  "gui.cc_furniture.alarm_clock.hour_12": "12-hour",
+  "gui.cc_furniture.alarm_clock.hour_24": "24-hour",
+  "gui.cc_furniture.machine.wheat_row": "Wheat",
+  "gui.cc_furniture.machine.eggs_row": "Eggs"
 }
