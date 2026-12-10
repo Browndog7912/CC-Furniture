@@ -36,7 +36,7 @@ public class KitchenHoodRenderer implements BlockEntityRenderer<KitchenHoodBlock
 		boolean colon = (world.getTime() / 10L) % 2L == 0L;
 		String suffix = h24 ? "" : " " + ClockTime.meridiem(minuteOfDay);
 		String full = ClockTime.format(minuteOfDay, h24) + suffix;
-		String text = colon ? full : full.replace(':');
+		String text = ':';
 
 		matrices.push();
 		matrices.translate(0.5, 0.5, 0.5);
