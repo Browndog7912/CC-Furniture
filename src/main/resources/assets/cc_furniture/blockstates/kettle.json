@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "boiling=false,facing=north": {
+      "model": "cc_furniture:block/kettle",
+      "y": 0
+    },
+    "boiling=false,facing=east": {
+      "model": "cc_furniture:block/kettle",
+      "y": 90
+    },
+    "boiling=false,facing=south": {
+      "model": "cc_furniture:block/kettle",
+      "y": 180
+    },
+    "boiling=false,facing=west": {
+      "model": "cc_furniture:block/kettle",
+      "y": 270
+    },
+    "boiling=true,facing=north": {
+      "model": "cc_furniture:block/kettle",
+      "y": 0
+    },
+    "boiling=true,facing=east": {
+      "model": "cc_furniture:block/kettle",
+      "y": 90
+    },
+    "boiling=true,facing=south": {
+      "model": "cc_furniture:block/kettle",
+      "y": 180
+    },
+    "boiling=true,facing=west": {
+      "model": "cc_furniture:block/kettle",
+      "y": 270
+    }
+  }
+}

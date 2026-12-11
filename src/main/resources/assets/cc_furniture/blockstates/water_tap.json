@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "cc_furniture:block/water_tap",
+      "y": 0
+    },
+    "facing=north,on=true": {
+      "model": "cc_furniture:block/water_tap_on",
+      "y": 0
+    },
+    "facing=east,on=false": {
+      "model": "cc_furniture:block/water_tap",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "cc_furniture:block/water_tap_on",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "cc_furniture:block/water_tap",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "cc_furniture:block/water_tap_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "cc_furniture:block/water_tap",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "cc_furniture:block/water_tap_on",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "boiling=false,facing=north,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 0
+    },
+    "boiling=false,facing=north,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 0
+    },
+    "boiling=false,facing=east,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 90
+    },
+    "boiling=false,facing=east,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 90
+    },
+    "boiling=false,facing=south,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 180
+    },
+    "boiling=false,facing=south,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 180
+    },
+    "boiling=false,facing=west,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 270
+    },
+    "boiling=false,facing=west,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 270
+    },
+    "boiling=true,facing=north,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 0
+    },
+    "boiling=true,facing=north,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 0
+    },
+    "boiling=true,facing=east,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 90
+    },
+    "boiling=true,facing=east,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 90
+    },
+    "boiling=true,facing=south,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 180
+    },
+    "boiling=true,facing=south,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 180
+    },
+    "boiling=true,facing=west,filled=false": {
+      "model": "cc_furniture:block/cooking_pot",
+      "y": 270
+    },
+    "boiling=true,facing=west,filled=true": {
+      "model": "cc_furniture:block/cooking_pot_filled",
+      "y": 270
+    }
+  }
+}

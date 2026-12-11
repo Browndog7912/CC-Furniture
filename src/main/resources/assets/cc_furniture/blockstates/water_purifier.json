@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "cc_furniture:block/water_purifier",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "content=empty,facing=north": {
+      "model": "cc_furniture:block/mug",
+      "y": 0
+    },
+    "content=empty,facing=east": {
+      "model": "cc_furniture:block/mug",
+      "y": 90
+    },
+    "content=empty,facing=south": {
+      "model": "cc_furniture:block/mug",
+      "y": 180
+    },
+    "content=empty,facing=west": {
+      "model": "cc_furniture:block/mug",
+      "y": 270
+    },
+    "content=water,facing=north": {
+      "model": "cc_furniture:block/mug_water",
+      "y": 0
+    },
+    "content=water,facing=east": {
+      "model": "cc_furniture:block/mug_water",
+      "y": 90
+    },
+    "content=water,facing=south": {
+      "model": "cc_furniture:block/mug_water",
+      "y": 180
+    },
+    "content=water,facing=west": {
+      "model": "cc_furniture:block/mug_water",
+      "y": 270
+    },
+    "content=coffee,facing=north": {
+      "model": "cc_furniture:block/mug_coffee",
+      "y": 0
+    },
+    "content=coffee,facing=east": {
+      "model": "cc_furniture:block/mug_coffee",
+      "y": 90
+    },
+    "content=coffee,facing=south": {
+      "model": "cc_furniture:block/mug_coffee",
+      "y": 180
+    },
+    "content=coffee,facing=west": {
+      "model": "cc_furniture:block/mug_coffee",
+      "y": 270
+    }
+  }
+}

@@ -64,6 +64,14 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.HEATER);
 				entries.add(ModBlocks.THERMOSTAT);
 				entries.add(ModBlocks.ALARM_CLOCK);
+				entries.add(ModBlocks.WATER_TAP);
+				entries.add(ModBlocks.WATER_PURIFIER);
+				entries.add(ModBlocks.WATER_COOLER);
+				entries.add(ModBlocks.KETTLE);
+				entries.add(ModBlocks.COOKING_POT);
+				entries.add(ModBlocks.FRYING_PAN);
+				entries.add(ModBlocks.MUG);
+				entries.add(ModBlocks.BOWL);
 				entries.add(ModItems.COFFEE);
 				entries.add(ModItems.BREAD_SLICE);
 				entries.add(ModItems.TOAST);

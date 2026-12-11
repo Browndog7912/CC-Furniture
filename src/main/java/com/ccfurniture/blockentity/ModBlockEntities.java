@@ -83,6 +83,22 @@ public final class ModBlockEntities {
 		FabricBlockEntityTypeBuilder.create(ClimateUnitBlockEntity::new, ModBlocks.AIR_CONDITIONER, ModBlocks.HEATER).build());
 	public static final BlockEntityType<AlarmClockBlockEntity> ALARM_CLOCK = register("alarm_clock",
 		FabricBlockEntityTypeBuilder.create(AlarmClockBlockEntity::new, ModBlocks.ALARM_CLOCK).build());
+	public static final BlockEntityType<WaterTapBlockEntity> WATER_TAP = register("water_tap",
+		FabricBlockEntityTypeBuilder.create(WaterTapBlockEntity::new, ModBlocks.WATER_TAP).build());
+	public static final BlockEntityType<WaterPurifierBlockEntity> WATER_PURIFIER = register("water_purifier",
+		FabricBlockEntityTypeBuilder.create(WaterPurifierBlockEntity::new, ModBlocks.WATER_PURIFIER).build());
+	public static final BlockEntityType<WaterCoolerBlockEntity> WATER_COOLER = register("water_cooler",
+		FabricBlockEntityTypeBuilder.create(WaterCoolerBlockEntity::new, ModBlocks.WATER_COOLER).build());
+	public static final BlockEntityType<KettleBlockEntity> KETTLE = register("kettle",
+		FabricBlockEntityTypeBuilder.create(KettleBlockEntity::new, ModBlocks.KETTLE).build());
+	public static final BlockEntityType<CookingPotBlockEntity> COOKING_POT = register("cooking_pot",
+		FabricBlockEntityTypeBuilder.create(CookingPotBlockEntity::new, ModBlocks.COOKING_POT).build());
+	public static final BlockEntityType<FryingPanBlockEntity> FRYING_PAN = register("frying_pan",
+		FabricBlockEntityTypeBuilder.create(FryingPanBlockEntity::new, ModBlocks.FRYING_PAN).build());
+	public static final BlockEntityType<MugBlockEntity> MUG = register("mug",
+		FabricBlockEntityTypeBuilder.create(MugBlockEntity::new, ModBlocks.MUG).build());
+	public static final BlockEntityType<BowlBlockEntity> BOWL = register("bowl",
+		FabricBlockEntityTypeBuilder.create(BowlBlockEntity::new, ModBlocks.BOWL).build());
 	public static final BlockEntityType<ThermostatBlockEntity> THERMOSTAT = register("thermostat",
 		FabricBlockEntityTypeBuilder.create(ThermostatBlockEntity::new, ModBlocks.THERMOSTAT).build());
 

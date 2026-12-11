@@ -111,6 +111,23 @@ public final class ModBlocks {
 	public static final Block ALARM_CLOCK = register("alarm_clock",
 		new AlarmClockBlock(metal(MapColor.RED).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 
+	public static final Block WATER_TAP = register("water_tap",
+		new WaterTapBlock(metal(MapColor.IRON_GRAY).strength(1.5f, 3.0f).nonOpaque()));
+	public static final Block WATER_PURIFIER = register("water_purifier",
+		new WaterPurifierBlock(metal(MapColor.WHITE).strength(2.0f, 4.0f).nonOpaque()));
+	public static final Block WATER_COOLER = register("water_cooler",
+		new WaterCoolerBlock(metal(MapColor.WHITE).strength(2.0f, 4.0f).nonOpaque()));
+	public static final Block KETTLE = register("kettle",
+		new KettleBlock(metal(MapColor.IRON_GRAY).strength(0.8f, 2.0f).nonOpaque()));
+	public static final Block COOKING_POT = register("cooking_pot",
+		new CookingPotBlock(metal(MapColor.BLACK).strength(1.0f, 2.0f).nonOpaque()));
+	public static final Block FRYING_PAN = register("frying_pan",
+		new FryingPanBlock(metal(MapColor.BLACK).strength(0.8f, 2.0f).nonOpaque()));
+	public static final Block MUG = register("mug", new MugBlock(
+		AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(0.3f).sounds(BlockSoundGroup.STONE).nonOpaque()));
+	public static final Block BOWL = register("bowl", new BowlBlock(
+		AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(0.3f).sounds(BlockSoundGroup.STONE).nonOpaque()));
+
 	private static Block registerToolbox(String name, Block block) {
 		Registry.register(Registries.ITEM, CCFurniture.id(name), new com.ccfurniture.item.ToolboxItem(block));
 		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);

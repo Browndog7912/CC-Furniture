@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "cc_furniture:block/bowl"
+    },
+    "full=true": {
+      "model": "cc_furniture:block/bowl_full"
+    }
+  }
+}

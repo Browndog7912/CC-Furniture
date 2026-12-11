@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,food=false": {
+      "model": "cc_furniture:block/frying_pan",
+      "y": 0
+    },
+    "facing=north,food=true": {
+      "model": "cc_furniture:block/frying_pan_food",
+      "y": 0
+    },
+    "facing=east,food=false": {
+      "model": "cc_furniture:block/frying_pan",
+      "y": 90
+    },
+    "facing=east,food=true": {
+      "model": "cc_furniture:block/frying_pan_food",
+      "y": 90
+    },
+    "facing=south,food=false": {
+      "model": "cc_furniture:block/frying_pan",
+      "y": 180
+    },
+    "facing=south,food=true": {
+      "model": "cc_furniture:block/frying_pan_food",
+      "y": 180
+    },
+    "facing=west,food=false": {
+      "model": "cc_furniture:block/frying_pan",
+      "y": 270
+    },
+    "facing=west,food=true": {
+      "model": "cc_furniture:block/frying_pan_food",
+      "y": 270
+    }
+  }
+}
