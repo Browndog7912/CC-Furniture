@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.climate.Climate;
 import com.ccfurniture.climate.ClimateCompat;
 import net.minecraft.block.BlockState;
@@ -22,13 +23,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Controls up to 8 linked units. The shown room temperature moves 1 degree a second towards the target while a
+ * Controls the linked units (up to the configured maximum, 8 by default). The shown room temperature moves 1 degree a second towards the target while a
  * matching unit runs, and back towards the outside temperature otherwise.
  */
 public class ThermostatBlockEntity extends BlockEntity {
-	public static final int MAX_UNITS = 8;
-	public static final int LINK_RANGE = 16;
-
 	private final List<BlockPos> units = new ArrayList<>();
 	private int target = 21;
 	private Climate.Mode mode = Climate.Mode.OFF;
@@ -76,8 +74,8 @@ public class ThermostatBlockEntity extends BlockEntity {
 
 	/** @return "linked", "too_far" or "too_many" (message key suffixes). */
 	public String addUnit(ClimateUnitBlockEntity unit) {
-		if (world == null || !unit.getPos().isWithinDistance(pos, LINK_RANGE)) return "too_far";
-		if (units.size() >= MAX_UNITS) return "too_many";
+		if (world == null || !unit.getPos().isWithinDistance(pos, CCFurnitureConfig.thermostatMaxDistance)) return "too_far";
+		if (units.size() >= CCFurnitureConfig.thermostatMaxUnits) return "too_many";
 		BlockPos old = unit.getThermostat();
 		if (old != null && world.getBlockEntity(old) instanceof ThermostatBlockEntity other && other != this) {
 			other.removeUnit(unit.getPos());
