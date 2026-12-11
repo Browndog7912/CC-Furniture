@@ -1,5 +1,6 @@
 package com.ccfurniture.climate;
 
+import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.block.ClimateUnitBlock;
 import com.ccfurniture.block.ThermostatBlock;
 import com.ccfurniture.blockentity.ClimateUnitBlockEntity;
@@ -64,12 +65,13 @@ public final class ClimateLinking {
 			thermostat.removeUnit(pos);
 			say(player, "message.cc_furniture.climate_unlinked");
 		} else {
-			say(player, "message.cc_furniture.climate_" + thermostat.addUnit(unit));
+			say(player, "message.cc_furniture.climate_" + thermostat.addUnit(unit),
+				CCFurnitureConfig.thermostatMaxDistance, CCFurnitureConfig.thermostatMaxUnits);
 		}
 	}
 
-	private static void say(PlayerEntity player, String key) {
-		player.sendMessage(Text.translatable(key), true);
+	private static void say(PlayerEntity player, String key, Object... args) {
+		player.sendMessage(Text.translatable(key, args), true);
 	}
 
 	private ClimateLinking() {}
