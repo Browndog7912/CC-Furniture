@@ -31,6 +31,12 @@
     "cc_furniture:air_conditioner",
     "cc_furniture:heater",
     "cc_furniture:thermostat",
-    "cc_furniture:alarm_clock"
+    "cc_furniture:alarm_clock",
+    "cc_furniture:water_tap",
+    "cc_furniture:water_purifier",
+    "cc_furniture:water_cooler",
+    "cc_furniture:kettle",
+    "cc_furniture:cooking_pot",
+    "cc_furniture:frying_pan"
   ]
 }
