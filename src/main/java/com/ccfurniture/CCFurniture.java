@@ -80,6 +80,7 @@ public class CCFurniture implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		CCFurnitureConfig.load();
 		ModItems.register();
 		ModBlocks.register();
 		ModBlockEntities.register();
