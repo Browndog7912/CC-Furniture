@@ -64,6 +64,9 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.HEATER);
 				entries.add(ModBlocks.THERMOSTAT);
 				entries.add(ModBlocks.ALARM_CLOCK);
+				entries.add(ModBlocks.RESTAURANT_SERVER);
+				entries.add(ModBlocks.KITCHEN_SCREEN);
+				entries.add(ModBlocks.TABLE_SCREEN);
 				entries.add(ModBlocks.WATER_TAP);
 				entries.add(ModBlocks.WATER_PURIFIER);
 				entries.add(ModBlocks.WATER_COOLER);
@@ -97,6 +100,7 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.mail.MailboxNetworking.register();
 		com.ccfurniture.vending.VendingEvents.register();
 		com.ccfurniture.climate.ClimateLinking.register();
+		com.ccfurniture.restaurant.RestaurantEvents.register();
 		com.ccfurniture.climate.ClimateCompat.register();
 
 		if (FabricLoader.getInstance().isModLoaded("computercraft")) {

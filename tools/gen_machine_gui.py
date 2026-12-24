@@ -15,6 +15,7 @@ MACHINES = {
     "toaster": [(44, 35), (62, 35)],
     "dishwasher": GRID,
     "washing_machine": GRID,
+    "waffle_maker": [(62, 26), (80, 26), (62, 50), (80, 50)],
 }
 
 
@@ -45,6 +46,7 @@ def lang():
         g + "start": "Start", g + "water": "Water %s/%s",
         g + "ready": "Ready", g + "running": "Working...", g + "need_items": "Add items",
         g + "need_water": "Add water", g + "need_beans": "Add beans", g + "cups_full": "Take cups",
+        g + "wheat_row": "Wheat", g + "eggs_row": "Eggs",
         g + "water_slot": "Water", g + "beans_slot": "Beans", g + "cups_slot": "Cups",
     })
     with open(path, "w", encoding="utf-8") as f:

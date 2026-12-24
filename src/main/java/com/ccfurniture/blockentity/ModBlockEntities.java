@@ -102,6 +102,13 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<ThermostatBlockEntity> THERMOSTAT = register("thermostat",
 		FabricBlockEntityTypeBuilder.create(ThermostatBlockEntity::new, ModBlocks.THERMOSTAT).build());
 
+	public static final BlockEntityType<RestaurantServerBlockEntity> RESTAURANT_SERVER = register("restaurant_server",
+		FabricBlockEntityTypeBuilder.create(RestaurantServerBlockEntity::new, ModBlocks.RESTAURANT_SERVER).build());
+	public static final BlockEntityType<KitchenScreenBlockEntity> KITCHEN_SCREEN = register("kitchen_screen",
+		FabricBlockEntityTypeBuilder.create(KitchenScreenBlockEntity::new, ModBlocks.KITCHEN_SCREEN).build());
+	public static final BlockEntityType<TableScreenBlockEntity> TABLE_SCREEN = register("table_screen",
+		FabricBlockEntityTypeBuilder.create(TableScreenBlockEntity::new, ModBlocks.TABLE_SCREEN).build());
+
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}

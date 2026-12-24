@@ -52,6 +52,7 @@ def main():
     lang.update({
         f"block.{g.MOD}.{NAME}": "Alarm Clock",
         f"container.{g.MOD}.{NAME}": "Alarm Clock",
+        f"container.{g.MOD}.kitchen_hood": "Kitchen Hood",
         f"gui.{g.MOD}.{NAME}.source": "Show time from",
         f"gui.{g.MOD}.{NAME}.game_time": "In-game time",
         f"gui.{g.MOD}.{NAME}.server_time": "Server time",

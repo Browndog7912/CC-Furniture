@@ -16,11 +16,14 @@ import java.util.Properties;
 public final class CCFurnitureConfig {
 	public static final int DEFAULT_THERMOSTAT_MAX_DISTANCE = 16;
 	public static final int DEFAULT_THERMOSTAT_MAX_UNITS = 8;
+	public static final int DEFAULT_KITCHEN_MAX_DISTANCE = 48;
 
 	/** Furthest an air conditioner or heater can be from its thermostat, in blocks (1 - 256). */
 	public static int thermostatMaxDistance = DEFAULT_THERMOSTAT_MAX_DISTANCE;
 	/** Most units one thermostat can control (1 - 64). */
 	public static int thermostatMaxUnits = DEFAULT_THERMOSTAT_MAX_UNITS;
+	/** Furthest a table screen can be from its kitchen order screen, in blocks (1 - 256). */
+	public static int kitchenMaxDistance = DEFAULT_KITCHEN_MAX_DISTANCE;
 
 	private static final String FILE_NAME = "cc_furniture.properties";
 
@@ -36,6 +39,7 @@ public final class CCFurnitureConfig {
 			}
 			thermostatMaxDistance = readInt(props, "thermostat_max_distance", DEFAULT_THERMOSTAT_MAX_DISTANCE, 1, 256);
 			thermostatMaxUnits = readInt(props, "thermostat_max_units", DEFAULT_THERMOSTAT_MAX_UNITS, 1, 64);
+			kitchenMaxDistance = readInt(props, "kitchen_max_distance", DEFAULT_KITCHEN_MAX_DISTANCE, 1, 256);
 		} else {
 			write(file);
 		}
@@ -67,7 +71,10 @@ public final class CCFurnitureConfig {
 			# Thermostat: the most air conditioners and heaters one thermostat can control (1 - 64).
 			# Units that are already linked stay linked if you lower this.
 			thermostat_max_units=%d
-			""".formatted(DEFAULT_THERMOSTAT_MAX_DISTANCE, DEFAULT_THERMOSTAT_MAX_UNITS);
+
+			# Restaurant: the furthest a table screen can be from its kitchen order screen, in blocks (1 - 256).
+			kitchen_max_distance=%d
+			""".formatted(DEFAULT_THERMOSTAT_MAX_DISTANCE, DEFAULT_THERMOSTAT_MAX_UNITS, DEFAULT_KITCHEN_MAX_DISTANCE);
 		try {
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, text, StandardCharsets.UTF_8);
