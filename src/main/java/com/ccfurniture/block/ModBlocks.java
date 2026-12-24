@@ -108,6 +108,13 @@ public final class ModBlocks {
 	public static final Block THERMOSTAT = register("thermostat",
 		new ThermostatBlock(metal(MapColor.WHITE).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 
+	public static final Block RESTAURANT_SERVER = register("restaurant_server",
+		new RestaurantServerBlock(metal(MapColor.BLACK).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block KITCHEN_SCREEN = register("kitchen_screen",
+		new KitchenScreenBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block TABLE_SCREEN = register("table_screen",
+		new TableScreenBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+
 	public static final Block ALARM_CLOCK = register("alarm_clock",
 		new AlarmClockBlock(metal(MapColor.RED).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 

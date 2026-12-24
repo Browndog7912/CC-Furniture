@@ -35,6 +35,18 @@ public final class ModScreenHandlers {
 		Registries.SCREEN_HANDLER, CCFurniture.id("thermostat"),
 		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new ThermostatScreenHandler(syncId, inv, buf)));
 
+	public static final ScreenHandlerType<KitchenOrdersScreenHandler> KITCHEN_ORDERS = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("kitchen_orders"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new KitchenOrdersScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<RestaurantServerScreenHandler> RESTAURANT_SERVER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("restaurant_server"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new RestaurantServerScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<TableOrderScreenHandler> TABLE_ORDER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("table_order"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new TableOrderScreenHandler(syncId, inv, buf)));
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

@@ -27,6 +27,11 @@ public class CCFurnitureClient implements ClientModInitializer {
 		BlockEntityRendererFactories.register(ModBlockEntities.ALARM_CLOCK, AlarmClockRenderer::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.ALARM_CLOCK, AlarmClockScreen::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.THERMOSTAT, ThermostatScreen::new);
+		BlockEntityRendererFactories.register(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
+		BlockEntityRendererFactories.register(ModBlockEntities.TABLE_SCREEN, TableScreenRenderer::new);
+		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.KITCHEN_ORDERS, KitchenOrdersScreen::new);
+		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.RESTAURANT_SERVER, RestaurantServerScreen::new);
+		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.TABLE_ORDER, TableOrderScreen::new);
 		// the blender jar is translucent glass
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BLENDER, RenderLayer.getTranslucent());
 	}

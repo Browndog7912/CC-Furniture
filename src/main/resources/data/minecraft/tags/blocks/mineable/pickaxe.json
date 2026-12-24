@@ -37,6 +37,9 @@
     "cc_furniture:water_cooler",
     "cc_furniture:kettle",
     "cc_furniture:cooking_pot",
-    "cc_furniture:frying_pan"
+    "cc_furniture:frying_pan",
+    "cc_furniture:kitchen_screen",
+    "cc_furniture:table_screen",
+    "cc_furniture:restaurant_server"
   ]
 }
