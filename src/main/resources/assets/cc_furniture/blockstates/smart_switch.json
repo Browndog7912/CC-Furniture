@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "cc_furniture:block/smart_switch_false",
+      "y": 0
+    },
+    "facing=north,on=true": {
+      "model": "cc_furniture:block/smart_switch_true",
+      "y": 0
+    },
+    "facing=east,on=false": {
+      "model": "cc_furniture:block/smart_switch_false",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "cc_furniture:block/smart_switch_true",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "cc_furniture:block/smart_switch_false",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "cc_furniture:block/smart_switch_true",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "cc_furniture:block/smart_switch_false",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "cc_furniture:block/smart_switch_true",
+      "y": 270
+    }
+  }
+}

@@ -28,8 +28,17 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 
 	@Override
 	public void attach(IComputerAccess computer) {
-		WidgetListener listener = (id, action, value) ->
-			computer.queueEvent("smarthome_widget", computer.getAttachmentName(), id, action, value);
+		WidgetListener listener = new WidgetListener() {
+			@Override
+			public void onWidgetEvent(String id, String action, Object value) {
+				computer.queueEvent("smarthome_widget", computer.getAttachmentName(), id, action, value);
+			}
+
+			@Override
+			public void onDeviceEvent(int number, String type, String action, Object value) {
+				computer.queueEvent("smarthome_device", computer.getAttachmentName(), number, type, action, value);
+			}
+		};
 		listeners.put(computer, listener);
 		be.addListener(listener);
 	}
@@ -38,6 +47,26 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 	public void detach(IComputerAccess computer) {
 		WidgetListener listener = listeners.remove(computer);
 		if (listener != null) be.removeListener(listener);
+	}
+
+	// Event "smarthome_device" (name, number, type, action, value): a smart switch (toggle, new state), smart button (press),
+	// motion sensor (motion, true / false) or smart dimmer (level, 0 - 4) that is linked to this server changed.
+
+	/**
+	 * What a switch, button, motion sensor or dimmer controls: kind "none", "device" (a device number) or "group"
+	 * (a group number). Switch / motion sensor: on and off. Button: toggles. Dimmer: off, or on at that brightness.
+	 */
+	@LuaFunction(mainThread = true)
+	public final void setBinding(int source, String kind, Optional<Integer> number) throws LuaException {
+		int i = index(source);
+		boolean ok;
+		switch (kind.toLowerCase(Locale.ROOT)) {
+			case "none" -> ok = be.setBinding(i, null, null);
+			case "device" -> ok = be.setBinding(i, index(number.orElseThrow(() -> new LuaException("Which device?"))), null);
+			case "group" -> ok = be.setBinding(i, null, groupIndex(number.orElseThrow(() -> new LuaException("Which group?"))));
+			default -> throw new LuaException("Kind must be none, device or group");
+		}
+		if (!ok) throw new LuaException("Can't bind device " + source + " like that");
 	}
 
 	// ---- widgets: a computer's own switches, buttons, sliders and media controls on the HomeViews ----
@@ -178,6 +207,18 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 			info.put("type", e.type().id);
 			info.put("room", ROOMS[e.room()]);
 			info.put("on", e.on());
+			int group = be.groupOfDevice(e.index());
+			if (e.type().isSource()) {
+				int tk = be.targetKind(e.index());
+				if (tk != 0) {
+					Map<String, Object> target = new HashMap<>();
+					target.put("kind", tk == 2 ? "group" : "device");
+					target.put("number", be.targetIndex(e.index()) + 1);
+					info.put("target", target);
+				}
+				if (e.type() == com.ccfurniture.smarthome.DeviceType.SMART_DIMMER) info.put("level", e.detail());
+			}
+			if (group >= 0) info.put("group", group + 1);
 			info.put("name", e.name().isEmpty() ? defaultName(e) : e.name());
 			info.put("x", d.pos.getX() - be.getPos().getX());
 			info.put("y", d.pos.getY() - be.getPos().getY());
@@ -194,6 +235,79 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 			out.put(e.index() + 1, info);
 		}
 		return out;
+	}
+
+	// ---- light groups: lights controlled as one (the HomeViews show the group instead of its lights) ----
+
+	private int groupIndex(int number) throws LuaException {
+		if (be.groupAt(number - 1) == null) throw new LuaException("No group " + number);
+		return number - 1;
+	}
+
+	/** number -> {name, room, on, count, devices = {device numbers}, brightness / color if it has smart lights} */
+	@LuaFunction(mainThread = true)
+	public final Map<Integer, Object> getGroups() {
+		Map<Integer, Object> out = new HashMap<>();
+		for (int g = 0; g < be.groups().size(); g++) {
+			Map<String, Object> info = new HashMap<>();
+			info.put("name", be.groups().get(g).name);
+			info.put("room", ROOMS[be.groupRoom(g)]);
+			info.put("on", be.groupOn(g));
+			Map<Integer, Integer> devices = new HashMap<>();
+			int n = 0;
+			for (int i : be.memberDevices(g)) devices.put(++n, i + 1);
+			info.put("count", n);
+			info.put("devices", devices);
+			int detail = be.groupDetail(g);
+			if (detail > -100) {
+				info.put("brightness", detail % 10);
+				info.put("color", net.minecraft.util.DyeColor.byId(detail / 10).getName());
+			}
+			out.put(g + 1, info);
+		}
+		return out;
+	}
+
+	/** @return the new group's number */
+	@LuaFunction(mainThread = true)
+	public final int createGroup(Optional<String> name) throws LuaException {
+		int g = be.createGroup(name.orElse(""));
+		if (g < 0) throw new LuaException("Too many groups (max " + SmartHomeServerBlockEntity.MAX_GROUPS + ")");
+		return g + 1;
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void deleteGroup(int group) throws LuaException { be.deleteGroup(groupIndex(group)); }
+
+	@LuaFunction(mainThread = true)
+	public final void renameGroup(int group, String name) throws LuaException { be.renameGroup(groupIndex(group), name); }
+
+	/** Puts a light (device number) into a group; it leaves the group it was in. */
+	@LuaFunction(mainThread = true)
+	public final void addToGroup(int group, int device) throws LuaException {
+		if (!be.setMember(groupIndex(group), index(device), true)) throw new LuaException("Device " + device + " is not a light");
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void removeFromGroup(int device) throws LuaException {
+		int g = be.groupOfDevice(index(device));
+		if (g >= 0) be.setMember(g, index(device), false);
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setGroupPower(int group, boolean on) throws LuaException { be.setGroupPower(groupIndex(group), on); }
+
+	@LuaFunction(mainThread = true)
+	public final void setGroupBrightness(int group, int brightness) throws LuaException {
+		if (brightness < 1 || brightness > 4) throw new LuaException("Brightness must be 1 to 4");
+		if (!be.setGroupBrightness(groupIndex(group), brightness)) throw new LuaException("The group has no smart lights");
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setGroupColor(int group, String color) throws LuaException {
+		net.minecraft.util.DyeColor dye = net.minecraft.util.DyeColor.byName(color.toLowerCase(Locale.ROOT), null);
+		if (dye == null) throw new LuaException("Unknown colour");
+		if (!be.setGroupColor(groupIndex(group), dye)) throw new LuaException("The group has no smart lights");
 	}
 
 	private static String defaultName(com.ccfurniture.blockentity.SmartHomeServerBlockEntity.Entry e) {

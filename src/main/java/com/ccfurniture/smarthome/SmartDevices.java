@@ -18,6 +18,7 @@ public final class SmartDevices {
 	/** What a call to {@link #control} can answer with: null means it worked, otherwise a message key. */
 	public static final String ERR_THERMOSTAT = "message.cc_furniture.home_use_thermostat";
 	public static final String ERR_START = "message.cc_furniture.home_cant_start";
+	public static final String ERR_READONLY = "message.cc_furniture.home_read_only";
 	public static final String ERR_GONE = "message.cc_furniture.home_gone";
 
 	@Nullable
@@ -27,6 +28,10 @@ public final class SmartDevices {
 		if (b instanceof FloorLampBlock) return DeviceType.FLOOR_LAMP;
 		if (b instanceof SmartCeilingLightBlock) return DeviceType.CEILING_LIGHT;
 		if (b instanceof SmartWallLightBlock) return DeviceType.WALL_LIGHT;
+		if (b instanceof SmartSwitchBlock) return DeviceType.SMART_SWITCH;
+		if (b instanceof SmartButtonBlock) return DeviceType.SMART_BUTTON;
+		if (b instanceof MotionSensorBlock) return DeviceType.MOTION_SENSOR;
+		if (b instanceof SmartDimmerBlock) return DeviceType.SMART_DIMMER;
 		if (b instanceof FanBlock) return DeviceType.FAN;
 		if (b instanceof CeilingFanBlock) return DeviceType.CEILING_FAN;
 		if (b instanceof BlindsBlock) return DeviceType.BLINDS;
@@ -73,6 +78,10 @@ public final class SmartDevices {
 			case TOASTER -> ModBlocks.TOASTER;
 			case BLENDER -> ModBlocks.BLENDER;
 			case WAFFLE_MAKER -> ModBlocks.WAFFLE_MAKER;
+			case SMART_SWITCH -> ModBlocks.SMART_SWITCH;
+			case SMART_BUTTON -> ModBlocks.SMART_BUTTON;
+			case MOTION_SENSOR -> ModBlocks.MOTION_SENSOR;
+			case SMART_DIMMER -> ModBlocks.SMART_DIMMER;
 		};
 		return new ItemStack(block);
 	}
@@ -82,6 +91,8 @@ public final class SmartDevices {
 			case DESK_LAMP -> DeskLampBlock.ON;
 			case FLOOR_LAMP -> FloorLampBlock.ON;
 			case CEILING_LIGHT, WALL_LIGHT -> SmartLightBlock.ON;
+			case SMART_SWITCH -> SmartSwitchBlock.ON;
+			case SMART_BUTTON -> SmartButtonBlock.POWERED;
 			case FAN -> FanBlock.ON;
 			case BLINDS -> BlindsBlock.OPEN;
 			case AIR_CONDITIONER, HEATER -> ClimateUnitBlock.ON;
@@ -101,6 +112,8 @@ public final class SmartDevices {
 		return switch (type) {
 			case CEILING_FAN -> state.get(CeilingFanBlock.SPEED) > 0;
 			case THERMOSTAT -> world.getBlockEntity(pos) instanceof ThermostatBlockEntity t && t.getMode() != Climate.Mode.OFF;
+			case MOTION_SENSOR -> state.get(MotionSensorBlock.HOLD) > 0;
+			case SMART_DIMMER -> state.get(SmartDimmerBlock.LEVEL) > 0;
 			default -> state.get(property(type));
 		};
 	}
@@ -113,6 +126,7 @@ public final class SmartDevices {
 				return state.get(SmartLightBlock.COLOR).getId() * 10 + state.get(SmartLightBlock.BRIGHTNESS);
 			}
 		}
+		if (type == DeviceType.SMART_DIMMER) return world.getBlockState(pos).get(SmartDimmerBlock.LEVEL);
 		if (type == DeviceType.THERMOSTAT && world.getBlockEntity(pos) instanceof ThermostatBlockEntity t) {
 			return t.getRoomCelsius();
 		}
@@ -140,6 +154,16 @@ public final class SmartDevices {
 			case CEILING_FAN -> {
 				int speed = on ? CeilingFanBlock.DEFAULT_SPEED : 0;
 				if (state.get(CeilingFanBlock.SPEED) != speed) world.setBlockState(pos, state.with(CeilingFanBlock.SPEED, speed), 3);
+			}
+			case MOTION_SENSOR -> { return ERR_READONLY; }
+			case SMART_BUTTON -> {
+				if (on) SmartButtonBlock.press(world, pos, state);
+				return null;
+			}
+			case SMART_DIMMER -> {
+				int level = on ? (state.get(SmartDimmerBlock.LEVEL) > 0 ? state.get(SmartDimmerBlock.LEVEL) : SmartDimmerBlock.MAX_LEVEL) : 0;
+				if (state.get(SmartDimmerBlock.LEVEL) != level) world.setBlockState(pos, state.with(SmartDimmerBlock.LEVEL, level), 3);
+				return null;
 			}
 			case THERMOSTAT -> {
 				if (world.getBlockEntity(pos) instanceof ThermostatBlockEntity t) {
@@ -190,6 +214,19 @@ public final class SmartDevices {
 		BlockState state = world.getBlockState(pos);
 		if (!(state.getBlock() instanceof SmartLightBlock)) return false;
 		return setColor(world, pos, net.minecraft.util.DyeColor.byId((state.get(SmartLightBlock.COLOR).getId() + 1) % 16));
+	}
+
+	public static boolean setDimmer(World world, BlockPos pos, int level) {
+		BlockState state = world.getBlockState(pos);
+		if (!(state.getBlock() instanceof SmartDimmerBlock) || !world.isChunkLoaded(pos)) return false;
+		world.setBlockState(pos, state.with(SmartDimmerBlock.LEVEL, Math.max(0, Math.min(SmartDimmerBlock.MAX_LEVEL, level))), 3);
+		return true;
+	}
+
+	public static boolean cycleDimmer(World world, BlockPos pos) {
+		BlockState state = world.getBlockState(pos);
+		if (!(state.getBlock() instanceof SmartDimmerBlock)) return false;
+		return setDimmer(world, pos, (state.get(SmartDimmerBlock.LEVEL) + 1) % (SmartDimmerBlock.MAX_LEVEL + 1));
 	}
 
 	private static boolean startMachine(World world, BlockPos pos, DeviceType type) {

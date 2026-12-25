@@ -1,0 +1,180 @@
+{
+  "variants": {
+    "facing=north,hold=0": {
+      "model": "cc_furniture:block/motion_sensor_idle",
+      "y": 0
+    },
+    "facing=north,hold=1": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=2": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=3": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=4": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=5": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=6": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=7": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=8": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=9": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=north,hold=10": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 0
+    },
+    "facing=east,hold=0": {
+      "model": "cc_furniture:block/motion_sensor_idle",
+      "y": 90
+    },
+    "facing=east,hold=1": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=2": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=3": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=4": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=5": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=6": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=7": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=8": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=9": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=east,hold=10": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 90
+    },
+    "facing=south,hold=0": {
+      "model": "cc_furniture:block/motion_sensor_idle",
+      "y": 180
+    },
+    "facing=south,hold=1": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=2": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=3": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=4": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=5": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=6": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=7": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=8": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=9": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=south,hold=10": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 180
+    },
+    "facing=west,hold=0": {
+      "model": "cc_furniture:block/motion_sensor_idle",
+      "y": 270
+    },
+    "facing=west,hold=1": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=2": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=3": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=4": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=5": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=6": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=7": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=8": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=9": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    },
+    "facing=west,hold=10": {
+      "model": "cc_furniture:block/motion_sensor_active",
+      "y": 270
+    }
+  }
+}

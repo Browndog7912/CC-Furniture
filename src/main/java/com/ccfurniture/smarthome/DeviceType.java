@@ -18,7 +18,11 @@ public enum DeviceType {
 	COFFEE_MAKER("coffee_maker", Kind.MACHINE),
 	TOASTER("toaster", Kind.MACHINE),
 	BLENDER("blender", Kind.MACHINE),
-	WAFFLE_MAKER("waffle_maker", Kind.MACHINE);
+	WAFFLE_MAKER("waffle_maker", Kind.MACHINE),
+	SMART_SWITCH("smart_switch", Kind.POWER),
+	SMART_BUTTON("smart_button", Kind.MACHINE),
+	MOTION_SENSOR("motion_sensor", Kind.POWER),
+	SMART_DIMMER("smart_dimmer", Kind.POWER);
 
 	/** POWER devices switch on and off (blinds: open and closed); MACHINE devices can only be started. */
 	public enum Kind { POWER, MACHINE }
@@ -35,6 +39,9 @@ public enum DeviceType {
 
 	/** Lights with brightness and colour. */
 	public boolean isSmartLight() { return this == CEILING_LIGHT || this == WALL_LIGHT; }
+
+	/** Switch, button, motion sensor and dimmer: they can be bound to a light, a group or another device. */
+	public boolean isSource() { return this == SMART_SWITCH || this == SMART_BUTTON || this == MOTION_SENSOR || this == SMART_DIMMER; }
 
 	public String langKey() { return "gui.cc_furniture.device_" + id; }
 

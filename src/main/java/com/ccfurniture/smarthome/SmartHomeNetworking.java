@@ -12,10 +12,15 @@ public final class SmartHomeNetworking {
 
 	public static void register() {
 		ServerPlayNetworking.registerGlobalReceiver(RENAME, (server, player, handler, buf, responseSender) -> {
+			int kind = buf.readInt();    // 0 = a device, 1 = a light group (server GUI only)
 			int index = buf.readInt();
 			String name = buf.readString(SmartHomeServerBlockEntity.MAX_DEVICE_NAME * 4);
 			server.execute(() -> {
-				if (player.currentScreenHandler instanceof HomeViewScreenHandler h) h.rename(player, index, name);
+				if (player.currentScreenHandler instanceof HomeViewScreenHandler h) {
+					if (kind == 0) h.rename(player, index, name);
+				} else if (player.currentScreenHandler instanceof com.ccfurniture.screen.SmartHomeServerScreenHandler s) {
+					s.rename(player, kind, index, name);
+				}
 			});
 		});
 	}

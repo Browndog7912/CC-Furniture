@@ -45,6 +45,10 @@
     "cc_furniture:home_view_wall",
     "cc_furniture:home_view_stand",
     "cc_furniture:smart_ceiling_light",
-    "cc_furniture:smart_wall_light"
+    "cc_furniture:smart_wall_light",
+    "cc_furniture:smart_switch",
+    "cc_furniture:smart_button",
+    "cc_furniture:motion_sensor",
+    "cc_furniture:smart_dimmer"
   ]
 }

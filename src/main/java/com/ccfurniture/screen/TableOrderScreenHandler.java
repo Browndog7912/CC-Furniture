@@ -37,8 +37,8 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public static final int CLEAR = 4;
 	public static final int STAFF = 5;
 	public static final int TAB = 10;
-	public static final int ADD = 100;
-	public static final int REMOVE = 200;
+	public static final int ADD = 1000;
+	public static final int REMOVE = 2000;
 	public static final int ORDERS = 3;
 
 	// slots: the six cards, today's pick, the currency (all display only, drawn by the screen)

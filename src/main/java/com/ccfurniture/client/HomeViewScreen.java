@@ -28,7 +28,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	private static final int BG = 0xFF12151C, EDGE = 0xFF3A4150, TILE_OFF = 0xCC2A2F3A, TILE_OFF_HOVER = 0xE0353B48;
 	private static final int TILE_ON = 0xFFF5D77A, TILE_ON_HOVER = 0xFFFFE394, PILL = 0xCC262B35, PILL_ON = 0xFFFFFFFF;
 	private static final int TEXT = 0xFFE8ECF2, DIM = 0xFF8A93A3, DARK = 0xFF1A1D24;
-	private static final int TILE_W = 66, TILE_H = 50;
+	private static final int TILE_W = 66, TILE_H = 46;
 
 	private enum Mode { NONE, SETTINGS, THERMO, RENAME, SLIDER, MEDIA }
 
@@ -38,6 +38,8 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	private Mode mode = Mode.NONE;
 	/** Rearranging tiles: pick one up, then click the one to swap it with. */
 	private boolean editing;
+	/** The line under the tiles (hints, view-only note); drawn last so no tile covers it. */
+	private String info = "";
 	private int targetIndex = -1;
 	private TextFieldWidget nameField;
 
@@ -48,7 +50,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	}
 
 	private static int tileX(int t) { return 12 + (t % 4) * (TILE_W + 6); }
-	private static int tileY(int t) { return 58 + (t / 4) * (TILE_H + 6); }
+	private static int tileY(int t) { return 58 + (t / 4) * (TILE_H + 4); }
 
 	private boolean in(double mx, double my, int rx, int ry, int w, int h) {
 		return mx >= x + rx && mx < x + rx + w && my >= y + ry && my < y + ry + h;
@@ -80,7 +82,8 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	/** The tile of the computer-made widget k, or -1. */
 	private int tileOfWidget(int k) {
 		for (int t = 0; t < HomeViewScreenHandler.TILES; t++) {
-			if (handler.tileKind(t) >= HomeViewScreenHandler.K_SWITCH && handler.tileIndex(t) - 1 == k) return t;
+			if (handler.tileKind(t) >= HomeViewScreenHandler.K_SWITCH && handler.tileKind(t) <= HomeViewScreenHandler.K_MEDIA
+				&& handler.tileIndex(t) - 1 == k) return t;
 		}
 		return -1;
 	}
@@ -113,6 +116,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 
 	private void sendName(String text) {
 		PacketByteBuf buf = PacketByteBufs.create();
+		buf.writeInt(0);
 		buf.writeInt(targetIndex);
 		buf.writeString(text, 64);
 		ClientPlayNetworking.send(SmartHomeNetworking.RENAME, buf);
@@ -232,12 +236,21 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				if (kind == HomeViewScreenHandler.K_DEVICE) {
 					if (button == 0 && in(mx, my, tileX(t) + TILE_W - 14, tileY(t) + 18, 12, 12)) {
 						openRename(t);
+					} else if (handler.tileType(t) == DeviceType.SMART_DIMMER && button == 1) {
+						click(HomeViewScreenHandler.BRIGHTNESS + t);
 					} else if (handler.tileType(t).isSmartLight() && (hasShiftDown() || button == 1)) {
 						click((hasShiftDown() ? HomeViewScreenHandler.COLOR : HomeViewScreenHandler.BRIGHTNESS) + t);
 					} else if (handler.tileType(t) == DeviceType.THERMOSTAT && button == 0) {
 						targetIndex = idx;
 						mode = Mode.THERMO;
 					} else {
+						click(t);
+					}
+				} else if (kind == HomeViewScreenHandler.K_GROUP) {
+					boolean smart = handler.tileDetail(t) > -100;
+					if (smart && (hasShiftDown() || button == 1)) {
+						click((hasShiftDown() ? HomeViewScreenHandler.COLOR : HomeViewScreenHandler.BRIGHTNESS) + t);
+					} else if (button == 0) {
 						click(t);
 					}
 				} else if (kind == HomeViewScreenHandler.K_SWITCH || kind == HomeViewScreenHandler.K_BUTTON) {
@@ -410,6 +423,12 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		if (mode != Mode.NONE) drawOverlay(c, mx, my, delta);
 	}
 
+	/** The text, cut short with ... if it is wider than max (unscaled pixels). */
+	private String fit(String text, int max) {
+		if (textRenderer.getWidth(text) <= max) return text;
+		return textRenderer.trimToWidth(text, max - textRenderer.getWidth("...")) + "...";
+	}
+
 	private void disc(DrawContext c, float cx, float cy, int r, int color) {
 		for (int dy = -r; dy <= r; dy++) {
 			int half = (int) Math.round(Math.sqrt(r * r - dy * dy + 0.3));
@@ -425,7 +444,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	}
 
 	/** Clock, weather and the computer-made widgets. */
-	private void drawWidgetTile(DrawContext c, int t, int tx, int ty, boolean on) {
+	private void drawWidgetTile(DrawContext c, int t, int tx, int ty, boolean on, int mx0, int my0) {
 		int kind = handler.tileKind(t);
 		int dim = on ? 0xFF5A4A10 : DIM;
 		int fg = on ? DARK : TEXT;
@@ -438,8 +457,8 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				boolean h24 = handler.twentyFour();
 				String time = ClockTime.format(minute, h24) + (h24 ? "" : " " + ClockTime.meridiem(minute));
 				textC(c, time, cx, top + 8, 1.7f, TILE_W - 6, TEXT);
-				textC(c, tr("home.day", handler.tileDetail(t)), cx, top + 29, 0.9f, TILE_W - 6, DIM);
-				textC(c, tr(handler.timeServer() ? "home.time_server" : "home.time_game"), cx, top + 40, 0.8f, TILE_W - 6, DIM);
+				textC(c, tr("home.day", handler.tileDetail(t)), cx, top + 26, 0.9f, TILE_W - 6, DIM);
+				textC(c, tr(handler.timeServer() ? "home.time_server" : "home.time_game"), cx, top + 37, 0.8f, TILE_W - 6, DIM);
 			}
 			case HomeViewScreenHandler.K_WEATHER -> {
 				int code = handler.tileDetail(t);
@@ -468,19 +487,40 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				}
 				String[] ids = {"clear", "rain", "thunder", "none"};
 				textC(c, tr("home.weather_" + ids[Math.max(0, Math.min(3, code))]), cx, top + 30, 0.95f, TILE_W - 6, TEXT);
-				textC(c, tr(code == 3 ? "home.weather" : day ? "home.daytime" : "home.nighttime"), cx, top + 41, 0.8f, TILE_W - 6, DIM);
+				textC(c, tr(code == 3 ? "home.weather" : day ? "home.daytime" : "home.nighttime"), cx, top + 38, 0.8f, TILE_W - 6, DIM);
+			}
+			case HomeViewScreenHandler.K_GROUP -> {
+				MatrixStack m = c.getMatrices();
+				m.push();
+				m.translate(left + 6, top + 6, 0);
+				m.scale(1.5f, 1.5f, 1);
+				c.drawItem(SmartDevices.icon(DeviceType.CEILING_LIGHT), 0, 0);
+				m.pop();
+				int detail = handler.tileDetail(t);
+				String state = tr("home.group_state", handler.tileExtra(t));
+				if (detail > -100) {
+					int rgb = net.minecraft.util.DyeColor.byId(Math.max(0, detail / 10) % 16).getFireworkColor();
+					c.fill(left + TILE_W - 16, top + 6, left + TILE_W - 6, top + 16, 0xFF000000);
+					c.fill(left + TILE_W - 15, top + 7, left + TILE_W - 7, top + 15, 0xFF000000 | rgb);
+					if (on) state = tr("home.brightness", detail % 10);
+				}
+				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
+				textC(c, state, cx, top + 38, 0.8f, TILE_W - 6, dim);
+				if (in(mx0, my0, tileX(t), tileY(t), TILE_W, TILE_H) && detail > -100 && !editing) {
+					info = tr("home.light_hint");
+				}
 			}
 			case HomeViewScreenHandler.K_SWITCH -> {
 				c.fill((int) cx - 12, top + 8, (int) cx + 12, top + 20, on ? 0xFF8A6A10 : 0xFF555D6C);
 				c.fill(on ? (int) cx + 2 : (int) cx - 11, top + 9, on ? (int) cx + 11 : (int) cx - 2, top + 19, 0xFFFFFFFF);
 				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
-				textC(c, tr(on ? "home.on" : "home.off"), cx, top + 41, 0.8f, TILE_W - 6, dim);
+				textC(c, tr(on ? "home.on" : "home.off"), cx, top + 38, 0.8f, TILE_W - 6, dim);
 			}
 			case HomeViewScreenHandler.K_BUTTON -> {
 				disc(c, cx, top + 14, 8, 0xFF1A1D24);
 				disc(c, cx, top + 14, 6, 0xFF5C8DFF);
 				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
-				textC(c, tr("home.press"), cx, top + 41, 0.8f, TILE_W - 6, dim);
+				textC(c, tr("home.press"), cx, top + 38, 0.8f, TILE_W - 6, dim);
 			}
 			case HomeViewScreenHandler.K_SLIDER -> {
 				int min = handler.tileExtra(t), max = handler.tileExtra2(t), value = handler.tileDetail(t);
@@ -490,7 +530,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				c.fill(bx, top + 12, bx + fillW, top + 18, 0xFFF5D77A);
 				c.fill(bx + Math.max(0, Math.min(bw - 3, fillW - 1)), top + 9, bx + Math.max(0, Math.min(bw - 3, fillW - 1)) + 3, top + 21, 0xFFFFFFFF);
 				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
-				textC(c, value + " " + handler.tileUnit(t), cx, top + 41, 0.8f, TILE_W - 6, dim);
+				textC(c, value + " " + handler.tileUnit(t), cx, top + 38, 0.8f, TILE_W - 6, dim);
 			}
 			case HomeViewScreenHandler.K_MEDIA -> {
 				if (on) {
@@ -500,7 +540,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 					for (int i = 0; i < 7; i++) c.fill((int) cx - 4 + i, top + 8 + i, (int) cx - 3 + i, top + 20 - i, fg);
 				}
 				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
-				textC(c, tr(on ? "home.playing" : "home.paused"), cx, top + 41, 0.8f, TILE_W - 6, dim);
+				textC(c, tr(on ? "home.playing" : "home.paused"), cx, top + 38, 0.8f, TILE_W - 6, dim);
 			}
 			default -> {}
 		}
@@ -519,6 +559,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	}
 
 	private void drawMain(DrawContext c, int mx, int my) {
+		info = "";
 		// header: time on the left, home name and summary on the right
 		int minute = handler.minuteOfDay();
 		boolean h24 = handler.twentyFour();
@@ -571,7 +612,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			DeviceType type = handler.tileType(t);
 			c.fill(x + tx, y + ty, x + tx + TILE_W, y + ty + TILE_H, on ? (hover ? TILE_ON_HOVER : TILE_ON) : (hover ? TILE_OFF_HOVER : TILE_OFF));
 			if (handler.tileKind(t) != HomeViewScreenHandler.K_DEVICE) {
-				drawWidgetTile(c, t, tx, ty, on);
+				drawWidgetTile(c, t, tx, ty, on, mx, my);
 				if (editing) outline(c, t, tx, ty);
 				continue;
 			}
@@ -583,7 +624,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			c.drawItem(icon, 0, 0);
 			m.pop();
 			String name2 = tileLabel(t);
-			textC(c, name2, x + tx + TILE_W / 2f, y + ty + 32, 0.9f, TILE_W - 6, on ? DARK : TEXT);
+			textC(c, name2, x + tx + TILE_W / 2f, y + ty + 30, 0.9f, TILE_W - 6, on ? DARK : TEXT);
 			String state;
 			if (type.isSmartLight()) {
 				int detail = handler.tileDetail(t);
@@ -592,14 +633,16 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				c.fill(x + tx + TILE_W - 15, y + ty + 7, x + tx + TILE_W - 7, y + ty + 15, 0xFF000000 | rgb);
 				state = on ? Text.translatable("gui.cc_furniture.home.brightness", detail % 10).getString()
 					: Text.translatable("gui.cc_furniture.home.state_off").getString();
+			} else if (type == DeviceType.SMART_DIMMER) {
+				state = on ? tr("home.level", handler.tileDetail(t)) : tr("home.off");
 			} else if (type == DeviceType.THERMOSTAT) {
 				int mode2 = handler.tileExtra(t) % 10;
 				String[] ids = {"off", "cool", "heat", "auto"};
 				String label = tr("thermostat." + ids[Math.max(0, Math.min(3, mode2))]);
 				state = mode2 == 0 ? (handler.tileDetail(t) > -100 ? handler.tileDetail(t) + "\u00B0 " : "") + label
 					: (handler.tileDetail(t) > -100 ? handler.tileDetail(t) + "\u00B0 " : "") + label + " " + handler.tileExtra(t) / 10 + "\u00B0";
-			} else state = Text.translatable("gui.cc_furniture.home.state_" + (type.kind == DeviceType.Kind.MACHINE ? "machine_" : type == DeviceType.BLINDS ? "blinds_" : "") + (on ? "on" : "off")).getString();
-			textC(c, state, x + tx + TILE_W / 2f, y + ty + 41, 0.8f, TILE_W - 6, on ? 0xFF5A4A10 : DIM);
+			} else state = Text.translatable("gui.cc_furniture.home.state_" + (type == DeviceType.SMART_BUTTON ? "button_" : type == DeviceType.MOTION_SENSOR ? "motion_" : type.kind == DeviceType.Kind.MACHINE ? "machine_" : type == DeviceType.BLINDS ? "blinds_" : "") + (on ? "on" : "off")).getString();
+			textC(c, state, x + tx + TILE_W / 2f, y + ty + 38, 0.8f, TILE_W - 6, on ? 0xFF5A4A10 : DIM);
 			if (editing) {
 				outline(c, t, tx, ty);
 				continue;
@@ -610,13 +653,14 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			for (int i = 0; i < 5; i++) c.fill(x + tx + TILE_W - 12 + i, y + ty + 26 - i, x + tx + TILE_W - 10 + i, y + ty + 28 - i, pc);
 			c.fill(x + tx + TILE_W - 13, y + ty + 27, x + tx + TILE_W - 11, y + ty + 29, pc);
 			if (hover && type == DeviceType.THERMOSTAT) {
-				textL(c, tr("home.thermostat_hint"), x + 12, y + 154, 0.8f, TEXT);
+				info = tr("home.thermostat_hint");
 			}
+			if (hover && type == DeviceType.SMART_DIMMER) info = tr("home.dimmer_hint");
 			if (hover && type.isSmartLight()) {
-				textL(c, Text.translatable("gui.cc_furniture.home.light_hint").getString(), x + 12, y + 154, 0.8f, TEXT);
+				info = tr("home.light_hint");
 			}
 			if (handler.tileRoom(t) > 0 && handler.room() < 0 && !type.isSmartLight()) {
-				textL(c, roomName(handler.tileRoom(t)), x + tx + 38, y + ty + 6, 0.65f, on ? 0xFF5A4A10 : DIM);
+				textL(c, fit(roomName(handler.tileRoom(t)), 46), x + tx + 33, y + ty + 6, 0.65f, on ? 0xFF5A4A10 : DIM);
 			}
 		}
 
@@ -628,7 +672,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				c.fill(x + 12 + i * 76, y + 166, x + 84 + i * 76, y + 182, hover ? TILE_OFF_HOVER : PILL);
 				textC(c, labels[i], x + 48 + i * 76, y + 170, 0.9f, 66, handler.carrying() ? TEXT : DIM);
 			}
-			textL(c, tr(handler.carrying() ? "home.edit_drop" : "home.edit_pick"), x + 12, y + 154, 0.8f, TEXT);
+			info = tr(handler.carrying() ? "home.edit_drop" : "home.edit_pick");
 		}
 		for (int s = 0; !editing && s < Scene.values().length; s++) {
 			boolean hover = in(mx, my, 12 + s * 76, 166, 72, 16);
@@ -640,9 +684,8 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		c.fill(x + 270, y + 166, x + 288, y + 182, in(mx, my, 270, 166, 18, 16) ? TILE_OFF_HOVER : PILL);
 		textC(c, "<", x + 255, y + 170, 1.0f, 14, TEXT);
 		textC(c, ">", x + 279, y + 170, 1.0f, 14, TEXT);
-		textC(c, (handler.page() + 1) + "/" + handler.pages(), x + 267, y + 155, 0.8f, 40, DIM);
-		if (!handler.canControl()) {
-			textC(c, Text.translatable("gui.cc_furniture.home.view_only").getString(), x + 150, y + 154, 0.8f, 200, DIM);
-		}
+		textC(c, (handler.page() + 1) + "/" + handler.pages(), x + 267, y + 157, 0.8f, 40, DIM);
+		if (info.isEmpty() && !handler.canControl()) info = tr("home.view_only");
+		if (!info.isEmpty()) textL(c, textRenderer.trimToWidth(info, 280), x + 12, y + 156, 0.8f, TEXT);
 	}
 }

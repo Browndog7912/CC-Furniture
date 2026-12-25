@@ -4,6 +4,7 @@ import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.screen.SmartHomeServerScreenHandler;
 import com.ccfurniture.smarthome.CustomWidget;
 import com.ccfurniture.smarthome.DeviceType;
+import com.ccfurniture.smarthome.LightGroup;
 import com.ccfurniture.smarthome.WidgetListener;
 import com.ccfurniture.smarthome.Scene;
 import com.ccfurniture.smarthome.SmartDevices;
@@ -45,6 +46,10 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		public final BlockPos pos;
 		public int room;
 		public String name = "";
+		/** What a switch, button, motion sensor or dimmer controls: a device position and / or a light group id (0: none). */
+		@Nullable
+		public BlockPos targetDevice;
+		public int targetGroup;
 
 		Device(BlockPos pos, int room) {
 			this.pos = pos;
@@ -67,6 +72,9 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	private long lastNightDay = -1;
 	private final List<Device> devices = new ArrayList<>();
 	private final List<CustomWidget> widgets = new ArrayList<>();
+	private final List<LightGroup> groups = new ArrayList<>();
+	private final java.util.Map<BlockPos, Integer> lastState = new java.util.HashMap<>();
+	private int nextGroupId = 1;
 	private final java.util.Set<WidgetListener> listeners = new java.util.concurrent.CopyOnWriteArraySet<>();
 
 	public SmartHomeServerBlockEntity(BlockPos pos, BlockState state) {
@@ -116,6 +124,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		int existing = indexOf(devicePos);
 		if (existing >= 0) {
 			devices.remove(existing);
+			purgeGroups();
 			changed();
 			return LinkResult.UNLINKED;
 		}
@@ -131,7 +140,268 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	public void removeDevice(int index) {
 		if (index < 0 || index >= devices.size()) return;
 		devices.remove(index);
+		purgeGroups();
 		changed();
+	}
+
+	// ---- light groups ----
+	public static final int MAX_GROUPS = 8;
+
+	public List<LightGroup> groups() { return groups; }
+
+	@Nullable
+	public LightGroup groupAt(int g) { return g >= 0 && g < groups.size() ? groups.get(g) : null; }
+
+	/** The index of the group a device (by position) is in, or -1. */
+	public int groupOf(BlockPos devicePos) {
+		for (int g = 0; g < groups.size(); g++) if (groups.get(g).members.contains(devicePos)) return g;
+		return -1;
+	}
+
+	public int groupOfDevice(int deviceIndex) {
+		return deviceIndex < 0 || deviceIndex >= devices.size() ? -1 : groupOf(devices.get(deviceIndex).pos);
+	}
+
+	private void purgeGroups() {
+		for (LightGroup g : groups) g.members.removeIf(p -> indexOf(p) < 0);
+		purgeTargets();
+	}
+
+	private void purgeTargets() {
+		for (Device d : devices) {
+			if (d.targetDevice != null && indexOf(d.targetDevice) < 0) d.targetDevice = null;
+			if (d.targetGroup != 0 && groupById(d.targetGroup) < 0) d.targetGroup = 0;
+		}
+	}
+
+	private int groupById(int id) {
+		for (int g = 0; g < groups.size(); g++) if (groups.get(g).id == id) return g;
+		return -1;
+	}
+
+	// ---- bindings: what a switch, button, motion sensor or dimmer controls ----
+	/** Next target for a source: none, each light group, then each device that can be switched. */
+	public void cycleTarget(int index) {
+		DeviceType type = typeAt(index);
+		if (type == null || !type.isSource()) return;
+		Device d = devices.get(index);
+		List<Object> candidates = new ArrayList<>();
+		candidates.add(null);
+		for (LightGroup g : groups) candidates.add(g.id);
+		for (int i = 0; i < devices.size(); i++) {
+			DeviceType t = typeAt(i);
+			if (i != index && t != null && t.kind == DeviceType.Kind.POWER && !t.isSource()) candidates.add(devices.get(i).pos);
+		}
+		Object current = d.targetGroup != 0 ? (Object) d.targetGroup : d.targetDevice;
+		int at = candidates.indexOf(current);
+		Object next = candidates.get((at + 1) % candidates.size());
+		d.targetDevice = next instanceof BlockPos p ? p : null;
+		d.targetGroup = next instanceof Integer id ? id : 0;
+		changed();
+	}
+
+	/** Binds a source to a device (by index), a group (by index) or nothing. */
+	public boolean setBinding(int index, @Nullable Integer deviceTarget, @Nullable Integer groupTarget) {
+		DeviceType type = typeAt(index);
+		if (type == null || !type.isSource()) return false;
+		Device d = devices.get(index);
+		d.targetDevice = null;
+		d.targetGroup = 0;
+		if (deviceTarget != null) {
+			DeviceType t = typeAt(deviceTarget);
+			if (t == null || t.isSource() || t.kind != DeviceType.Kind.POWER || deviceTarget == index) return false;
+			d.targetDevice = devices.get(deviceTarget).pos;
+		} else if (groupTarget != null) {
+			if (groupAt(groupTarget) == null) return false;
+			d.targetGroup = groups.get(groupTarget).id;
+		}
+		changed();
+		return true;
+	}
+
+	/** 0 none, 1 device, 2 group. */
+	public int targetKind(int index) {
+		if (index < 0 || index >= devices.size()) return 0;
+		Device d = devices.get(index);
+		return d.targetGroup != 0 ? 2 : d.targetDevice != null ? 1 : 0;
+	}
+
+	/** The index of the target device or group (by position in its list), or -1. */
+	public int targetIndex(int index) {
+		if (index < 0 || index >= devices.size()) return -1;
+		Device d = devices.get(index);
+		return d.targetGroup != 0 ? groupById(d.targetGroup) : d.targetDevice != null ? indexOf(d.targetDevice) : -1;
+	}
+
+	private void applyBinding(int index, DeviceType type, int now, int before) {
+		Device d = devices.get(index);
+		int target = targetIndex(index);
+		boolean group = d.targetGroup != 0;
+		if (target < 0) return;
+		switch (type) {
+			case SMART_SWITCH, MOTION_SENSOR -> setTargetPower(group, target, now != 0);
+			case SMART_BUTTON -> {
+				if (now != 0) setTargetPower(group, target, !(group ? groupOn(target) : deviceOn(target)));
+			}
+			case SMART_DIMMER -> {
+				setTargetPower(group, target, now > 0);
+				if (now > 0) {
+					if (group) setGroupBrightness(target, now);
+					else if (typeAt(target) != null && typeAt(target).isSmartLight()) SmartDevices.setBrightness(world, devices.get(target).pos, now);
+				}
+			}
+			default -> {}
+		}
+	}
+
+	private boolean deviceOn(int i) {
+		DeviceType t = typeAt(i);
+		return t != null && SmartDevices.isOn(world, devices.get(i).pos, world.getBlockState(devices.get(i).pos), t);
+	}
+
+	private void setTargetPower(boolean group, int target, boolean on) {
+		if (group) setGroupPower(target, on);
+		else setPower(target, on);
+	}
+
+	private static int sourceState(net.minecraft.world.World world, BlockPos pos, DeviceType type) {
+		BlockState state = world.getBlockState(pos);
+		return switch (type) {
+			case SMART_DIMMER -> SmartDevices.detail(world, pos, type);
+			default -> SmartDevices.isOn(world, pos, state, type) ? 1 : 0;
+		};
+	}
+
+	/** Looks at the linked switches, buttons, sensors and dimmers; reacts to changes with their bindings and events. */
+	private void pollSources() {
+		for (int i = 0; i < devices.size(); i++) {
+			DeviceType type = typeAt(i);
+			if (type == null || !type.isSource()) continue;
+			BlockPos pos = devices.get(i).pos;
+			int now = sourceState(world, pos, type);
+			Integer before = lastState.put(pos, now);
+			if (before == null || before == now) continue;
+			String action;
+			Object value;
+			switch (type) {
+				case SMART_SWITCH -> { action = "toggle"; value = now != 0; }
+				case SMART_BUTTON -> { action = "press"; value = true; }
+				case MOTION_SENSOR -> { action = "motion"; value = now != 0; }
+				default -> { action = "level"; value = now; }
+			}
+			if (type != DeviceType.SMART_BUTTON || now != 0) {
+				for (WidgetListener l : listeners) {
+					try {
+						l.onDeviceEvent(i + 1, type.id, action, value);
+					} catch (RuntimeException ignored) {
+						// a computer that went away
+					}
+				}
+			}
+			applyBinding(i, type, now, before);
+		}
+	}
+
+	/** @return the new group's index, or -1 if there are too many */
+	public int createGroup(String name) {
+		if (groups.size() >= MAX_GROUPS) return -1;
+		String clean = CustomWidget.clean(name, LightGroup.MAX_NAME);
+		int id = nextGroupId++;
+		groups.add(new LightGroup(id, clean.isEmpty() ? "Group " + id : clean));
+		changed();
+		return groups.size() - 1;
+	}
+
+	public void deleteGroup(int g) {
+		if (groupAt(g) == null) return;
+		groups.remove(g);
+		purgeTargets();
+		changed();
+	}
+
+	public void renameGroup(int g, String name) {
+		LightGroup group = groupAt(g);
+		if (group == null) return;
+		String clean = CustomWidget.clean(name, LightGroup.MAX_NAME);
+		group.name = clean.isEmpty() ? "Group " + group.id : clean;
+		changed();
+	}
+
+	/** Puts a light into a group (taking it out of any other) or takes it out. Only lights can be grouped. */
+	public boolean setMember(int g, int deviceIndex, boolean in) {
+		LightGroup group = groupAt(g);
+		DeviceType type = typeAt(deviceIndex);
+		if (group == null || type == null || !type.isLight()) return false;
+		BlockPos pos = devices.get(deviceIndex).pos;
+		for (LightGroup other : groups) other.members.remove(pos);
+		if (in) group.members.add(pos);
+		changed();
+		return true;
+	}
+
+	/** Device indices of the group's lights that still exist. */
+	public List<Integer> memberDevices(int g) {
+		List<Integer> out = new ArrayList<>();
+		LightGroup group = groupAt(g);
+		if (group == null) return out;
+		for (BlockPos p : group.members) {
+			int i = indexOf(p);
+			if (i >= 0 && typeAt(i) != null) out.add(i);
+		}
+		return out;
+	}
+
+	public boolean groupOn(int g) {
+		for (int i : memberDevices(g)) {
+			if (SmartDevices.isOn(world, devices.get(i).pos, world.getBlockState(devices.get(i).pos), typeAt(i))) return true;
+		}
+		return false;
+	}
+
+	public void setGroupPower(int g, boolean on) {
+		for (int i : memberDevices(g)) SmartDevices.control(world, devices.get(i).pos, typeAt(i), on);
+	}
+
+	public void toggleGroup(int g) { setGroupPower(g, !groupOn(g)); }
+
+	/** The first smart light of the group (its brightness and colour are the group's), or -1. */
+	private int smartRef(int g) {
+		for (int i : memberDevices(g)) if (typeAt(i).isSmartLight()) return i;
+		return -1;
+	}
+
+	/** brightness-and-colour code of the group's smart lights (colour * 10 + brightness), or -100 without any. */
+	public int groupDetail(int g) {
+		int ref = smartRef(g);
+		return ref < 0 ? -100 : SmartDevices.detail(world, devices.get(ref).pos, typeAt(ref));
+	}
+
+	public boolean setGroupBrightness(int g, int brightness) {
+		boolean any = false;
+		for (int i : memberDevices(g)) if (typeAt(i).isSmartLight()) any |= SmartDevices.setBrightness(world, devices.get(i).pos, brightness);
+		return any;
+	}
+
+	public boolean setGroupColor(int g, net.minecraft.util.DyeColor color) {
+		boolean any = false;
+		for (int i : memberDevices(g)) if (typeAt(i).isSmartLight()) any |= SmartDevices.setColor(world, devices.get(i).pos, color);
+		return any;
+	}
+
+	public boolean cycleGroupBrightness(int g) {
+		int detail = groupDetail(g);
+		return detail > -100 && setGroupBrightness(g, detail % 10 % 4 + 1);
+	}
+
+	public boolean cycleGroupColor(int g) {
+		int detail = groupDetail(g);
+		return detail > -100 && setGroupColor(g, net.minecraft.util.DyeColor.byId((detail / 10 + 1) % 16));
+	}
+
+	/** The room of the group's first light. */
+	public int groupRoom(int g) {
+		List<Integer> m = memberDevices(g);
+		return m.isEmpty() ? 0 : devices.get(m.get(0)).room;
 	}
 
 	public void cycleRoom(int index) {
@@ -234,6 +504,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 
 	public boolean cycleBrightness(int index) {
 		DeviceType type = typeAt(index);
+		if (type == DeviceType.SMART_DIMMER) return SmartDevices.cycleDimmer(world, devices.get(index).pos);
 		return type != null && type.isSmartLight() && SmartDevices.cycleBrightness(world, devices.get(index).pos);
 	}
 
@@ -425,6 +696,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			DeviceType type = typeAt(i);
 			if (type == null) continue;
 			BlockPos p = devices.get(i).pos;
+			if (type.isSource()) continue;     // switches and the like are not part of scenes
 			switch (scene) {
 				case ALL_OFF -> {
 					if (type.kind == DeviceType.Kind.POWER && type != DeviceType.BLINDS) SmartDevices.control(world, p, type, false);
@@ -444,6 +716,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	// ---- automations ----
 	public static void tick(net.minecraft.world.World world, BlockPos pos, BlockState state, SmartHomeServerBlockEntity be) {
 		long time = world.getTime();
+		if (time % 4 == 0) be.pollSources();
 		if (time % 20 != 0) return;
 		long day = world.getTimeOfDay() / 24000L;
 		long tod = world.getTimeOfDay() % 24000L;
@@ -460,7 +733,10 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		if (time % 200 == 0) {
 			// devices that were removed from the world drop off the list
 			boolean removed = be.devices.removeIf(d -> world.isChunkLoaded(d.pos) && SmartDevices.typeOf(world.getBlockState(d.pos)) == null);
-			if (removed) be.changed();
+			if (removed) {
+				be.purgeGroups();
+				be.changed();
+			}
 		}
 	}
 
@@ -509,6 +785,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			e.putLong("Pos", d.pos.asLong());
 			e.putInt("Room", d.room);
 			if (!d.name.isEmpty()) e.putString("Name", d.name);
+			if (d.targetDevice != null) e.putLong("TargetDevice", d.targetDevice.asLong());
+			if (d.targetGroup != 0) e.putInt("TargetGroup", d.targetGroup);
 			list.add(e);
 		}
 		nbt.put("Devices", list);
@@ -530,6 +808,16 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			wl.add(e);
 		}
 		nbt.put("Widgets", wl);
+		NbtList gl = new NbtList();
+		for (LightGroup g : groups) {
+			NbtCompound e = new NbtCompound();
+			e.putInt("Id", g.id);
+			e.putString("Name", g.name);
+			e.putLongArray("Members", g.members.stream().mapToLong(BlockPos::asLong).toArray());
+			gl.add(e);
+		}
+		nbt.put("Groups", gl);
+		nbt.putInt("NextGroup", nextGroupId);
 	}
 
 	@Override
@@ -547,8 +835,18 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			NbtCompound e = (NbtCompound) el;
 			Device d = new Device(BlockPos.fromLong(e.getLong("Pos")), Math.max(0, Math.min(ROOMS - 1, e.getInt("Room"))));
 			d.name = e.getString("Name");
+			d.targetDevice = e.contains("TargetDevice") ? BlockPos.fromLong(e.getLong("TargetDevice")) : null;
+			d.targetGroup = e.getInt("TargetGroup");
 			devices.add(d);
 		}
+		groups.clear();
+		for (NbtElement el : nbt.getList("Groups", NbtElement.COMPOUND_TYPE)) {
+			NbtCompound e = (NbtCompound) el;
+			LightGroup g = new LightGroup(e.getInt("Id"), e.getString("Name"));
+			for (long l : e.getLongArray("Members")) g.members.add(BlockPos.fromLong(l));
+			groups.add(g);
+		}
+		nextGroupId = Math.max(nbt.getInt("NextGroup"), 1);
 		widgets.clear();
 		for (NbtElement el : nbt.getList("Widgets", NbtElement.COMPOUND_TYPE)) {
 			NbtCompound e = (NbtCompound) el;

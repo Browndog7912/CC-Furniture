@@ -114,6 +114,14 @@ public final class ModBlocks {
 	public static final Block SMART_WALL_LIGHT = register("smart_wall_light",
 		new SmartWallLightBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
 			.luminance(SmartLightBlock::luminance)));
+	public static final Block SMART_SWITCH = register("smart_switch",
+		new SmartSwitchBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block SMART_BUTTON = register("smart_button",
+		new SmartButtonBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block MOTION_SENSOR = register("motion_sensor",
+		new MotionSensorBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block SMART_DIMMER = register("smart_dimmer",
+		new SmartDimmerBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block SMARTHOME_SERVER = register("smarthome_server",
 		new SmartHomeServerBlock(metal(MapColor.WHITE).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
 	public static final Block HOME_VIEW_WALL = register("home_view_wall",

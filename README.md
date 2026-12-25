@@ -10,20 +10,20 @@ CC: Tweaked is optional. Without it the blocks still work, there are just no per
 | Stove | Works exactly like a furnace (smelting). | `stove` |
 | Oven | Furnace GUI, bakes food (smoking recipes, 2x speed). | `oven` |
 | Fridge | 27-slot storage. Hoppers work. A computer can lock it. | `fridge` |
-| Dishwasher | 9 slots + water tank (a water bucket fills it, 4 cycles). A cycle takes 5 s and strips dye from leather armor and shulker boxes and patterns from banners. Start: sneak + empty hand, a redstone pulse, or a computer. Right-click opens the GUI. | `dishwasher` |
+| Dishwasher | 9 slots + water tank (a water bucket fills it, 4 cycles). A cycle takes 5 s and strips dye from leather armor and shulker boxes and patterns from banners. Right-click opens the GUI, which has a **Start** button. Also starts with sneak + empty hand, a redstone pulse, or a computer. | `dishwasher` |
 | Kitchen Sink | 3D model: cabinet with doors, counter with a basin, faucet with hot/cold knobs and running water. Empty hand toggles the tap. With the tap on: bucket -> water bucket (infinite), bottle -> water bottle, and held dyed gear or banners are washed. | `kitchen_sink` |
 
 | Microwave | 3D model. 5 slots. Click the **START button** on its front panel (or redstone / computer) to cook every food item inside with smoker recipes in 3 s. Click anywhere else to open it. | `microwave` |
-| Coffee Maker | 3D model. Water bucket = water (4 brews), cocoa beans = coffee beans. Click the **brew button** on its head (or redstone / computer): 5 s, 2 cups. Empty hand takes a cup (or shows status). | `coffee_maker` |
+| Coffee Maker | 3D model. Water bucket = water (4 brews), cocoa beans = coffee beans. Click the **brew button** on its head (or redstone / computer): 5 s, 2 cups. Right-click opens the GUI (water bucket, beans, finished cups, **Start**). | `coffee_maker` |
 | Plate | 3D model. Right-click with food to place it, empty hand to eat it, sneak + empty hand to take it back. | `plate` |
 | Coffee (item) | 3D mug from the coffee maker. Drink it for Speed II + Haste for 90 s. | - |
 
 | Kitchen Hood | Decorative 3D hood. A screen on the front shows the in-game time (24h, blinking colon). | - |
-| Toaster | 3D model, 2 slots. Right-click with a Bread Slice to load it (empty hand takes it back), click the **lever** on the front (or redstone / computer) to toast; the Toast pops out after 5 s. | `toaster` |
+| Toaster | 3D model, 2 slots. Right-click with a Bread Slice to load it or in its GUI. Press **Start** in the GUI, click the **lever** on the front (or redstone / computer) to toast; the Toast pops out after 5 s. | `toaster` |
 | Bread Slice / Toast (items) | Craft 1 bread into 4 bread slices. Toasting them makes Toast, which fills more hunger. | - |
 
-| Blender | 3D model with a glass jar that fills up. Right-click with fruit (apple, sweet berries, glow berries, melon slice; 4 max), empty hand takes one back. Click the **button** on the base (or redstone / computer): 3 s, every 2 fruits make 1 Smoothie. | `blender` |
-| Waffle Maker | 3D model with a hinged lid. Right-click with wheat (2 max) and eggs (2 max), empty hand takes them back. Click the **button** on the front (or redstone / computer): the lid closes, 6 s later each wheat + egg pair pops out as a Waffle. | `waffle_maker` |
+| Blender | 3D model with a glass jar that fills up. Right-click with fruit (apple, sweet berries, glow berries, melon slice; 4 max) or put it in through the GUI. Press **Start** in the GUI, click the **button** on the base (or redstone / computer): 3 s, every 2 fruits make 1 Smoothie. | `blender` |
+| Waffle Maker | 3D model with a hinged lid. Right-click with wheat (2 max) or eggs (2 max) to load it, or right-click with anything else to open the GUI (wheat on the top row, eggs on the bottom, **Start** button). The **button** on the front, redstone or a computer also start it: the lid closes, 6 s later each wheat + egg pair pops out as a Waffle. | `waffle_maker` |
 | Kitchen Counter | 3D base unit with a drawer, two doors and a granite top (full height, flush with the stove and dishwasher). 9 slots. Hoppers work. | `kitchen_counter` |
 | Kitchen Cabinet | 3D wall cabinet with double doors, 12 px deep so it sits flush against the wall. 18 slots. Hoppers work. | `kitchen_cabinet` |
 | Smoothie / Waffle (items) | Smoothie is a drink (Regeneration for 5 s). Waffle fills 5 hunger. | - |
@@ -31,6 +31,66 @@ CC: Tweaked is optional. Without it the blocks still work, there are just no per
 The Dishwasher also has a **START button** on its front panel now (the sneak shortcut still works).
 
 All blocks face the player when placed and are crafted from iron ingots plus a vanilla machine (see `data/cc_furniture/recipes`).
+
+## Machine GUIs
+
+The Blender, Coffee Maker, Toaster, Waffle Maker, Dishwasher and Washing Machine open a GUI on right-click, with a **Start**
+button, a progress bar and a line saying why the machine can't start (for example "Add water").
+Smoothies and toast still pop out of the machine. The Dishwasher and Washing Machine take water from a bucket
+used on the block.
+
+## Air Conditioning and Heating
+
+The **Air Conditioner**, **Heater** and **Thermostat** hang on walls.
+
+- On their own, right-click an air conditioner or heater to switch it on or off (cools to 20°C / heats to 23°C).
+- **GUI:** right-click the thermostat anywhere except its three buttons. The GUI shows a screen with the room
+  temperature (blue when cold, cyan, green around 21 °C, yellow, red when hot), the set temperature and linked
+  units, **-** / **+** buttons, and **Off / Cool / Heat / Auto** buttons. The buttons on the block still work.
+- **Linking:** sneak + right-click the thermostat with an empty hand, then sneak + right-click each unit
+  (up to 8 units within 16 blocks by default, see Config below). Sneak-click a linked unit again (with the thermostat selected) to unlink it.
+- **Thermostat buttons:** left lowers the temperature, right raises it (10-32°C), middle cycles
+  Off / Cool / Heat / Auto. The screen shows the room temperature, the set temperature and the mode.
+
+**Tough As Nails** (optional): within 8 blocks (5 up or down) of a running unit your temperature moves towards the
+set value: below 18°C is cold, 18-25°C neutral, above 25°C warm. Coolers only cool and heaters only heat.
+The range is not blocked by walls. TAN changes temperature gradually, and its thermometer does not show the effect.
+
+With CC: Tweaked, put a computer (or a full-block wired modem) against the thermostat:
+
+```lua
+local t = peripheral.find("thermostat")
+t.setMode("cool")              -- "off", "cool", "heat", "auto"
+t.setTargetTemperature(19)     -- applies to every linked unit
+t.getTemperature(); t.getTargetTemperature(); t.getMode()
+t.getUnits()                   -- {[1] = {type, on, target, x, y, z}, ...}
+```
+
+## Vending Machine
+
+A two-block machine that sells items for items. Whoever places it owns it.
+
+| Action | What happens |
+|---|---|
+| Right-click | Opens the shop: each product with its price, stock and a **Buy** button (one item per click). |
+| Sneak + right-click (owner only) | Opens **Restock & Prices**. |
+
+In **Restock & Prices**:
+- Each of the 9 columns is one product (up to 3 stacks of the same item).
+- To set a price, click the slot under a column while holding the currency item (it isn't used up), then adjust
+  the amount (1-999) with the buttons. **Off** takes the product off sale. Products without a price can't be bought.
+- Putting a different item in a column clears its price.
+- Payments collect in the **Earnings** row. A sale is refused if the payment won't fit there, so empty it now and then.
+
+Only the owner (or an operator in creative) can break it. It resists explosions, can't be pushed by pistons,
+and hoppers can't take from it.
+
+With CC: Tweaked it is a read-only `vending_machine` peripheral:
+
+```lua
+local v = peripheral.find("vending_machine")
+v.getProducts()   -- {[1] = {name, displayName, stock, price, currency}, ...}
+```
 
 ## Block Previews
 ![Blocks](https://raw.githubusercontent.com/Browndog7912/CC-Furniture/refs/heads/main/assets/123c7891-71ba-49ca-830c-f01e28c09b6f.png)
@@ -87,6 +147,46 @@ local c = peripheral.find("kitchen_cabinet")   -- also "kitchen_counter"
 c.size(); c.list(); c.getItemDetail(slot); c.getItemCount(); c.isEmpty()
 ```
 
+## Alarm clock
+A small clock that shows the time on its face. Right-click it to open its settings:
+- **Show time from:** *In-game time* (Minecraft's 24000-tick day, tick 0 = 06:00) or *Server time* (the real-world
+  local time of the machine running the server; in single player that is your own clock).
+- **Format:** 12-hour (with AM/PM) or 24-hour.
+
+The **Kitchen Hood** has the same settings: right-click it to open them (it shows the time on its screen).
+The chosen buttons are greyed out. Settings are stored per clock and shared by everyone who looks at it.
+The server's time zone is sent to clients, so server time shows the server's local time, not the player's.
+
+## Water and cookware
+
+Eight small 3D blocks that work together. Water is measured in mL. With **Tough As Nails** installed, only
+*purified* water is safe to drink (boiled in a kettle or pot, or filtered by the purifier) and a plain water bottle
+counts as unpurified. Without it all water counts as safe.
+
+| Block | What it does | ID |
+|---|---|---|
+| Water Tap | Wall mounted. Empty hand turns it on or off. While on it pours unpurified water (100 mL every half second) into the water container **directly below it** (kettle, pot, mug, purifier...), and fills an empty bucket or glass bottle. | `water_tap` |
+| Water Purifier | Holds 4 L unpurified + 4 L purified. Filters 250 mL per second, and pours the purified water into the container directly below it (stack it on a cooler). Buckets and bottles go in or out by hand; an empty hand shows what is inside. | `water_purifier` |
+| Water Cooler | 12 L reservoir (purified water only with Tough As Nails). Empty hand: drink 250 mL (restores thirst). Sneak + empty hand: see the level. Fills buckets, glass bottles and the reusable bottle. | `water_cooler` |
+| Kettle | 1 L. On a lit stove, grill or campfire it boils in 6 s, which purifies the water. Fill and empty it with buckets and bottles. | `kettle` |
+| Cooking Pot | 2 L. Boils water in 10 s (purifies it). With 1 red + 1 brown mushroom or 3 beetroots added it cooks 2 servings of Mushroom Stew or Beetroot Soup (500 mL water, 10 s), which you ladle into vanilla bowls. | `cooking_pot` |
+| Frying Pan | Right-click with one raw food a smoker can cook (meat, fish, potato); on a lit stove it fries it. Empty hand takes the food out. | `frying_pan` |
+| Mug | 250 mL of water, or pour a Coffee into it. Empty hand drinks it. | `mug` |
+| Bowl | Right-click with food to put it in, empty hand to eat it, sneak + empty hand to take it back (like the Plate). | `bowl` |
+
+Flow: *Tap -> Purifier -> Cooler* when stacked straight down, or *Tap -> Kettle/Pot/Mug*. Cookware only heats
+when it stands directly on a lit Stove, Grill or Campfire.
+
+## Config
+`config/cc_furniture.properties` is created on first start. Restart after editing it.
+
+| Key | Default | Range | Meaning |
+|---|---|---|---|
+| `thermostat_max_distance` | 16 | 1 - 256 | Furthest an air conditioner or heater can be from its thermostat (blocks). |
+| `thermostat_max_units` | 8 | 1 - 64 | Most units one thermostat can control. Units already linked stay linked if you lower it. |
+
+Out-of-range values are clamped. The server (or single-player world) reads the file, so clients don't need it.
+
 ## Building
 
 1. Install JDK 17.
@@ -103,3 +203,94 @@ https://maven.squiddev.cc/cc/tweaked/ and update the property.
 ## Notes
 - Because these peripherals are custom `IPeripheral`s, CC's generic `inventory` methods (`pushItems`/`pullItems`)
   are not available on them. Use hoppers or pipes to move items in and out.
+
+## Restaurant system
+
+Three blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounted) and the **Table Screen** (the customers' tablet).
+
+**Setting up (owner)**
+1. Place the Restaurant Server; you become its owner (only you, or a creative op, can break it).
+2. Right-click it to open the settings. This also selects it for linking.
+3. Click a cell with a food item on your cursor to add a dish (the item isn't used up). There are 96 dishes over 8 pages (use the page arrows). Pick a cell, then use -10 / -1 / +1 / +10 for the price, Type to cycle the category (Entree, Drinks, Sides, Dessert) and Remove to clear it. Click the Currency slot with an item to change what customers pay in (emerald by default). Collect takes the earnings. New pick rerolls today's pick.
+4. Sneak + right-click (empty hand) each Kitchen Order Screen and Table Screen to link it to the selected server. Tables get the lowest free number. Sneak-click a linked one again to unlink it.
+
+**Customers** (right-click a table screen): click a food card and answer the "Order this?" box to add it to the basket. The tabs sort and filter (Recommended puts today's pick first, Price sorts by price, then the four categories, and Order List shows the basket; click a food there to remove one, right-click a card to remove one too). Today's pick is a random dish from the menu, chosen again every in-game day; you can click it to order it. Checkout opens the "Check out now?" box, then pays from the inventory into the server's earnings. Staff calls a member of staff (a bell rings at the kitchen screens), Watch plate shows the progress of the table's orders. Limits: 9 of one dish, 6 different dishes per order, 3 open orders per table. The food is not delivered automatically; staff carry it over.
+
+**Staff** (right-click a Kitchen Order Screen): each ticket shows the table, its age, the dishes, and one button: Start, then Ready, then Serve (which removes the ticket). Staff calls show at the top, with a Clear button.
+
+**Computercraft**
+- `restaurant_server`: `getOrders()`, `getOrderCount()`, `setStatus(id, "cooking"|"ready"|"served")`, `getMenu()`, `getTodaysPick()`, `rerollTodaysPick()`, `getCurrency()`, `getEarnings()`, `getTables()`, `getStaffCalls()`, `clearStaffCalls()`
+- `kitchen_screen`: `isLinked()`, `getOrders()`, `getOrderCount()`, `setStatus(...)`, `getStaffCalls()`, `clearStaffCalls()`
+- `table_screen`: `isLinked()`, `getTable()`, `getStatus()` ("unlinked", "idle", "waiting", "cooking", "ready")
+
+**Config**: `kitchen_max_distance` (default 48) is the furthest a kitchen screen or table can be from its server.
+
+## Smart home
+
+Not including the restaurant system or the vending machine.
+
+- **SmartHome Server**: the computer of the smart home. Place it (you become the owner; only you can break it) and right-click it for the settings: the linked devices with the room each is in, guest access, two automations (Morning at dawn, Night at dusk) and the scenes (All off, Good morning, Good night).
+- **Smart Home Link** (tool): use it on the server to select it, then use it on devices and HomeViews to link them. Use it on a linked device again to unlink it. Sneak + use in the air forgets the selected server.
+- **Devices**: desk lamp, floor lamp, fan, ceiling fan, blinds, air conditioner, heater, thermostat, dishwasher, washing machine, microwave, coffee maker, toaster, blender, waffle maker. Machines can be started (not stopped); a unit that is linked to a thermostat has to be controlled through the thermostat.
+- **HomeView** (wall and stand versions): a touch screen. Link it to the server, then right-click it for the time, room tabs, a tile for each device (tap to switch it), the scenes and a summary. Guests can use it unless the owner turns guest access off.
+- **Computercraft**: `smarthome_server` has `getDevices()`, `setPower(n, on)`, `toggle(n)`, `setRoom(n, room)`, `runScene(name)`, and getters and setters for guest access and the two automations.
+- **Config**: `smarthome_max_distance` (default 64) and `smarthome_max_devices` (default 32).
+
+### Smart lights
+
+- **Smart Ceiling Light** and **Smart Wall Light**: right-click toggles, sneak + right-click cycles brightness (1-4, light level 3/7/11/15), right-click with any dye sets the colour (dye is not used up).
+- Link them to a SmartHome Server with the Smart Home Link like any other device. They then appear in the HomeView: click a light tile to toggle, right-click it for brightness, shift-click for colour. Scenes (Night, All off) turn the lights off.
+- Computers: `getDevices()` lists `brightness` and `color` for lights; `setBrightness(number, 1..4)` and `setColor(number, "light_blue")` control them, `setPower` turns them on/off.
+
+### HomeView settings, thermostats and names
+
+- **Settings:** the button in the top right of the HomeView opens a menu for that screen: time source (in-game or server time), 12 / 24 hour, and one of 8 wallpapers. The block's own screen shows the same time and wallpaper.
+- **Thermostats:** click a thermostat tile for target temperature (- / +) and mode (Off / Cool / Heat / Auto). Right-click the tile to switch it on / off.
+- **Names:** click the pencil on a tile to give the device a display name (up to 16 characters; blank = default). Names are shared by every HomeView and the server settings GUI.
+- **Computers:** `getDevices()` also returns `name` (and `target`, `mode` for thermostats); new `setName(number, name)`, `setTarget(number, celsius)`, `setMode(number, "off"|"cool"|"heat"|"auto")`.
+
+### HomeView widgets
+
+- **Built-in widgets:** a Clock tile (time, day number, which clock it uses) and a Weather tile (clear / rain / thunderstorm, day or night). Both can be switched off in the HomeView's settings menu.
+- **Computer widgets:** a computer next to (or wired to) the SmartHome Server can add its own tiles. They appear on every HomeView linked to that server, are saved with the server, and follow the server's guest-access rule.
+  - `addSwitch(id, label [, room [, state]])`, `addButton(id, label [, room])`, `addSlider(id, label, min, max [, step [, unit [, room]]])`, `addMedia(id, label [, room])`. Adding an id again updates its definition and keeps its state.
+  - `setWidgetState(id, on)` (switch on/off, media playing), `setWidgetValue(id, n)` (slider value, media volume 0-100), `setMedia(id, {title=, artist=, playing=, volume=})`, `setWidgetLabel`, `setWidgetRoom`, `removeWidget(id)`, `clearWidgets()`, `getWidgets()`.
+  - When someone uses a widget the computer gets `os.pullEvent("smarthome_widget")` = name, id, action, value. Actions: `toggle` (new state), `press`, `value` (number), `playpause` (playing), `previous`, `next`, `volume` (0-100). Switches, sliders and media play/volume update by themselves; the computer reacts and can correct them.
+  - On a HomeView: click a switch or button; click a slider or media tile to open its panel (right-click a media tile for play / pause). Ids are up to 24 characters (letters, digits, `_ - .`), labels 16, at most 30 widgets.
+
+```lua
+local hs = peripheral.find("smarthome_server")
+hs.addSlider("vol", "Volume", 0, 100, 5, "%")
+hs.addSwitch("alarm", "Alarm")
+while true do
+  local _, _, id, action, value = os.pullEvent("smarthome_widget")
+  print(id, action, value)
+end
+```
+
+### Rearranging the HomeView
+
+- Press the four-squares button in the HomeView's header to enter edit mode (press it again to leave). Click a tile to pick it up (gold frame), then click another tile to swap places, on this page or another (use the page arrows or room tabs). **Move to end** puts the picked tile last, **Cancel** puts it down.
+- Clock, weather, devices and computer widgets can all be moved. The layout belongs to that HomeView block, so each screen can have its own; new devices and widgets are added at the end.
+
+### Light groups and renaming (server GUI)
+
+- In the SmartHome Server GUI, **click a device's name** to rename it (the new name shows on every HomeView). Leave it blank or press Default for the default name.
+- The **Groups** tab lists light groups. **New group** makes one (max 8), click its name to rename it, **Lights** opens the list of lights (desk lamps, floor lamps and smart lights) where you add or move lights into it, **Delete** removes the group. A light is in one group at a time.
+- HomeViews show the group as one tile instead of its lights: click to switch all on / off, and for groups with smart lights right-click cycles brightness and shift-click cycles colour for all of them. The group sits in the room of its first light.
+- Computers: `getGroups()`, `createGroup([name])`, `deleteGroup(n)`, `renameGroup(n, name)`, `addToGroup(group, device)`, `removeFromGroup(device)`, `setGroupPower(n, on)`, `setGroupBrightness(n, 1..4)`, `setGroupColor(n, "red")`. `getDevices()` also gives a `group` number for grouped lights.
+
+### Smart Switch, Smart Button, Motion Sensor, Smart Dimmer
+
+Small wall blocks (place on the side of a solid block). Link them to a SmartHome Server with the Smart Home Link like other devices; they then show on the HomeViews.
+
+- **Smart Switch:** right-click flips it. Redstone power 15 while on.
+- **Smart Button:** right-click presses it for one second. Redstone pulse.
+- **Motion Sensor:** sees living things up to about 6 blocks in front of it and stays active 5 seconds after the last one. Redstone power while active. Read-only on the HomeView.
+- **Smart Dimmer:** levels 0-4. Right-click: next level, sneak + right-click: previous. Redstone 0 / 4 / 8 / 11 / 15.
+- **Rules:** in the server GUI open the **Rules** list (View button, top right) and click the `-> target` button of a source to cycle what it controls: nothing, a light group, or any switchable device. Switch and motion sensor turn the target on and off, a button toggles it, a dimmer turns it off at 0 and on at levels 1-4 (setting a smart light's or group's brightness). Clear removes the rule. Sources are not part of scenes.
+- **Computers:** `setBinding(source, "none" | "device" | "group", number)`; `getDevices()` lists each source's `target` (and a dimmer's `level`); event `smarthome_device` = name, number, type, action, value with actions `toggle`, `press`, `motion` and `level`.
+
+### Server GUI: widgets
+
+The server GUI's **View** button now cycles Devices, Groups, Widgets and Rules. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.
