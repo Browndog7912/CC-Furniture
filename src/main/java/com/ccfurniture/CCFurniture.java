@@ -109,6 +109,7 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.screen.ModScreenHandlers.register();
 		com.ccfurniture.mail.MailboxNetworking.register();
 		com.ccfurniture.smarthome.SmartHomeNetworking.register();
+		com.ccfurniture.util.ButtonNetworking.register();
 		com.ccfurniture.vending.VendingEvents.register();
 		com.ccfurniture.climate.ClimateLinking.register();
 		com.ccfurniture.restaurant.RestaurantEvents.register();

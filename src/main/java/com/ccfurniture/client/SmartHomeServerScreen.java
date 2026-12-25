@@ -27,7 +27,7 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 	private final ButtonWidget[] room = new ButtonWidget[SmartHomeServerScreenHandler.ROWS];
 	private final ButtonWidget[] unlink = new ButtonWidget[SmartHomeServerScreenHandler.ROWS];
 	private final List<ButtonWidget> fixed = new ArrayList<>();
-	private ButtonWidget guests, morning, night, view, newGroup, back;
+	private ButtonWidget guests, morning, night, view, newGroup, newRoom, back;
 	private ButtonWidget save, defaultName, cancel;
 	private TextFieldWidget nameField;
 	private boolean renaming;
@@ -56,12 +56,18 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 		fixed.clear();
 		renaming = false;
 		for (int r = 0; r < SmartHomeServerScreenHandler.ROWS; r++) {
-			room[r] = button(SmartHomeServerScreenHandler.ROOM + r, 128, 30 + r * 22, 72, 16);
+			final int row = r;
+			room[r] = button(() -> {
+				if (handler.mode() == SmartHomeServerScreenHandler.MODE_ROOMS) openRename(row);
+				else client.interactionManager.clickButton(handler.syncId, SmartHomeServerScreenHandler.ROOM + row);
+			}, 128, 30 + r * 22, 72, 16);
 			unlink[r] = button(SmartHomeServerScreenHandler.UNLINK + r, 204, 30 + r * 22, 42, 16);
 		}
 		view = button(SmartHomeServerScreenHandler.VIEW, 138, 3, 112, 14);
 		newGroup = button(SmartHomeServerScreenHandler.NEW_GROUP, 88, 163, 80, 16);
 		newGroup.setMessage(Text.translatable("gui.cc_furniture.home.new_group"));
+		newRoom = button(SmartHomeServerScreenHandler.NEW_ROOM, 88, 163, 80, 16);
+		newRoom.setMessage(Text.translatable("gui.cc_furniture.home.new_room"));
 		back = button(SmartHomeServerScreenHandler.BACK, 88, 163, 80, 16);
 		back.setMessage(Text.translatable("gui.cc_furniture.home.back"));
 		fixed.add(button(SmartHomeServerScreenHandler.PREV, 10, 164, 20, 14));
@@ -99,7 +105,8 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 
 	private void openRename(int row) {
 		int m = handler.mode();
-		renameKind = m == SmartHomeServerScreenHandler.MODE_GROUPS ? 1 : m == SmartHomeServerScreenHandler.MODE_WIDGETS ? 2 : 0;
+		renameKind = m == SmartHomeServerScreenHandler.MODE_GROUPS ? 1 : m == SmartHomeServerScreenHandler.MODE_WIDGETS ? 2
+			: m == SmartHomeServerScreenHandler.MODE_ROOMS ? 3 : 0;
 		renameIndex = handler.rowIndex(row) - 1;
 		nameField.setText(handler.rowName(row));
 		nameField.setFocused(true);
@@ -114,6 +121,13 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 		ClientPlayNetworking.send(SmartHomeNetworking.RENAME, buf);
 		renaming = false;
 	}
+
+	private String roomName(int room) {
+		String custom = handler.customRoomName(room);
+		return custom.isEmpty() ? tr("room_" + room) : custom;
+	}
+
+	private Text roomButton(int room) { return Text.literal(textRenderer.trimToWidth(roomName(room), 66)); }
 
 	/** What the rules row's device controls, as text. */
 	private String targetLabel(int row) {
@@ -178,26 +192,34 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 		boolean members = mode == SmartHomeServerScreenHandler.MODE_MEMBERS;
 		boolean widgets = mode == SmartHomeServerScreenHandler.MODE_WIDGETS;
 		boolean rules = mode == SmartHomeServerScreenHandler.MODE_RULES;
+		boolean rooms = mode == SmartHomeServerScreenHandler.MODE_ROOMS;
 		int viewMode = members ? SmartHomeServerScreenHandler.MODE_GROUPS : mode;
-		String[] viewNames = {"devices", "groups", "groups", "widgets", "rules"};
+		String[] viewNames = {"devices", "groups", "groups", "widgets", "rules", "rooms"};
 		view.setMessage(Text.translatable("gui.cc_furniture.home.view", Text.translatable("gui.cc_furniture.home.tab_" + viewNames[viewMode])));
 		for (int r = 0; r < SmartHomeServerScreenHandler.ROWS; r++) {
 			boolean present = handler.rowIndex(r) > 0 && !renaming;
 			room[r].visible = present;
 			unlink[r].visible = present && !members;
 			if (present) {
-				if (widgets) room[r].setMessage(Text.translatable("gui.cc_furniture.room_" + handler.rowRoom(r)));
+				if (widgets) room[r].setMessage(roomButton(handler.rowRoom(r)));
+				else if (rooms) room[r].setMessage(Text.translatable("gui.cc_furniture.home.rename_button"));
 				else if (rules) room[r].setMessage(Text.literal(textRenderer.trimToWidth(targetLabel(r), 66)));
 				else if (groups) room[r].setMessage(Text.translatable("gui.cc_furniture.home.group_open", handler.rowCount(r)));
 				else if (members) room[r].setMessage(Text.translatable("gui.cc_furniture.home.member_" + handler.rowMembership(r)));
-				else room[r].setMessage(Text.translatable("gui.cc_furniture.room_" + handler.rowRoom(r)));
-				unlink[r].setMessage(Text.translatable(groups ? "gui.cc_furniture.home.delete" : widgets ? "gui.cc_furniture.home.remove" : rules ? "gui.cc_furniture.home.clear" : "gui.cc_furniture.home.unlink"));
+				else room[r].setMessage(roomButton(handler.rowRoom(r)));
+				unlink[r].setMessage(Text.translatable(groups ? "gui.cc_furniture.home.delete" : widgets ? "gui.cc_furniture.home.remove" : rules ? "gui.cc_furniture.home.clear" : rooms ? (handler.rowRoom(r) >= com.ccfurniture.blockentity.SmartHomeServerBlockEntity.BUILTIN_ROOMS
+					? "gui.cc_furniture.home.delete" : "gui.cc_furniture.home.default_name") : "gui.cc_furniture.home.unlink"));
 			}
 		}
 		for (ButtonWidget b : fixed) b.visible = !renaming;
 		view.visible = !renaming;
 		newGroup.visible = groups && !renaming;
 		back.visible = members && !renaming;
+		newRoom.visible = rooms && !renaming;
+		boolean freeSlot = false;                            // an added room without a name doesn't exist
+		for (int i = com.ccfurniture.blockentity.SmartHomeServerBlockEntity.BUILTIN_ROOMS;
+		     i < com.ccfurniture.blockentity.SmartHomeServerBlockEntity.ROOMS; i++) freeSlot |= handler.customRoomName(i).isEmpty();
+		newRoom.active = freeSlot;
 		save.visible = renaming;
 		defaultName.visible = renaming;
 		cancel.visible = renaming;
@@ -231,7 +253,8 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 	@Override
 	protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
 		if (renaming) {
-			context.drawCenteredTextWithShadow(textRenderer, Text.translatable(renameKind == 1 ? "gui.cc_furniture.home.rename_group" : "gui.cc_furniture.home.rename"),
+			context.drawCenteredTextWithShadow(textRenderer, Text.translatable(renameKind == 1 ? "gui.cc_furniture.home.rename_group"
+				: renameKind == 3 ? "gui.cc_furniture.home.rename_room" : "gui.cc_furniture.home.rename"),
 				W / 2, 74, 0xFFFFFF);
 			context.drawText(textRenderer, Text.translatable("gui.cc_furniture.home.rename_hint"), 38, 112 - 2 - 0, 0x8A93A3, false);
 			return;
@@ -242,6 +265,7 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 		if (mode == SmartHomeServerScreenHandler.MODE_GROUPS) subtitle = tr("home.groups_title");
 		else if (mode == SmartHomeServerScreenHandler.MODE_WIDGETS) subtitle = tr("home.widgets_title");
 		else if (mode == SmartHomeServerScreenHandler.MODE_RULES) subtitle = tr("home.rules_title");
+		else if (mode == SmartHomeServerScreenHandler.MODE_ROOMS) subtitle = tr("home.rooms_title");
 		else if (mode == SmartHomeServerScreenHandler.MODE_MEMBERS) subtitle = tr("home.group_lights", handler.selectedGroup());
 		else {
 			String home = handler.homeName().isEmpty() ? "" : tr("home.title_of", handler.homeName());
@@ -252,6 +276,12 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 			if (handler.rowIndex(r) <= 0) continue;
 			DeviceType type = handler.rowType(r);
 			int top = 28 + r * 22;
+			if (mode == SmartHomeServerScreenHandler.MODE_ROOMS) {
+				context.drawItem(new net.minecraft.item.ItemStack(net.minecraft.item.Items.OAK_DOOR), 11, top + 2);
+				context.drawText(textRenderer, textRenderer.trimToWidth(roomName(handler.rowRoom(r)), 94), 30, top + 3, 0x202020, false);
+				context.drawText(textRenderer, tr("home.devices", handler.rowCount(r)), 30, top + 11, 0x505050, false);
+				continue;
+			}
 			boolean widget = mode == SmartHomeServerScreenHandler.MODE_WIDGETS;
 			context.drawItem(widget ? new net.minecraft.item.ItemStack(widgetIcon(handler.rowField(r, 1))) : SmartDevices.icon(type), 11, top + 2);
 			String name = !handler.rowName(r).isEmpty() ? handler.rowName(r)
@@ -273,7 +303,7 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 				state = Text.translatable("gui.cc_furniture.home.state_" + (type == DeviceType.MOTION_SENSOR ? "motion_" : type == DeviceType.SMART_BUTTON ? "button_" : "") + (on ? "on" : "off")).getString();
 				color = on ? 0x1E7A2E : 0x505050;
 			} else if (mode == SmartHomeServerScreenHandler.MODE_MEMBERS) {
-				state = tr("room_" + handler.rowRoom(r));
+				state = roomName(handler.rowRoom(r));
 				color = 0x505050;
 			} else {
 				boolean on = handler.rowOn(r);

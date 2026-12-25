@@ -38,6 +38,8 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 	private Mode mode = Mode.NONE;
 	/** Rearranging tiles: pick one up, then click the one to swap it with. */
 	private boolean editing;
+	/** The first room tab shown when they don't all fit. */
+	private int tabScroll;
 	/** The line under the tiles (hints, view-only note); drawn last so no tile covers it. */
 	private String info = "";
 	private int targetIndex = -1;
@@ -56,22 +58,36 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		return mx >= x + rx && mx < x + rx + w && my >= y + ry && my < y + ry + h;
 	}
 
-	private String roomName(int room) { return Text.translatable("gui.cc_furniture.room_" + room).getString(); }
+	private String roomName(int room) {
+		String custom = handler.customRoomName(room);
+		return custom.isEmpty() ? Text.translatable("gui.cc_furniture.room_" + room).getString() : custom;
+	}
 
-	/** The room tabs: "All" and every room that has a device, as (room, left, width). */
-	private int[][] tabs() {
-		int[][] out = new int[SmartHomeServerBlockEntity.ROOMS + 1][];
-		int count = 0, left = 12;
-		for (int r = -1; r < SmartHomeServerBlockEntity.ROOMS; r++) {
-			if (r >= 0 && !handler.roomHasDevices(r)) continue;
-			String name = r < 0 ? Text.translatable("gui.cc_furniture.home.all").getString() : roomName(r);
-			int w = (int) (textRenderer.getWidth(name) * 0.85f) + 12;
-			out[count++] = new int[]{r, left, w};
-			left += w + 4;
+	private int tabWidth(String name) { return (int) (textRenderer.getWidth(name) * 0.85f) + 12; }
+
+	/** The room tabs: "All" and every room that has a tile. Scrolls with arrows if they don't fit. */
+	private TabStrip.Layout tabs() {
+		List<Integer> rooms = new ArrayList<>();
+		for (int r = 0; r < SmartHomeServerBlockEntity.ROOMS; r++) if (handler.roomHasDevices(r)) rooms.add(r);
+		int[] widths = new int[rooms.size()];
+		for (int i = 0; i < widths.length; i++) widths[i] = tabWidth(roomName(rooms.get(i)));
+		TabStrip.Layout layout = TabStrip.layout(tabWidth(tr("home.all")), widths, tabScroll, 12, W - 12);
+		tabScroll = layout.scroll();
+		List<TabStrip.Tab> tabs = new ArrayList<>();
+		for (TabStrip.Tab t : layout.tabs()) {
+			tabs.add(new TabStrip.Tab(t.item() < 0 ? -1 : rooms.get(t.item()), t.left(), t.width()));
 		}
-		int[][] trimmed = new int[count][];
-		System.arraycopy(out, 0, trimmed, 0, count);
-		return trimmed;
+		return new TabStrip.Layout(tabs, layout.scroll(), layout.maxScroll(), layout.leftArrow(), layout.rightArrow());
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+		if (mode == Mode.NONE && handler.linked() && in(mx, my, 12, 36, W - 24, 14)) {
+			double amount = vertical != 0 ? vertical : horizontal;
+			if (amount != 0) tabScroll += amount > 0 ? -1 : 1;    // tabs() keeps it in range
+			return true;
+		}
+		return super.mouseScrolled(mx, my, horizontal, vertical);
 	}
 
 	private int tileOfDevice(int deviceIndex) {
@@ -212,13 +228,25 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		if (in(mx, my, W - 42, 6, 14, 14)) {
 			if (button == 0) {
 				editing = !editing;
+				click(editing ? HomeViewScreenHandler.EDIT_ON : HomeViewScreenHandler.EDIT_OFF);
 				if (!editing && handler.carrying()) click(HomeViewScreenHandler.CANCEL_MOVE);
 			}
 			return true;
 		}
-		for (int[] tab : tabs()) {
-			if (in(mx, my, tab[1], 36, tab[2], 14)) {
-				click(HomeViewScreenHandler.ROOM + tab[0] + 1);
+		TabStrip.Layout strip = tabs();
+		if (strip.scrolls()) {
+			if (in(mx, my, strip.leftArrow(), 36, TabStrip.ARROW, 14)) {
+				if (button == 0) tabScroll--;
+				return true;
+			}
+			if (in(mx, my, strip.rightArrow(), 36, TabStrip.ARROW, 14)) {
+				if (button == 0) tabScroll++;
+				return true;
+			}
+		}
+		for (TabStrip.Tab tab : strip.tabs()) {
+			if (in(mx, my, tab.left(), 36, tab.width(), 14)) {
+				click(HomeViewScreenHandler.ROOM + tab.item() + 1);
 				return true;
 			}
 		}
@@ -228,7 +256,9 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				int idx = handler.tileIndex(t) - 1;
 				if (editing) {
 					if (button != 0) return true;
-					if (!handler.carrying()) click(HomeViewScreenHandler.PICK + t);
+					if (canHide(t) && in(mx, my, tileX(t) + TILE_W - HIDE_W - 1, tileY(t) + 1, HIDE_W, HIDE_H)) {
+						click(HomeViewScreenHandler.HIDE + t);
+					} else if (!handler.carrying()) click(HomeViewScreenHandler.PICK + t);
 					else if (handler.pickedTile() == t) click(HomeViewScreenHandler.CANCEL_MOVE);
 					else click(HomeViewScreenHandler.DROP + t);
 					return true;
@@ -300,7 +330,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		return super.charTyped(chr, modifiers);
 	}
 
-	private void click(int id) { client.interactionManager.clickButton(handler.syncId, id); }
+	private void click(int id) { Clicks.send(handler.syncId, id); }
 
 	@Override
 	public boolean mouseReleased(double mx, double my, int button) { return false; }
@@ -558,6 +588,36 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		c.fill(l + TILE_W - w, tp, l + TILE_W, tp + TILE_H, color);
 	}
 
+	private static final int HIDE_W = 22, HIDE_H = 9;
+
+	private boolean canHide(int t) {
+		int kind = handler.tileKind(t);
+		return kind != HomeViewScreenHandler.K_CLOCK && kind != HomeViewScreenHandler.K_WEATHER;
+	}
+
+	private void arrow(DrawContext c, int left, String label, boolean active, int mx, int my) {
+		boolean hover = active && in(mx, my, left, 36, TabStrip.ARROW, 14);
+		c.fill(x + left, y + 36, x + left + TabStrip.ARROW, y + 50, hover ? BTN_HOVER : PILL);
+		textC(c, label, x + left + TabStrip.ARROW / 2f, y + 40, 0.85f, TabStrip.ARROW - 2, active ? TEXT : DIM);
+	}
+
+	/** Edit mode: hidden tiles are dimmed, and each device tile gets its Hide / Show button. */
+	private void editMarks(DrawContext c, int t, int tx, int ty, int mx, int my) {
+		MatrixStack m = c.getMatrices();
+		m.push();
+		m.translate(0, 0, 200);                     // above the item icons
+		boolean hidden = handler.tileHidden(t);
+		if (hidden) c.fill(x + tx, y + ty, x + tx + TILE_W, y + ty + TILE_H, 0x99000000);
+		outline(c, t, tx, ty);
+		if (canHide(t)) {
+			int left = tx + TILE_W - HIDE_W - 1, top = ty + 1;
+			boolean hover = in(mx, my, left, top, HIDE_W, HIDE_H);
+			c.fill(x + left, y + top, x + left + HIDE_W, y + top + HIDE_H, hover ? BTN_HOVER : BTN);
+			textC(c, tr(hidden ? "home.show" : "home.hide"), x + left + HIDE_W / 2f, y + top + 2, 0.7f, HIDE_W - 2, TEXT);
+		}
+		m.pop();
+	}
+
 	private void drawMain(DrawContext c, int mx, int my) {
 		info = "";
 		// header: time on the left, home name and summary on the right
@@ -592,15 +652,20 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			return;
 		}
 		if (handler.tileIndex(0) <= 0) {
-			textC(c, Text.translatable("gui.cc_furniture.home.empty").getString(), x + W / 2f, y + 90, 1.0f, 280, DIM);
+			textC(c, tr(handler.hiddenCount() > 0 && !editing ? "home.all_hidden" : "home.empty"), x + W / 2f, y + 90, 1.0f, 280, DIM);
 		}
 
 		// room tabs
-		for (int[] tab : tabs()) {
-			boolean on = tab[0] == handler.room();
-			c.fill(x + tab[1], y + 36, x + tab[1] + tab[2], y + 50, on ? PILL_ON : PILL);
-			String label = tab[0] < 0 ? Text.translatable("gui.cc_furniture.home.all").getString() : roomName(tab[0]);
-			textC(c, label, x + tab[1] + tab[2] / 2f, y + 40, 0.85f, tab[2] - 4, on ? DARK : TEXT);
+		TabStrip.Layout strip = tabs();
+		for (TabStrip.Tab tab : strip.tabs()) {
+			boolean on = tab.item() == handler.room();
+			c.fill(x + tab.left(), y + 36, x + tab.left() + tab.width(), y + 50, on ? PILL_ON : PILL);
+			String label = tab.item() < 0 ? tr("home.all") : roomName(tab.item());
+			textC(c, label, x + tab.left() + tab.width() / 2f, y + 40, 0.85f, tab.width() - 4, on ? DARK : TEXT);
+		}
+		if (strip.scrolls()) {
+			arrow(c, strip.leftArrow(), "<", strip.scroll() > 0, mx, my);
+			arrow(c, strip.rightArrow(), ">", strip.scroll() < strip.maxScroll(), mx, my);
 		}
 
 		// device tiles
@@ -613,7 +678,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			c.fill(x + tx, y + ty, x + tx + TILE_W, y + ty + TILE_H, on ? (hover ? TILE_ON_HOVER : TILE_ON) : (hover ? TILE_OFF_HOVER : TILE_OFF));
 			if (handler.tileKind(t) != HomeViewScreenHandler.K_DEVICE) {
 				drawWidgetTile(c, t, tx, ty, on, mx, my);
-				if (editing) outline(c, t, tx, ty);
+				if (editing) editMarks(c, t, tx, ty, mx, my);
 				continue;
 			}
 			ItemStack icon = SmartDevices.icon(type);
@@ -644,7 +709,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			} else state = Text.translatable("gui.cc_furniture.home.state_" + (type == DeviceType.SMART_BUTTON ? "button_" : type == DeviceType.MOTION_SENSOR ? "motion_" : type.kind == DeviceType.Kind.MACHINE ? "machine_" : type == DeviceType.BLINDS ? "blinds_" : "") + (on ? "on" : "off")).getString();
 			textC(c, state, x + tx + TILE_W / 2f, y + ty + 38, 0.8f, TILE_W - 6, on ? 0xFF5A4A10 : DIM);
 			if (editing) {
-				outline(c, t, tx, ty);
+				editMarks(c, t, tx, ty, mx, my);
 				continue;
 			}
 			// rename pencil

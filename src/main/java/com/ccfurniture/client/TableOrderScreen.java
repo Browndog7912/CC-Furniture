@@ -118,7 +118,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 	}
 
 	private void click(int id) {
-		client.interactionManager.clickButton(handler.syncId, id);
+		Clicks.send(handler.syncId, id);
 	}
 
 	@Override

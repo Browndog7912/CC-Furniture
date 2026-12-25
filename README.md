@@ -268,6 +268,14 @@ while true do
 end
 ```
 
+### Hiding tiles and naming rooms
+
+- **Hide / Show:** press the four-squares button on a HomeView. Each device, group and computer widget tile has a **Hide** button; hidden tiles appear dimmed with **Show**. The choice belongs to that HomeView block. Hidden devices are still linked, still counted in the summary, and still part of scenes and rules.
+- **Room names:** in the SmartHome Server GUI press **View** until **Rooms**, then click a name (or **Rename**). Up to 16 characters; **Default** restores the original. The names show on every HomeView.
+- **Adding rooms:** in the same list, **New room** adds one (up to 8 extra). **Delete** removes an added room and moves what was in it to "No room". Computers use `addRoom([name])` and `removeRoom(room)`.
+- **Computers:** `setRoomName(room, name)` and `getRoomNames()`. `setRoom` and the widget functions accept a room's id or its custom name; `getDevices()` still returns ids.
+- If the room tabs don't fit, use the arrows or the mouse wheel over them.
+
 ### Rearranging the HomeView
 
 - Press the four-squares button in the HomeView's header to enter edit mode (press it again to leave). Click a tile to pick it up (gold frame), then click another tile to swap places, on this page or another (use the page arrows or room tabs). **Move to end** puts the picked tile last, **Cancel** puts it down.
@@ -282,8 +290,9 @@ end
 
 ### Smart Switch, Smart Button, Motion Sensor, Smart Dimmer
 
-Small wall blocks (place on the side of a solid block). Link them to a SmartHome Server with the Smart Home Link like other devices; they then show on the HomeViews.
+Small wall blocks (place on the side of a solid block). Link them to a SmartHome Server with the Smart Home Link like other devices; they can then be shown on the HomeViews.
 
+- **Hidden at first:** these four don't get a HomeView tile until you show them (see below). Their rules and computer events work either way.
 - **Smart Switch:** right-click flips it. Redstone power 15 while on.
 - **Smart Button:** right-click presses it for one second. Redstone pulse.
 - **Motion Sensor:** sees living things up to about 6 blocks in front of it and stays active 5 seconds after the last one. Redstone power while active. Read-only on the HomeView.
@@ -293,4 +302,4 @@ Small wall blocks (place on the side of a solid block). Link them to a SmartHome
 
 ### Server GUI: widgets
 
-The server GUI's **View** button now cycles Devices, Groups, Widgets and Rules. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.
+The server GUI's **View** button now cycles Devices, Groups, Widgets, Rules and Rooms. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.

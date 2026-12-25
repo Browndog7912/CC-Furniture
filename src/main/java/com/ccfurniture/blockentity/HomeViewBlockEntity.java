@@ -36,6 +36,9 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 	/** The tile order of this view: tile keys ("clock", "weather", "d" + device position, "w" + widget id). */
 	private final java.util.List<String> order = new java.util.ArrayList<>();
 
+	/** Tiles this view's player chose to hide (true) or show (false); tiles not listed use their default. */
+	private final java.util.Map<String, Boolean> visibility = new java.util.HashMap<>();
+
 	/** Server's offset from UTC in seconds, so a client in another time zone shows the server's local time. */
 	private int zoneOffsetSeconds;
 	/** Server real time minus this machine's real time when the last update arrived (client side only). */
@@ -69,6 +72,15 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 	public void setOrder(java.util.List<String> keys) {
 		order.clear();
 		for (String k : keys) if (order.size() < 200) order.add(k);
+		changed();
+	}
+
+	/** @param byDefault whether this kind of tile is hidden until somebody shows it */
+	public boolean isHidden(String key, boolean byDefault) { return visibility.getOrDefault(key, byDefault); }
+
+	public void setHidden(String key, boolean hidden, boolean byDefault) {
+		if (hidden == byDefault) visibility.remove(key);
+		else if (visibility.size() < 200 || visibility.containsKey(key)) visibility.put(key, hidden);
 		changed();
 	}
 
@@ -129,6 +141,9 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 		net.minecraft.nbt.NbtList ol = new net.minecraft.nbt.NbtList();
 		for (String k : order) ol.add(net.minecraft.nbt.NbtString.of(k));
 		nbt.put("Order", ol);
+		NbtCompound vis = new NbtCompound();
+		visibility.forEach(vis::putBoolean);
+		nbt.put("Visibility", vis);
 		long now = System.currentTimeMillis();
 		nbt.putLong("Epoch", now);
 		nbt.putInt("ZoneOffset", ZoneId.systemDefault().getRules().getOffset(Instant.ofEpochMilli(now)).getTotalSeconds());
@@ -143,6 +158,9 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 		wallpaper = Math.max(0, Math.min(Wallpapers.COUNT - 1, nbt.getInt("Wallpaper")));
 		order.clear();
 		for (net.minecraft.nbt.NbtElement el : nbt.getList("Order", net.minecraft.nbt.NbtElement.STRING_TYPE)) order.add(el.asString());
+		visibility.clear();
+		NbtCompound vis = nbt.getCompound("Visibility");
+		for (String k : vis.getKeys()) visibility.put(k, vis.getBoolean(k));
 		showClock = !nbt.contains("ShowClock") || nbt.getBoolean("ShowClock");
 		showWeather = !nbt.contains("ShowWeather") || nbt.getBoolean("ShowWeather");
 		zoneOffsetSeconds = nbt.getInt("ZoneOffset");

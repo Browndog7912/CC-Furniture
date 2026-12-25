@@ -28,7 +28,7 @@ lang.update({
 })
 lang.update({
     h + "move_end": "Move to end",
-    h + "edit_pick": "Rearrange: click a tile to pick it up",
+    h + "edit_pick": "Click a tile to move it, or use Hide / Show",
     h + "edit_drop": "Click another tile to swap places",
 })
 lang.update({

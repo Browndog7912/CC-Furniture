@@ -34,13 +34,14 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 	public static final int TAB_GROUPS = 7;
 	public static final int NEW_GROUP = 8;
 	public static final int BACK = 9;
-	/** Next list: devices, groups, widgets, rules. */
+	public static final int NEW_ROOM = 10;
+	/** Next list: devices, groups, widgets, rules, rooms. */
 	public static final int VIEW = 12;
 	public static final int ROOM = 20;
 	public static final int UNLINK = 30;
 	public static final int SCENE = 40;
 
-	public static final int MODE_DEVICES = 0, MODE_GROUPS = 1, MODE_MEMBERS = 2, MODE_WIDGETS = 3, MODE_RULES = 4;
+	public static final int MODE_DEVICES = 0, MODE_GROUPS = 1, MODE_MEMBERS = 2, MODE_WIDGETS = 3, MODE_RULES = 4, MODE_ROOMS = 5;
 
 	public static final int FIELDS = 6; // index + 1, type, on (members: 0 free, 1 in this group, 2 in another), room, number, detail
 	private static final int F_PAGE = ROWS * FIELDS;
@@ -53,7 +54,8 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 	private static final int NAMES = F_PAGE + 7;
 	private static final int SEL_NAME = NAMES + ROWS * NameCodec.LEN;
 	private static final int TARGETS = SEL_NAME + NameCodec.LEN;
-	private static final int SIZE = TARGETS + ROWS * NameCodec.LEN;
+	private static final int ROOM_NAMES = TARGETS + ROWS * NameCodec.LEN;
+	private static final int SIZE = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
 
 	private final PropertyDelegate data = new ArrayPropertyDelegate(SIZE);
 	private final int[] rowItem = new int[ROWS];
@@ -99,6 +101,8 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 	/** Rules list: the name of what the row's device controls (a group's name, a device's custom name, or ""). */
 	public String rowTarget(int row) { return NameCodec.read(data, TARGETS + row * NameCodec.LEN); }
 	public String rowName(int row) { return NameCodec.read(data, NAMES + row * NameCodec.LEN); }
+	/** The room's custom name, or "" for the default. */
+	public String customRoomName(int room) { return NameCodec.read(data, ROOM_NAMES + room * NameCodec.LEN); }
 	public int page() { return data.get(F_PAGE); }
 	public int pages() { return data.get(F_PAGES); }
 	public boolean guests() { return data.get(F_GUESTS) != 0; }
@@ -137,6 +141,13 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 				var w = be.widgets().get(k);
 				rows.add(new Object[]{k, w.kind.ordinal(), w.on ? 1 : 0, w.room, 0, w.value, w.label});
 			}
+		} else if (mode == MODE_ROOMS) {
+			for (int room = 1; room < SmartHomeServerBlockEntity.ROOMS; room++) {
+				if (!be.roomExists(room)) continue;
+				int count = 0;
+				for (var e : entries) if (e.room() == room) count++;
+				rows.add(new Object[]{room, 0, 0, room, 0, count, be.roomName(room)});
+			}
 		} else if (mode == MODE_RULES) {
 			for (var e : entries) {
 				if (!e.type().isSource()) continue;
@@ -174,6 +185,9 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 				setRow(r, -1, 0, 0, 0, 0, -100, "", "");
 			}
 		}
+		for (int room = 0; room < SmartHomeServerBlockEntity.ROOMS; room++) {
+			NameCodec.write(data, ROOM_NAMES + room * NameCodec.LEN, be.roomName(room));
+		}
 		LightGroup sel = be.groupAt(groupSel);
 		NameCodec.write(data, SEL_NAME, mode == MODE_MEMBERS && sel != null ? sel.name : "");
 		data.set(F_MODE, mode);
@@ -195,11 +209,12 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 		return be != null && (be.isOwner(player) || player.isCreativeLevelTwoOp());
 	}
 
-	/** Renames a device (kind 0) or a light group (kind 1) of the row's list; sent by the screen as a packet. */
+	/** Renames a device (kind 0) or a light group (kind 1), widget (kind 2) or room (kind 3) of the row's list; sent by the screen as a packet. */
 	public void rename(PlayerEntity player, int kind, int index, String name) {
 		if (!owns(player)) return;
 		if (kind == 0) be.setName(index, name);
 		else if (kind == 1) be.renameGroup(index, name);
+		else if (kind == 3) be.setRoomName(index, name);
 		else if (kind == 2) {
 			var w = be.widgetAt(index);
 			if (w == null) return;
@@ -221,10 +236,13 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 		else if (id == TAB_GROUPS || id == BACK) { mode = MODE_GROUPS; page = 0; }
 		else if (id == VIEW) {
 			mode = mode == MODE_DEVICES ? MODE_GROUPS : mode == MODE_GROUPS || mode == MODE_MEMBERS ? MODE_WIDGETS
-				: mode == MODE_WIDGETS ? MODE_RULES : MODE_DEVICES;
+				: mode == MODE_WIDGETS ? MODE_RULES : mode == MODE_RULES ? MODE_ROOMS : MODE_DEVICES;
 			page = 0;
 		} else if (id == NEW_GROUP) {
 			if (mode != MODE_GROUPS || be.createGroup("") < 0) return false;
+		} else if (id == NEW_ROOM) {
+			if (mode != MODE_ROOMS || be.addRoom("") < 0) return false;
+			page = Integer.MAX_VALUE / ROWS;                 // the last page, where it appears (refresh clamps)
 		} else if (id >= ROOM && id < ROOM + ROWS) {
 			int item = rowItem[id - ROOM];
 			if (item < 0) return false;
@@ -233,8 +251,9 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 			else if (mode == MODE_WIDGETS) {
 				var w = be.widgetAt(item);
 				if (w == null) return false;
-				be.setWidgetRoom(w, (w.room + 1) % SmartHomeServerBlockEntity.ROOMS);
+				be.setWidgetRoom(w, be.nextRoom(w.room));
 			} else if (mode == MODE_RULES) be.cycleTarget(item);
+			else if (mode != MODE_MEMBERS) return false;
 			else if (!be.setMember(groupSel, item, be.groupOfDevice(item) != groupSel)) return false;
 		} else if (id >= UNLINK && id < UNLINK + ROWS) {
 			int item = rowItem[id - UNLINK];
@@ -246,6 +265,10 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 				if (w == null) return false;
 				be.removeWidget(w.id);
 			} else if (mode == MODE_RULES) be.setBinding(item, null, null);
+			else if (mode == MODE_ROOMS) {
+				if (item >= SmartHomeServerBlockEntity.BUILTIN_ROOMS) be.removeRoom(item);
+				else be.setRoomName(item, "");
+			}
 			else return false;
 		} else if (id >= SCENE && id < SCENE + Scene.values().length) {
 			be.runScene(Scene.byOrdinal(id - SCENE));

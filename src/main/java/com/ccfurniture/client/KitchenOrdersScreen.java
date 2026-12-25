@@ -27,7 +27,7 @@ public class KitchenOrdersScreen extends HandledScreen<KitchenOrdersScreenHandle
 			final int row = r;
 			advance[r] = addDrawableChild(ButtonWidget.builder(Text.empty(), b -> {
 				int id = handler.rowId(row);
-				if (id > 0) client.interactionManager.clickButton(handler.syncId, id);
+				if (id > 0) Clicks.send(handler.syncId, id);
 			}).dimensions(x + 142, y + 28 + r * 22, 32, 18).build());
 		}
 		clearCalls = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.cc_furniture.kitchen.clear_calls"), b ->

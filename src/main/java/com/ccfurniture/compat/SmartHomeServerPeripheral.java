@@ -21,6 +21,9 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 	private static final String[] ROOMS = {"none", "living_room", "kitchen", "bedroom", "bathroom", "office", "garage", "outside"};
 	private final SmartHomeServerBlockEntity be;
 
+	/** "kitchen" and so on for the built-in rooms, "room_8" and up for added ones. */
+	private static String roomId(int room) { return room < ROOMS.length ? ROOMS[room] : "room_" + room; }
+
 	/** Every attached computer gets the "smarthome_widget" events. */
 	private final Map<IComputerAccess, WidgetListener> listeners = new ConcurrentHashMap<>();
 
@@ -75,8 +78,44 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 
 	private int roomOf(Optional<String> room) throws LuaException {
 		if (room.isEmpty()) return 0;
-		for (int r = 0; r < ROOMS.length; r++) if (ROOMS[r].equals(room.get().toLowerCase(Locale.ROOT))) return r;
+		return roomNumber(room.get());
+	}
+
+	/** A room by its id ("kitchen") or its custom name, ignoring case. Ids win. */
+	private int roomNumber(String room) throws LuaException {
+		for (int r = 0; r < SmartHomeServerBlockEntity.ROOMS; r++) if (be.roomExists(r) && roomId(r).equalsIgnoreCase(room)) return r;
+		for (int r = 1; r < SmartHomeServerBlockEntity.ROOMS; r++) if (be.roomName(r).equalsIgnoreCase(room)) return r;
 		throw new LuaException("Unknown room");
+	}
+
+	/** Gives a room a custom name (up to 16 characters); an empty name restores the default. */
+	@LuaFunction(mainThread = true)
+	public final void setRoomName(String room, String name) throws LuaException {
+		int r = roomNumber(room);
+		if (r == 0) throw new LuaException("\"none\" can't be renamed");
+		be.setRoomName(r, name);
+	}
+
+	/** room id -> custom name, for the rooms that have one. */
+	@LuaFunction(mainThread = true)
+	public final Map<String, String> getRoomNames() {
+		Map<String, String> out = new HashMap<>();
+		for (int r = 1; r < SmartHomeServerBlockEntity.ROOMS; r++) if (!be.roomName(r).isEmpty()) out.put(roomId(r), be.roomName(r));
+		return out;
+	}
+
+	/** Adds a room (name up to 16 characters). @return its id, such as "room_8" */
+	@LuaFunction(mainThread = true)
+	public final String addRoom(Optional<String> name) throws LuaException {
+		int r = be.addRoom(name.orElse(""));
+		if (r < 0) throw new LuaException("Too many rooms");
+		return roomId(r);
+	}
+
+	/** Removes an added room; its devices and widgets move to "none". */
+	@LuaFunction(mainThread = true)
+	public final void removeRoom(String room) throws LuaException {
+		if (!be.removeRoom(roomNumber(room))) throw new LuaException("Built-in rooms can't be removed");
 	}
 
 	private void add(String id, CustomWidget.Kind kind, String label, Optional<String> room, int min, int max, int step, String unit)
@@ -166,7 +205,7 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 			Map<String, Object> info = new HashMap<>();
 			info.put("kind", w.kind.id());
 			info.put("label", w.label);
-			info.put("room", ROOMS[w.room]);
+			info.put("room", roomId(w.room));
 			if (w.kind == CustomWidget.Kind.SWITCH || w.kind == CustomWidget.Kind.MEDIA) info.put(w.kind == CustomWidget.Kind.MEDIA ? "playing" : "on", w.on);
 			if (w.kind == CustomWidget.Kind.SLIDER) {
 				info.put("value", w.value);
@@ -205,7 +244,7 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 			var d = be.devices().get(e.index());
 			Map<String, Object> info = new HashMap<>();
 			info.put("type", e.type().id);
-			info.put("room", ROOMS[e.room()]);
+			info.put("room", roomId(e.room()));
 			info.put("on", e.on());
 			int group = be.groupOfDevice(e.index());
 			if (e.type().isSource()) {
@@ -251,7 +290,7 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 		for (int g = 0; g < be.groups().size(); g++) {
 			Map<String, Object> info = new HashMap<>();
 			info.put("name", be.groups().get(g).name);
-			info.put("room", ROOMS[be.groupRoom(g)]);
+			info.put("room", roomId(be.groupRoom(g)));
 			info.put("on", be.groupOn(g));
 			Map<Integer, Integer> devices = new HashMap<>();
 			int n = 0;
@@ -379,14 +418,7 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 	/** "none", "living_room", "kitchen", "bedroom", "bathroom", "office", "garage" or "outside". */
 	@LuaFunction(mainThread = true)
 	public final void setRoom(int number, String room) throws LuaException {
-		int i = index(number);
-		for (int r = 0; r < ROOMS.length; r++) {
-			if (ROOMS[r].equals(room.toLowerCase(Locale.ROOT))) {
-				be.setRoom(i, r);
-				return;
-			}
-		}
-		throw new LuaException("Unknown room");
+		be.setRoom(index(number), roomNumber(room));
 	}
 
 	/** "all_off", "morning" or "night". */

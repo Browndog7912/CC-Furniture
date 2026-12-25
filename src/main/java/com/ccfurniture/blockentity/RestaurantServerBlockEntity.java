@@ -40,7 +40,7 @@ import java.util.UUID;
  * waiting, cooking, ready, served.
  */
 public class RestaurantServerBlockEntity extends BlockEntity {
-	public static final int MENU = 138;
+	public static final int MENU = 96;
 	public static final int CATEGORIES = 4;
 	public static final int MAX_QTY = 9;
 	public static final int MAX_LINES = 6;

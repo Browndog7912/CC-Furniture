@@ -46,6 +46,11 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	public static final int SHOW_WEATHER = 85;
 	/** WALLPAPER + n picks wallpaper n. */
 	public static final int WALLPAPER = 90;
+	/** Edit mode: HIDE + t hides tile t, or shows it again. */
+	public static final int HIDE = 100;
+	/** The screen entered or left edit mode (hidden tiles are listed only in edit mode). */
+	public static final int EDIT_ON = 108;
+	public static final int EDIT_OFF = 109;
 	/** Thermostat controls: THERMOSTAT + device index * 8 + action (see the T_ constants). */
 	public static final int THERMOSTAT = 1000;
 	public static final int T_DOWN = 0;
@@ -72,7 +77,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	//   slider: detail = value, extra = min, extra2 = max     media: on = playing, detail = volume
 	//   group: on = any light on, detail = colour * 10 + brightness (-100: no smart light), extra = number of lights
 	//   weather: detail = 0 clear / 1 rain / 2 thunder / 3 no sky, extra = 1 by day   clock: detail = day number
-	public static final int FIELDS = 9;
+	public static final int FIELDS = 10;
 	private static final int F_PAGE = TILES * FIELDS;
 	private static final int F_PAGES = F_PAGE + 1;
 	private static final int F_ROOM = F_PAGE + 2;
@@ -91,11 +96,13 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	private static final int F_FOCUS = F_PAGE + 15;
 	private static final int F_PICKED = F_PAGE + 16;
 	private static final int F_CARRY = F_PAGE + 17;
-	private static final int NAMES = F_PAGE + 18;
+	private static final int F_HIDDEN = F_PAGE + 18;
+	private static final int NAMES = F_PAGE + 19;
 	private static final int UNITS = NAMES + TILES * NameCodec.LEN;
 	private static final int FOCUS_TITLE = UNITS + TILES * CustomWidget.MAX_UNIT;
 	private static final int FOCUS_ARTIST = FOCUS_TITLE + CustomWidget.MAX_TEXT;
-	private static final int SIZE = FOCUS_ARTIST + CustomWidget.MAX_TEXT;
+	private static final int ROOM_NAMES = FOCUS_ARTIST + CustomWidget.MAX_TEXT;
+	private static final int SIZE = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
 
 	private final PropertyDelegate data = new ArrayPropertyDelegate(SIZE);
 	private final int[] tileKind = new int[TILES];
@@ -106,13 +113,19 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	private int page;
 	private int room = -1;
 	private int focus = -1;
+	private boolean editing;
 	private final String[] tileKey = new String[TILES];
 	@Nullable
 	private String pickedKey;
 
 	/** One tile before it is written into the properties. */
 	private record Tile(int kind, int index, int type, boolean on, int room, int number, int detail, int extra, int extra2,
-	                    String name, String unit, String key) {}
+	                    String name, String unit, String key, boolean hidden) {}
+
+	/** Switches, buttons, motion sensors and dimmers are hidden until somebody shows them. */
+	private static boolean hiddenByDefault(Tile t) {
+		return t.kind() == K_DEVICE && DeviceType.byOrdinal(t.type()).isSource();
+	}
 
 	/** Client side. */
 	public HomeViewScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) {
@@ -141,6 +154,11 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	public int tileExtra(int tile) { return data.get(tile * FIELDS + 6); }
 	public int tileKind(int tile) { return data.get(tile * FIELDS + 7); }
 	public int tileExtra2(int tile) { return data.get(tile * FIELDS + 8); }
+	public boolean tileHidden(int tile) { return data.get(tile * FIELDS + 9) != 0; }
+	/** How many tiles this view hides. */
+	public int hiddenCount() { return data.get(F_HIDDEN); }
+	/** The room's custom name, or "" for the default. */
+	public String customRoomName(int room) { return NameCodec.read(data, ROOM_NAMES + room * NameCodec.LEN); }
 	/** The custom display name (widgets: their label), or "" for the default. */
 	public String tileName(int tile) { return NameCodec.read(data, NAMES + tile * NameCodec.LEN); }
 	public String tileUnit(int tile) { return NameCodec.read(data, UNITS + tile * CustomWidget.MAX_UNIT, CustomWidget.MAX_UNIT); }
@@ -180,7 +198,11 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		data.set(F_SHOWCLOCK, be.showsClock() ? 1 : 0);
 		data.set(F_SHOWWEATHER, be.showsWeather() ? 1 : 0);
 		data.set(F_MINUTE, be.isServerTime() ? ClockTime.serverMinute() : ClockTime.fromGameTicks(world.getTimeOfDay()));
+		for (int r = 0; r < SmartHomeServerBlockEntity.ROOMS; r++) {
+			NameCodec.write(data, ROOM_NAMES + r * NameCodec.LEN, server == null ? "" : server.roomName(r));
+		}
 		if (server == null) {
+			data.set(F_HIDDEN, 0);
 			for (int i = 0; i < F_MINUTE; i++) data.set(i, 0);
 			for (int t = 0; t < TILES; t++) {
 				NameCodec.write(data, NAMES + t * NameCodec.LEN, "");
@@ -194,12 +216,15 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			deviceCount++;
 			if (e.on() && e.type().kind == DeviceType.Kind.POWER) on++;
 		}
+		int hiddenCount = 0;
 		for (Tile t : all) {
-			if (t.kind() != K_CLOCK && t.kind() != K_WEATHER) mask |= 1 << t.room();
+			if (t.hidden()) hiddenCount++;
+			if (t.kind() != K_CLOCK && t.kind() != K_WEATHER && (editing || !t.hidden())) mask |= 1 << t.room();
 		}
 		if (room >= 0 && (mask & (1 << room)) == 0) room = -1;
 		List<Tile> shown = new ArrayList<>();
 		for (Tile t : all) {
+			if (t.hidden() && !editing) continue;
 			boolean builtIn = t.kind() == K_CLOCK || t.kind() == K_WEATHER;
 			if (room < 0 || (!builtIn && t.room() == room)) shown.add(t);
 		}
@@ -221,6 +246,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			data.set(b + 6, e == null ? 0 : e.extra());
 			data.set(b + 7, e == null ? 0 : e.kind());
 			data.set(b + 8, e == null ? 0 : e.extra2());
+			data.set(b + 9, e != null && e.hidden() ? 1 : 0);
 			NameCodec.write(data, NAMES + t * NameCodec.LEN, e == null ? "" : e.name());
 			NameCodec.write(data, UNITS + t * CustomWidget.MAX_UNIT, e == null ? "" : e.unit(), CustomWidget.MAX_UNIT);
 		}
@@ -239,40 +265,56 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		data.set(F_ON, on);
 		data.set(F_TOTAL, deviceCount);
 		data.set(F_TEMP, server.temperature());
+		data.set(F_HIDDEN, hiddenCount);
 	}
 
 	/** Every tile in this view's order (clock and weather, devices, computer widgets; new ones go last). */
 	private List<Tile> buildAll(SmartHomeServerBlockEntity server, World world) {
 		List<Tile> all = new ArrayList<>();
 		if (be.showsClock()) {
-			all.add(new Tile(K_CLOCK, 0, 0, false, 0, 0, (int) Math.min(30000, world.getTimeOfDay() / 24000L + 1), 0, 0, "", "", "clock"));
+			all.add(new Tile(K_CLOCK, 0, 0, false, 0, 0, (int) Math.min(30000, world.getTimeOfDay() / 24000L + 1), 0, 0, "", "", "clock", false));
 		}
 		if (be.showsWeather()) {
 			int code = !world.getDimension().hasSkyLight() ? 3 : world.isThundering() ? 2 : world.isRaining() ? 1 : 0;
 			boolean day = Math.floorMod(world.getTimeOfDay(), 24000L) < 12500;
-			all.add(new Tile(K_WEATHER, 0, 0, false, 0, 0, code, day ? 1 : 0, 0, "", "", "weather"));
+			all.add(new Tile(K_WEATHER, 0, 0, false, 0, 0, code, day ? 1 : 0, 0, "", "", "weather", false));
 		}
 		for (var e : server.entries()) {
 			if (server.groupOfDevice(e.index()) >= 0) continue;     // lights in a group are shown as the group
 			String key = "d" + server.devices().get(e.index()).pos.asLong();
-			all.add(new Tile(K_DEVICE, e.index(), e.type().ordinal(), e.on(), e.room(), e.number(), e.detail(), e.extra(), 0, e.name(), "", key));
+			all.add(new Tile(K_DEVICE, e.index(), e.type().ordinal(), e.on(), e.room(), e.number(), e.detail(), e.extra(), 0, e.name(), "", key, false));
 		}
 		for (int g = 0; g < server.groups().size(); g++) {
 			var group = server.groups().get(g);
 			all.add(new Tile(K_GROUP, g, DeviceType.CEILING_LIGHT.ordinal(), server.groupOn(g), server.groupRoom(g), 0,
-				server.groupDetail(g), server.memberDevices(g).size(), 0, group.name, "", "g" + group.id));
+				server.groupDetail(g), server.memberDevices(g).size(), 0, group.name, "", "g" + group.id, false));
 		}
 		List<CustomWidget> widgets = server.widgets();
 		for (int k = 0; k < widgets.size(); k++) {
 			CustomWidget w = widgets.get(k);
-			all.add(new Tile(K_SWITCH + w.kind.ordinal(), k, 0, w.on, w.room, 0, w.value, w.min, w.max, w.label, w.unit, "w" + w.id));
+			all.add(new Tile(K_SWITCH + w.kind.ordinal(), k, 0, w.on, w.room, 0, w.value, w.min, w.max, w.label, w.unit, "w" + w.id, false));
 		}
+		all.replaceAll(t -> t.kind() == K_CLOCK || t.kind() == K_WEATHER ? t
+			: new Tile(t.kind(), t.index(), t.type(), t.on(), t.room(), t.number(), t.detail(), t.extra(), t.extra2(),
+				t.name(), t.unit(), t.key(), be.isHidden(t.key(), hiddenByDefault(t))));
 		List<String> order = be.order();
 		all.sort(java.util.Comparator.comparingInt(t -> {
 			int i = order.indexOf(t.key());
 			return i < 0 ? Integer.MAX_VALUE : i;
 		}));
 		return all;
+	}
+
+	/** Hides the tile shown at position t, or shows it again. Clock and weather have their own settings. */
+	private boolean toggleHidden(SmartHomeServerBlockEntity server, int t) {
+		String key = tileKey[t];
+		if (key == null || tileKind[t] == K_CLOCK || tileKind[t] == K_WEATHER || be.getWorld() == null) return false;
+		for (Tile tile : buildAll(server, be.getWorld())) {
+			if (!tile.key().equals(key)) continue;
+			be.setHidden(key, !tile.hidden(), hiddenByDefault(tile));
+			return true;
+		}
+		return false;
 	}
 
 	/** PICK / DROP / MOVE_END / CANCEL_MOVE. */
@@ -364,6 +406,11 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		else if (id == NEXT) page++;
 		else if (id >= ROOM && id <= ROOM + SmartHomeServerBlockEntity.ROOMS) room = id - ROOM - 1;
 		else if (id >= FOCUS && id < FOCUS + SmartHomeServerBlockEntity.MAX_WIDGETS) focus = id - FOCUS;
+		else if (id == EDIT_ON || id == EDIT_OFF) editing = id == EDIT_ON;
+		else if (id >= HIDE && id < HIDE + TILES) {
+			if (denied(server, player)) return false;
+			if (!toggleHidden(server, id - HIDE)) return false;
+		}
 		else if (id >= PICK && id <= CANCEL_MOVE && (id < PICK + TILES || id >= DROP && id < DROP + TILES || id >= MOVE_END)) {
 			if (denied(server, player)) return false;
 			if (!rearrange(server, id)) return false;

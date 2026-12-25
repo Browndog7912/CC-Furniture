@@ -37,7 +37,9 @@ import java.util.UUID;
  * and the automations. Home views and the Smart Home Link talk to it.
  */
 public class SmartHomeServerBlockEntity extends BlockEntity {
-	public static final int ROOMS = 8; // 0 = no room yet
+	/** Rooms 0 ("No room") to BUILTIN_ROOMS - 1 always exist; players add the ones from there up to ROOMS - 1. */
+	public static final int BUILTIN_ROOMS = 8;
+	public static final int ROOMS = 16; // the HomeView syncs which rooms have tiles as 16 bits
 	public static final int MAX_NAME = 24;
 	public static final int MAX_DEVICE_NAME = 16;
 
@@ -71,6 +73,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	private long lastMorningDay = -1;
 	private long lastNightDay = -1;
 	private final List<Device> devices = new ArrayList<>();
+	/** Custom room names by room number; "" uses the default. Room 0 ("No room") can't be renamed. */
+	private final String[] roomNames = new String[ROOMS];
 	private final List<CustomWidget> widgets = new ArrayList<>();
 	private final List<LightGroup> groups = new ArrayList<>();
 	private final java.util.Map<BlockPos, Integer> lastState = new java.util.HashMap<>();
@@ -109,6 +113,54 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	public void setGuests(boolean value) { guests = value; changed(); }
 	public void setAutoMorning(boolean value) { autoMorning = value; changed(); }
 	public void setAutoNight(boolean value) { autoNight = value; changed(); }
+
+	// ---- room names ----
+	/** The custom name of a room, or "" if it has the default one. */
+	public String roomName(int room) {
+		return room > 0 && room < ROOMS && roomNames[room] != null ? roomNames[room] : "";
+	}
+
+	/** Gives a room a custom name (shared by every HomeView); blank restores the default. */
+	public void setRoomName(int room, String name) {
+		if (room <= 0 || room >= ROOMS || !roomExists(room)) return;
+		String clean = CustomWidget.clean(name, MAX_DEVICE_NAME);
+		// a blank name would remove an added room, so it gets its numbered name back
+		roomNames[room] = clean.isEmpty() && room >= BUILTIN_ROOMS ? "Room " + room : clean;
+		changed();
+	}
+
+	/** An added room exists while it has a name. */
+	public boolean roomExists(int room) {
+		return room >= 0 && room < BUILTIN_ROOMS || !roomName(room).isEmpty();
+	}
+
+	/** The next room that exists, going round, for buttons that cycle through them. */
+	public int nextRoom(int room) {
+		do room = (room + 1) % ROOMS; while (!roomExists(room));
+		return room;
+	}
+
+	/** Adds a room; a blank name gives "Room 8" and so on. @return its number, or -1 if there are no free slots */
+	public int addRoom(String name) {
+		for (int r = BUILTIN_ROOMS; r < ROOMS; r++) {
+			if (roomExists(r)) continue;
+			String clean = CustomWidget.clean(name, MAX_DEVICE_NAME);
+			roomNames[r] = clean.isEmpty() ? "Room " + r : clean;
+			changed();
+			return r;
+		}
+		return -1;
+	}
+
+	/** Removes an added room; what was in it moves to "No room". Built-in rooms can't be removed. */
+	public boolean removeRoom(int room) {
+		if (room < BUILTIN_ROOMS || room >= ROOMS || !roomExists(room)) return false;
+		roomNames[room] = "";
+		for (Device d : devices) if (d.room == room) d.room = 0;
+		for (CustomWidget w : widgets) if (w.room == room) w.room = 0;
+		changed();
+		return true;
+	}
 
 	// ---- devices ----
 	public List<Device> devices() { return devices; }
@@ -407,12 +459,12 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	public void cycleRoom(int index) {
 		if (index < 0 || index >= devices.size()) return;
 		Device d = devices.get(index);
-		d.room = (d.room + 1) % ROOMS;
+		d.room = nextRoom(d.room);
 		changed();
 	}
 
 	public void setRoom(int index, int room) {
-		if (index < 0 || index >= devices.size() || room < 0 || room >= ROOMS) return;
+		if (index < 0 || index >= devices.size() || !roomExists(room)) return;
 		devices.get(index).room = room;
 		changed();
 	}
@@ -550,7 +602,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		}
 		w.label = CustomWidget.clean(label, CustomWidget.MAX_LABEL);
 		if (w.label.isEmpty()) w.label = id.length() > CustomWidget.MAX_LABEL ? id.substring(0, CustomWidget.MAX_LABEL) : id;
-		w.room = Math.max(0, Math.min(ROOMS - 1, room));
+		w.room = roomExists(room) ? room : 0;
 		if (kind == CustomWidget.Kind.SLIDER) {
 			w.min = Math.max(-CustomWidget.LIMIT, Math.min(CustomWidget.LIMIT, min));
 			w.max = Math.max(w.min + 1, Math.min(CustomWidget.LIMIT, max));
@@ -599,7 +651,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	}
 
 	public void setWidgetRoom(CustomWidget w, int room) {
-		if (room >= 0 && room < ROOMS) w.room = room;
+		if (roomExists(room)) w.room = room;
 		changed();
 	}
 
@@ -790,6 +842,9 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			list.add(e);
 		}
 		nbt.put("Devices", list);
+		NbtCompound rooms = new NbtCompound();
+		for (int r = 1; r < ROOMS; r++) if (!roomName(r).isEmpty()) rooms.putString(String.valueOf(r), roomName(r));
+		nbt.put("RoomNames", rooms);
 		NbtList wl = new NbtList();
 		for (CustomWidget w : widgets) {
 			NbtCompound e = new NbtCompound();
@@ -830,10 +885,12 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		autoNight = nbt.getBoolean("AutoNight");
 		lastMorningDay = nbt.contains("LastMorning") ? nbt.getLong("LastMorning") : -1;
 		lastNightDay = nbt.contains("LastNight") ? nbt.getLong("LastNight") : -1;
+		NbtCompound rooms = nbt.getCompound("RoomNames");
+		for (int r = 1; r < ROOMS; r++) roomNames[r] = CustomWidget.clean(rooms.getString(String.valueOf(r)), MAX_DEVICE_NAME);
 		devices.clear();
 		for (NbtElement el : nbt.getList("Devices", NbtElement.COMPOUND_TYPE)) {
 			NbtCompound e = (NbtCompound) el;
-			Device d = new Device(BlockPos.fromLong(e.getLong("Pos")), Math.max(0, Math.min(ROOMS - 1, e.getInt("Room"))));
+			Device d = new Device(BlockPos.fromLong(e.getLong("Pos")), roomExists(e.getInt("Room")) ? e.getInt("Room") : 0);
 			d.name = e.getString("Name");
 			d.targetDevice = e.contains("TargetDevice") ? BlockPos.fromLong(e.getLong("TargetDevice")) : null;
 			d.targetGroup = e.getInt("TargetGroup");
@@ -854,7 +911,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			if (e.getInt("Kind") < 0 || e.getInt("Kind") >= kinds.length || !CustomWidget.validId(e.getString("Id"))) continue;
 			CustomWidget w = new CustomWidget(e.getString("Id"), kinds[e.getInt("Kind")]);
 			w.label = e.getString("Label");
-			w.room = Math.max(0, Math.min(ROOMS - 1, e.getInt("Room")));
+			w.room = roomExists(e.getInt("Room")) ? e.getInt("Room") : 0;
 			w.on = e.getBoolean("On");
 			w.min = e.getInt("Min");
 			w.max = Math.max(w.min + 1, e.getInt("Max"));
