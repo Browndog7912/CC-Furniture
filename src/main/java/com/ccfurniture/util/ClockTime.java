@@ -13,6 +13,13 @@ public final class ClockTime {
 		return (int) Math.floorMod(Math.floorDiv(epochMillis, 60_000L), 1440L);
 	}
 
+	/** The server's real-world time of day (its own time zone) in minutes since midnight. */
+	public static int serverMinute() {
+		long now = System.currentTimeMillis();
+		int offset = java.time.ZoneId.systemDefault().getRules().getOffset(java.time.Instant.ofEpochMilli(now)).getTotalSeconds();
+		return fromEpochMillis(now + offset * 1000L);
+	}
+
 	/** "17:05", or "5:05" with {@link #meridiem} beside it when not in 24 hour mode. */
 	public static String format(int minuteOfDay, boolean twentyFourHour) {
 		int hour = minuteOfDay / 60;

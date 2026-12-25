@@ -47,6 +47,14 @@ public final class ModScreenHandlers {
 		Registries.SCREEN_HANDLER, CCFurniture.id("table_order"),
 		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new TableOrderScreenHandler(syncId, inv, buf)));
 
+	public static final ScreenHandlerType<HomeViewScreenHandler> HOME_VIEW = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("home_view"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new HomeViewScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<SmartHomeServerScreenHandler> SMARTHOME_SERVER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("smarthome_server"),
+		new ExtendedScreenHandlerType<>((syncId, inv, buf) -> new SmartHomeServerScreenHandler(syncId, inv, buf)));
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

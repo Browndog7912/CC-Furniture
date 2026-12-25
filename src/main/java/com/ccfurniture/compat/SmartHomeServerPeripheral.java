@@ -1,0 +1,307 @@
+package com.ccfurniture.compat;
+
+import com.ccfurniture.blockentity.SmartHomeServerBlockEntity;
+import com.ccfurniture.smarthome.Scene;
+import dan200.computercraft.api.lua.LuaException;
+import dan200.computercraft.api.lua.LuaFunction;
+import com.ccfurniture.smarthome.CustomWidget;
+import com.ccfurniture.smarthome.WidgetListener;
+import dan200.computercraft.api.peripheral.IComputerAccess;
+import dan200.computercraft.api.peripheral.IPeripheral;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Peripheral type "smarthome_server". Devices are numbered from 1 in the order they were linked. */
+public class SmartHomeServerPeripheral implements IPeripheral {
+	private static final String[] ROOMS = {"none", "living_room", "kitchen", "bedroom", "bathroom", "office", "garage", "outside"};
+	private final SmartHomeServerBlockEntity be;
+
+	/** Every attached computer gets the "smarthome_widget" events. */
+	private final Map<IComputerAccess, WidgetListener> listeners = new ConcurrentHashMap<>();
+
+	public SmartHomeServerPeripheral(SmartHomeServerBlockEntity be) { this.be = be; }
+
+	@Override
+	public void attach(IComputerAccess computer) {
+		WidgetListener listener = (id, action, value) ->
+			computer.queueEvent("smarthome_widget", computer.getAttachmentName(), id, action, value);
+		listeners.put(computer, listener);
+		be.addListener(listener);
+	}
+
+	@Override
+	public void detach(IComputerAccess computer) {
+		WidgetListener listener = listeners.remove(computer);
+		if (listener != null) be.removeListener(listener);
+	}
+
+	// ---- widgets: a computer's own switches, buttons, sliders and media controls on the HomeViews ----
+	// Event "smarthome_widget" (name, id, action, value): toggle (new state), press, value (number), playpause (playing),
+	// previous, next, volume (0 - 100).
+
+	private int roomOf(Optional<String> room) throws LuaException {
+		if (room.isEmpty()) return 0;
+		for (int r = 0; r < ROOMS.length; r++) if (ROOMS[r].equals(room.get().toLowerCase(Locale.ROOT))) return r;
+		throw new LuaException("Unknown room");
+	}
+
+	private void add(String id, CustomWidget.Kind kind, String label, Optional<String> room, int min, int max, int step, String unit)
+		throws LuaException {
+		String error = be.addWidget(id, kind, label, roomOf(room), min, max, step, unit);
+		if (error != null) throw new LuaException(error);
+	}
+
+	private CustomWidget widget(String id, CustomWidget.Kind... kinds) throws LuaException {
+		CustomWidget w = be.widget(id);
+		if (w == null) throw new LuaException("No widget " + id);
+		for (CustomWidget.Kind k : kinds) if (w.kind == k) return w;
+		throw new LuaException("Widget " + id + " is a " + w.kind.id());
+	}
+
+	/** Adds (or updates) a switch. A new switch starts off unless state is given. */
+	@LuaFunction(mainThread = true)
+	public final void addSwitch(String id, String label, Optional<String> room, Optional<Boolean> state) throws LuaException {
+		add(id, CustomWidget.Kind.SWITCH, label, room, 0, 1, 1, "");
+		if (state.isPresent()) be.setWidgetOn(be.widget(id), state.get());
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void addButton(String id, String label, Optional<String> room) throws LuaException {
+		add(id, CustomWidget.Kind.BUTTON, label, room, 0, 1, 1, "");
+	}
+
+	/** A number between min and max moved in steps (default 1); unit is up to 4 characters such as "%". */
+	@LuaFunction(mainThread = true)
+	public final void addSlider(String id, String label, int min, int max, Optional<Integer> step, Optional<String> unit,
+	                            Optional<String> room) throws LuaException {
+		if (max <= min) throw new LuaException("max must be greater than min");
+		add(id, CustomWidget.Kind.SLIDER, label, room, min, max, step.orElse(1), unit.orElse(""));
+	}
+
+	/** Play / pause, previous, next and volume. */
+	@LuaFunction(mainThread = true)
+	public final void addMedia(String id, String label, Optional<String> room) throws LuaException {
+		add(id, CustomWidget.Kind.MEDIA, label, room, 0, 100, 10, "");
+	}
+
+	@LuaFunction(mainThread = true)
+	public final boolean removeWidget(String id) { return be.removeWidget(id); }
+
+	@LuaFunction(mainThread = true)
+	public final void clearWidgets() { be.clearWidgets(); }
+
+	/** Switch: on / off. Media: playing / paused. */
+	@LuaFunction(mainThread = true)
+	public final void setWidgetState(String id, boolean on) throws LuaException {
+		be.setWidgetOn(widget(id, CustomWidget.Kind.SWITCH, CustomWidget.Kind.MEDIA), on);
+	}
+
+	/** Slider: its value. Media: the volume (0 - 100). */
+	@LuaFunction(mainThread = true)
+	public final void setWidgetValue(String id, int value) throws LuaException {
+		be.setWidgetValue(widget(id, CustomWidget.Kind.SLIDER, CustomWidget.Kind.MEDIA), value);
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setWidgetLabel(String id, String label) throws LuaException {
+		be.setWidgetLabel(widget(id, CustomWidget.Kind.values()), label);
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setWidgetRoom(String id, String room) throws LuaException {
+		be.setWidgetRoom(widget(id, CustomWidget.Kind.values()), roomOf(Optional.of(room)));
+	}
+
+	/** What a media widget shows: a table with any of title, artist, playing (boolean) and volume (0 - 100). */
+	@LuaFunction(mainThread = true)
+	public final void setMedia(String id, Map<?, ?> info) throws LuaException {
+		CustomWidget w = widget(id, CustomWidget.Kind.MEDIA);
+		Object title = info.get("title"), artist = info.get("artist"), playing = info.get("playing"), volume = info.get("volume");
+		if (title != null || artist != null) {
+			be.setWidgetText(w, title == null ? w.title : title.toString(), artist == null ? w.artist : artist.toString());
+		}
+		if (playing instanceof Boolean b) be.setWidgetOn(w, b);
+		if (volume instanceof Number n) be.setWidgetValue(w, (int) Math.round(n.doubleValue()));
+	}
+
+	/** id -> {kind, label, room, on, value, min, max, step, unit, title, artist} */
+	@LuaFunction(mainThread = true)
+	public final Map<String, Object> getWidgets() {
+		Map<String, Object> out = new HashMap<>();
+		for (CustomWidget w : be.widgets()) {
+			Map<String, Object> info = new HashMap<>();
+			info.put("kind", w.kind.id());
+			info.put("label", w.label);
+			info.put("room", ROOMS[w.room]);
+			if (w.kind == CustomWidget.Kind.SWITCH || w.kind == CustomWidget.Kind.MEDIA) info.put(w.kind == CustomWidget.Kind.MEDIA ? "playing" : "on", w.on);
+			if (w.kind == CustomWidget.Kind.SLIDER) {
+				info.put("value", w.value);
+				info.put("min", w.min);
+				info.put("max", w.max);
+				info.put("step", w.step);
+				info.put("unit", w.unit);
+			}
+			if (w.kind == CustomWidget.Kind.MEDIA) {
+				info.put("volume", w.value);
+				info.put("title", w.title);
+				info.put("artist", w.artist);
+			}
+			out.put(w.id, info);
+		}
+		return out;
+	}
+
+	@Override
+	public String getType() { return "smarthome_server"; }
+
+	@Override
+	public boolean equals(@Nullable IPeripheral other) {
+		return other instanceof SmartHomeServerPeripheral p && p.be == be;
+	}
+
+	@Nullable
+	@Override
+	public Object getTarget() { return be; }
+
+	/** number -> {type, room, on, x, y, z, temperature (thermostats only)}; x/y/z are offsets from the server. */
+	@LuaFunction(mainThread = true)
+	public final Map<Integer, Object> getDevices() {
+		Map<Integer, Object> out = new HashMap<>();
+		for (var e : be.entries()) {
+			var d = be.devices().get(e.index());
+			Map<String, Object> info = new HashMap<>();
+			info.put("type", e.type().id);
+			info.put("room", ROOMS[e.room()]);
+			info.put("on", e.on());
+			info.put("name", e.name().isEmpty() ? defaultName(e) : e.name());
+			info.put("x", d.pos.getX() - be.getPos().getX());
+			info.put("y", d.pos.getY() - be.getPos().getY());
+			info.put("z", d.pos.getZ() - be.getPos().getZ());
+			if (e.type() == com.ccfurniture.smarthome.DeviceType.THERMOSTAT && e.detail() > -100) info.put("temperature", e.detail());
+			if (e.type() == com.ccfurniture.smarthome.DeviceType.THERMOSTAT) {
+				info.put("target", e.extra() / 10);
+				info.put("mode", com.ccfurniture.climate.Climate.Mode.values()[e.extra() % 10].id());
+			}
+			if (e.type().isSmartLight()) {
+				info.put("brightness", e.detail() % 10);
+				info.put("color", net.minecraft.util.DyeColor.byId(e.detail() / 10).getName());
+			}
+			out.put(e.index() + 1, info);
+		}
+		return out;
+	}
+
+	private static String defaultName(com.ccfurniture.blockentity.SmartHomeServerBlockEntity.Entry e) {
+		StringBuilder base = new StringBuilder();
+		for (String word : e.type().id.split("_")) {
+			if (base.length() > 0) base.append(' ');
+			base.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+		}
+		return e.number() > 0 ? base + " " + e.number() : base.toString();
+	}
+
+	/** Gives a device a display name (up to 16 characters); an empty name restores the default. */
+	@LuaFunction(mainThread = true)
+	public final void setName(int number, String name) throws LuaException {
+		be.setName(index(number), name);
+	}
+
+	/** Thermostats only: target temperature in degrees Celsius (clamped to the thermostat's range). */
+	@LuaFunction(mainThread = true)
+	public final void setTarget(int number, int celsius) throws LuaException {
+		if (!be.setTarget(index(number), celsius)) throw new LuaException("Device " + number + " is not a thermostat");
+	}
+
+	/** Thermostats only: "off", "cool", "heat" or "auto". */
+	@LuaFunction(mainThread = true)
+	public final void setMode(int number, String mode) throws LuaException {
+		for (com.ccfurniture.climate.Climate.Mode m : com.ccfurniture.climate.Climate.Mode.values()) {
+			if (m.id().equals(mode.toLowerCase(Locale.ROOT))) {
+				if (!be.setThermostatMode(index(number), m)) throw new LuaException("Device " + number + " is not a thermostat");
+				return;
+			}
+		}
+		throw new LuaException("Mode must be off, cool, heat or auto");
+	}
+
+	private int index(int number) throws LuaException {
+		if (number < 1 || number > be.devices().size()) throw new LuaException("No device " + number);
+		return number - 1;
+	}
+
+	/** Switches a device on or off (machines can only be started; blinds: on = open). */
+	@LuaFunction(mainThread = true)
+	public final void setPower(int number, boolean on) throws LuaException {
+		String error = be.setPower(index(number), on);
+		if (error != null) throw new LuaException("Couldn't switch device " + number);
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void toggle(int number) throws LuaException {
+		String error = be.toggle(index(number));
+		if (error != null) throw new LuaException("Couldn't switch device " + number);
+	}
+
+	/** Smart lights only: brightness 1 - 4. */
+	@LuaFunction(mainThread = true)
+	public final void setBrightness(int number, int brightness) throws LuaException {
+		if (brightness < 1 || brightness > 4) throw new LuaException("Brightness must be 1 to 4");
+		if (!be.setBrightness(index(number), brightness)) throw new LuaException("Device " + number + " is not a smart light");
+	}
+
+	/** Smart lights only: a dye colour name such as "red" or "light_blue". */
+	@LuaFunction(mainThread = true)
+	public final void setColor(int number, String color) throws LuaException {
+		net.minecraft.util.DyeColor dye = net.minecraft.util.DyeColor.byName(color.toLowerCase(Locale.ROOT), null);
+		if (dye == null) throw new LuaException("Unknown colour");
+		if (!be.setColor(index(number), dye)) throw new LuaException("Device " + number + " is not a smart light");
+	}
+
+	/** "none", "living_room", "kitchen", "bedroom", "bathroom", "office", "garage" or "outside". */
+	@LuaFunction(mainThread = true)
+	public final void setRoom(int number, String room) throws LuaException {
+		int i = index(number);
+		for (int r = 0; r < ROOMS.length; r++) {
+			if (ROOMS[r].equals(room.toLowerCase(Locale.ROOT))) {
+				be.setRoom(i, r);
+				return;
+			}
+		}
+		throw new LuaException("Unknown room");
+	}
+
+	/** "all_off", "morning" or "night". */
+	@LuaFunction(mainThread = true)
+	public final void runScene(String scene) throws LuaException {
+		for (Scene s : Scene.values()) {
+			if (s.id.equals(scene.toLowerCase(Locale.ROOT))) {
+				be.runScene(s);
+				return;
+			}
+		}
+		throw new LuaException("Scene must be all_off, morning or night");
+	}
+
+	@LuaFunction(mainThread = true)
+	public final boolean getGuestAccess() { return be.guests(); }
+
+	@LuaFunction(mainThread = true)
+	public final void setGuestAccess(boolean allowed) { be.setGuests(allowed); }
+
+	@LuaFunction(mainThread = true)
+	public final boolean getAutoMorning() { return be.autoMorning(); }
+
+	@LuaFunction(mainThread = true)
+	public final void setAutoMorning(boolean on) { be.setAutoMorning(on); }
+
+	@LuaFunction(mainThread = true)
+	public final boolean getAutoNight() { return be.autoNight(); }
+
+	@LuaFunction(mainThread = true)
+	public final void setAutoNight(boolean on) { be.setAutoNight(on); }
+}

@@ -108,6 +108,18 @@ public final class ModBlocks {
 	public static final Block THERMOSTAT = register("thermostat",
 		new ThermostatBlock(metal(MapColor.WHITE).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 
+	public static final Block SMART_CEILING_LIGHT = register("smart_ceiling_light",
+		new SmartCeilingLightBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
+			.luminance(SmartLightBlock::luminance)));
+	public static final Block SMART_WALL_LIGHT = register("smart_wall_light",
+		new SmartWallLightBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
+			.luminance(SmartLightBlock::luminance)));
+	public static final Block SMARTHOME_SERVER = register("smarthome_server",
+		new SmartHomeServerBlock(metal(MapColor.WHITE).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block HOME_VIEW_WALL = register("home_view_wall",
+		new HomeViewWallBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block HOME_VIEW_STAND = register("home_view_stand",
+		new HomeViewStandBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block RESTAURANT_SERVER = register("restaurant_server",
 		new RestaurantServerBlock(metal(MapColor.BLACK).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
 	public static final Block KITCHEN_SCREEN = register("kitchen_screen",

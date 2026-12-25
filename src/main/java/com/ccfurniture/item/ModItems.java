@@ -23,6 +23,9 @@ public final class ModItems {
 	public static final Item DISPOSABLE_WATER_BOTTLE = Registry.register(Registries.ITEM,
 		CCFurniture.id("disposable_water_bottle"), new DisposableWaterBottleItem());
 
+	public static final Item SMART_HOME_LINK = Registry.register(Registries.ITEM, CCFurniture.id("smart_home_link"),
+		new SmartHomeLinkItem());
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

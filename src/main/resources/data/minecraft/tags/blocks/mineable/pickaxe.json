@@ -40,6 +40,11 @@
     "cc_furniture:frying_pan",
     "cc_furniture:kitchen_screen",
     "cc_furniture:table_screen",
-    "cc_furniture:restaurant_server"
+    "cc_furniture:restaurant_server",
+    "cc_furniture:smarthome_server",
+    "cc_furniture:home_view_wall",
+    "cc_furniture:home_view_stand",
+    "cc_furniture:smart_ceiling_light",
+    "cc_furniture:smart_wall_light"
   ]
 }
