@@ -68,6 +68,7 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.SMARTHOME_SERVER);
 				entries.add(ModBlocks.SMART_CEILING_LIGHT);
 				entries.add(ModBlocks.SMART_WALL_LIGHT);
+				entries.add(ModItems.LIGHT_CIRCUIT_CONNECTOR);
 				entries.add(ModBlocks.SMART_SWITCH);
 				entries.add(ModBlocks.SMART_BUTTON);
 				entries.add(ModBlocks.MOTION_SENSOR);
@@ -114,6 +115,7 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.climate.ClimateLinking.register();
 		com.ccfurniture.restaurant.RestaurantEvents.register();
 		com.ccfurniture.smarthome.SmartHomeLinking.register();
+		com.ccfurniture.smarthome.LightCircuitLinking.register();
 		com.ccfurniture.climate.ClimateCompat.register();
 
 		if (FabricLoader.getInstance().isModLoaded("computercraft")) {

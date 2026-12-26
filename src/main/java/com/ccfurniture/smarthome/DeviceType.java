@@ -40,7 +40,7 @@ public enum DeviceType {
 	/** Lights with brightness and colour. */
 	public boolean isSmartLight() { return this == CEILING_LIGHT || this == WALL_LIGHT; }
 
-	/** Switch, button, motion sensor and dimmer: they can be bound to a light, a group or another device. */
+	/** Switch, button, motion sensor and dimmer: they can be bound to another device. */
 	public boolean isSource() { return this == SMART_SWITCH || this == SMART_BUTTON || this == MOTION_SENSOR || this == SMART_DIMMER; }
 
 	public String langKey() { return "gui.cc_furniture.device_" + id; }

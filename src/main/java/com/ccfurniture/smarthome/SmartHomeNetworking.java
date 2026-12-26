@@ -12,7 +12,7 @@ public final class SmartHomeNetworking {
 
 	public static void register() {
 		ServerPlayNetworking.registerGlobalReceiver(RENAME, (server, player, handler, buf, responseSender) -> {
-			int kind = buf.readInt();    // 0 = a device, 1 = a light group (server GUI only)
+			int kind = buf.readInt();    // 0 = a device; server GUI only: 2 = a widget, 3 = a room
 			int index = buf.readInt();
 			String name = buf.readString(SmartHomeServerBlockEntity.MAX_DEVICE_NAME * 4);
 			server.execute(() -> {

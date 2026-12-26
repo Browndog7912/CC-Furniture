@@ -70,12 +70,11 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	public static final int CANCEL_MOVE = 5301;
 
 	/** What a tile shows. */
-	public static final int K_DEVICE = 0, K_CLOCK = 1, K_WEATHER = 2, K_SWITCH = 3, K_BUTTON = 4, K_SLIDER = 5, K_MEDIA = 6, K_GROUP = 7;
+	public static final int K_DEVICE = 0, K_CLOCK = 1, K_WEATHER = 2, K_SWITCH = 3, K_BUTTON = 4, K_SLIDER = 5, K_MEDIA = 6;
 
 	// per tile: index + 1 (0 = empty), type, on, room, number, detail, extra, kind, extra2
 	//   thermostat: detail = room temperature, extra = target * 10 + mode
 	//   slider: detail = value, extra = min, extra2 = max     media: on = playing, detail = volume
-	//   group: on = any light on, detail = colour * 10 + brightness (-100: no smart light), extra = number of lights
 	//   weather: detail = 0 clear / 1 rain / 2 thunder / 3 no sky, extra = 1 by day   clock: detail = day number
 	public static final int FIELDS = 10;
 	private static final int F_PAGE = TILES * FIELDS;
@@ -280,14 +279,8 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			all.add(new Tile(K_WEATHER, 0, 0, false, 0, 0, code, day ? 1 : 0, 0, "", "", "weather", false));
 		}
 		for (var e : server.entries()) {
-			if (server.groupOfDevice(e.index()) >= 0) continue;     // lights in a group are shown as the group
 			String key = "d" + server.devices().get(e.index()).pos.asLong();
 			all.add(new Tile(K_DEVICE, e.index(), e.type().ordinal(), e.on(), e.room(), e.number(), e.detail(), e.extra(), 0, e.name(), "", key, false));
-		}
-		for (int g = 0; g < server.groups().size(); g++) {
-			var group = server.groups().get(g);
-			all.add(new Tile(K_GROUP, g, DeviceType.CEILING_LIGHT.ordinal(), server.groupOn(g), server.groupRoom(g), 0,
-				server.groupDetail(g), server.memberDevices(g).size(), 0, group.name, "", "g" + group.id, false));
 		}
 		List<CustomWidget> widgets = server.widgets();
 		for (int k = 0; k < widgets.size(); k++) {
@@ -438,22 +431,14 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			} else if (id >= BRIGHTNESS && id < COLOR + TILES) {
 				int tile = id % 10;
 				if (tile >= TILES) return false;
-				boolean done;
-				if (tileKind[tile] == K_GROUP) {
-					done = id >= COLOR ? server.cycleGroupColor(tileIdx[tile]) : server.cycleGroupBrightness(tileIdx[tile]);
-				} else if (tileKind[tile] == K_DEVICE) {
-					done = id >= COLOR ? server.cycleColor(tileIdx[tile]) : server.cycleBrightness(tileIdx[tile]);
-				} else {
-					return false;
-				}
+				if (tileKind[tile] != K_DEVICE) return false;
+				boolean done = id >= COLOR ? server.cycleColor(tileIdx[tile]) : server.cycleBrightness(tileIdx[tile]);
 				if (!done) return false;
 			} else if (id < TILES) {
 				int kind = tileKind[id];
 				if (kind == K_DEVICE) {
 					String error = server.toggle(tileIdx[id]);
 					if (error != null) player.sendMessage(Text.translatable(error), true);
-				} else if (kind == K_GROUP) {
-					server.toggleGroup(tileIdx[id]);
 				} else if (kind >= K_SWITCH && kind <= K_MEDIA) {
 					if (!server.widgetAction(tileIdx[id], SmartHomeServerBlockEntity.A_PRIMARY)) return false;
 				} else {

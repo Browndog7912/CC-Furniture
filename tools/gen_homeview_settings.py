@@ -32,11 +32,9 @@ lang.update({
     h + "edit_drop": "Click another tile to swap places",
 })
 lang.update({
-    h + "tab_devices": "Devices", h + "tab_groups": "Groups", h + "new_group": "New group", h + "back": "Back",
-    h + "group_open": "Lights (%s)", h + "delete": "Delete",
-    h + "member_0": "Add", h + "member_1": "In group", h + "member_2": "Move here",
-    h + "click_rename": "Click to rename", h + "rename_group": "Rename group",
-    h + "groups_title": "Light groups", h + "group_lights": "Lights in %s", h + "group_state": "%s lights",
+    h + "tab_devices": "Devices",
+    h + "delete": "Delete",
+    h + "click_rename": "Click to rename",
 })
 for i, n in enumerate(["Midnight", "Ocean", "Sunset", "Forest", "Lavender", "Rose", "Slate", "Dawn"]):
     lang[f"gui.{g.MOD}.wallpaper_{i}"] = n

@@ -26,6 +26,9 @@ public final class ModItems {
 	public static final Item SMART_HOME_LINK = Registry.register(Registries.ITEM, CCFurniture.id("smart_home_link"),
 		new SmartHomeLinkItem());
 
+	public static final Item LIGHT_CIRCUIT_CONNECTOR = Registry.register(Registries.ITEM,
+		CCFurniture.id("light_circuit_connector"), new LightCircuitConnectorItem());
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}

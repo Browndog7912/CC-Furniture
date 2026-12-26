@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 
 /**
  * A wall dimmer with levels 0 (off) to 4. Right-click: next level, sneak + right-click: previous. Gives redstone power
- * (0, 4, 8, 11, 15) and sets the brightness of the light or group it is bound to in the smart home server.
+ * (0, 4, 8, 11, 15) and sets the brightness of the light it is bound to in the smart home server.
  */
 public class SmartDimmerBlock extends SmartWallBlock {
 	public static final MapCodec<SmartDimmerBlock> CODEC = createCodec(SmartDimmerBlock::new);

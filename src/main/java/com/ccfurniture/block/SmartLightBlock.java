@@ -2,6 +2,8 @@ package com.ccfurniture.block;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import com.ccfurniture.smarthome.LightCircuits;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemPlacementContext;
@@ -68,6 +70,16 @@ public abstract class SmartLightBlock extends Block {
 	@Override
 	public BlockState mirror(BlockState state, BlockMirror mirror) {
 		return state.rotate(mirror.getRotation(state.get(FACING)));
+	}
+
+	/** Keeps a light circuit together, however the light was changed (by hand, the smart home, commands). */
+	@Override
+	public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+		if (world instanceof ServerWorld server) {
+			if (!newState.isOf(state.getBlock())) LightCircuits.get(server).remove(pos);
+			else if (newState != state) LightCircuits.get(server).spread(server, pos);
+		}
+		super.onStateReplaced(state, world, pos, newState, moved);
 	}
 
 	@Override

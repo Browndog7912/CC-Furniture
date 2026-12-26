@@ -270,7 +270,7 @@ end
 
 ### Hiding tiles and naming rooms
 
-- **Hide / Show:** press the four-squares button on a HomeView. Each device, group and computer widget tile has a **Hide** button; hidden tiles appear dimmed with **Show**. The choice belongs to that HomeView block. Hidden devices are still linked, still counted in the summary, and still part of scenes and rules.
+- **Hide / Show:** press the four-squares button on a HomeView. Each device and computer widget tile has a **Hide** button; hidden tiles appear dimmed with **Show**. The choice belongs to that HomeView block. Hidden devices are still linked, still counted in the summary, and still part of scenes and rules.
 - **Room names:** in the SmartHome Server GUI press **View** until **Rooms**, then click a name (or **Rename**). Up to 16 characters; **Default** restores the original. The names show on every HomeView.
 - **Adding rooms:** in the same list, **New room** adds one (up to 8 extra). **Delete** removes an added room and moves what was in it to "No room". Computers use `addRoom([name])` and `removeRoom(room)`.
 - **Computers:** `setRoomName(room, name)` and `getRoomNames()`. `setRoom` and the widget functions accept a room's id or its custom name; `getDevices()` still returns ids.
@@ -281,12 +281,18 @@ end
 - Press the four-squares button in the HomeView's header to enter edit mode (press it again to leave). Click a tile to pick it up (gold frame), then click another tile to swap places, on this page or another (use the page arrows or room tabs). **Move to end** puts the picked tile last, **Cancel** puts it down.
 - Clock, weather, devices and computer widgets can all be moved. The layout belongs to that HomeView block, so each screen can have its own; new devices and widgets are added at the end.
 
-### Light groups and renaming (server GUI)
+### Light circuits
+
+- **Light Circuits Connector** (tool: glowstone dust over redstone between two copper ingots, iron ingot below). Use it on a smart light to pick it, then on other smart lights to wire them to it. Use it on the picked light again to finish.
+- The lights of a circuit share on / off, brightness and colour, whether you switch one by hand, dye it, or control it from a HomeView, scene, rule or computer.
+- The Smart Home shows a circuit as **one device**. Link any one of its lights to the server; other lights of the circuit that were already linked are folded into it.
+- **Disconnect:** sneak + use the connector on a light, or use it on a light of the circuit you are wiring. Breaking a light also disconnects it.
+- Up to 64 lights, each added within 32 blocks of the picked light. Only Smart Ceiling Lights and Smart Wall Lights can be wired.
+- Circuits replace light groups. Groups from older worlds are dropped.
+
+### Renaming (server GUI)
 
 - In the SmartHome Server GUI, **click a device's name** to rename it (the new name shows on every HomeView). Leave it blank or press Default for the default name.
-- The **Groups** tab lists light groups. **New group** makes one (max 8), click its name to rename it, **Lights** opens the list of lights (desk lamps, floor lamps and smart lights) where you add or move lights into it, **Delete** removes the group. A light is in one group at a time.
-- HomeViews show the group as one tile instead of its lights: click to switch all on / off, and for groups with smart lights right-click cycles brightness and shift-click cycles colour for all of them. The group sits in the room of its first light.
-- Computers: `getGroups()`, `createGroup([name])`, `deleteGroup(n)`, `renameGroup(n, name)`, `addToGroup(group, device)`, `removeFromGroup(device)`, `setGroupPower(n, on)`, `setGroupBrightness(n, 1..4)`, `setGroupColor(n, "red")`. `getDevices()` also gives a `group` number for grouped lights.
 
 ### Smart Switch, Smart Button, Motion Sensor, Smart Dimmer
 
@@ -297,9 +303,9 @@ Small wall blocks (place on the side of a solid block). Link them to a SmartHome
 - **Smart Button:** right-click presses it for one second. Redstone pulse.
 - **Motion Sensor:** sees living things up to about 6 blocks in front of it and stays active 5 seconds after the last one. Redstone power while active. Read-only on the HomeView.
 - **Smart Dimmer:** levels 0-4. Right-click: next level, sneak + right-click: previous. Redstone 0 / 4 / 8 / 11 / 15.
-- **Rules:** in the server GUI open the **Rules** list (View button, top right) and click the `-> target` button of a source to cycle what it controls: nothing, a light group, or any switchable device. Switch and motion sensor turn the target on and off, a button toggles it, a dimmer turns it off at 0 and on at levels 1-4 (setting a smart light's or group's brightness). Clear removes the rule. Sources are not part of scenes.
-- **Computers:** `setBinding(source, "none" | "device" | "group", number)`; `getDevices()` lists each source's `target` (and a dimmer's `level`); event `smarthome_device` = name, number, type, action, value with actions `toggle`, `press`, `motion` and `level`.
+- **Rules:** in the server GUI open the **Rules** list (View button, top right) and click the `-> target` button of a source to cycle what it controls: nothing, or any switchable device. Switch and motion sensor turn the target on and off, a button toggles it, a dimmer turns it off at 0 and on at levels 1-4 (setting a smart light's brightness). Clear removes the rule. Sources are not part of scenes.
+- **Computers:** `setBinding(source, "none" | "device", number)`; `getDevices()` lists each source's `target` (and a dimmer's `level`); event `smarthome_device` = name, number, type, action, value with actions `toggle`, `press`, `motion` and `level`.
 
 ### Server GUI: widgets
 
-The server GUI's **View** button now cycles Devices, Groups, Widgets, Rules and Rooms. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.
+The server GUI's **View** button now cycles Devices, Widgets, Rules and Rooms. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.

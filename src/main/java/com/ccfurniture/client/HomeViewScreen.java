@@ -276,13 +276,6 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 					} else {
 						click(t);
 					}
-				} else if (kind == HomeViewScreenHandler.K_GROUP) {
-					boolean smart = handler.tileDetail(t) > -100;
-					if (smart && (hasShiftDown() || button == 1)) {
-						click((hasShiftDown() ? HomeViewScreenHandler.COLOR : HomeViewScreenHandler.BRIGHTNESS) + t);
-					} else if (button == 0) {
-						click(t);
-					}
 				} else if (kind == HomeViewScreenHandler.K_SWITCH || kind == HomeViewScreenHandler.K_BUTTON) {
 					if (button == 0) click(t);
 				} else if (kind == HomeViewScreenHandler.K_MEDIA && button == 1) {
@@ -518,27 +511,6 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 				String[] ids = {"clear", "rain", "thunder", "none"};
 				textC(c, tr("home.weather_" + ids[Math.max(0, Math.min(3, code))]), cx, top + 30, 0.95f, TILE_W - 6, TEXT);
 				textC(c, tr(code == 3 ? "home.weather" : day ? "home.daytime" : "home.nighttime"), cx, top + 38, 0.8f, TILE_W - 6, DIM);
-			}
-			case HomeViewScreenHandler.K_GROUP -> {
-				MatrixStack m = c.getMatrices();
-				m.push();
-				m.translate(left + 6, top + 6, 0);
-				m.scale(1.5f, 1.5f, 1);
-				c.drawItem(SmartDevices.icon(DeviceType.CEILING_LIGHT), 0, 0);
-				m.pop();
-				int detail = handler.tileDetail(t);
-				String state = tr("home.group_state", handler.tileExtra(t));
-				if (detail > -100) {
-					int rgb = net.minecraft.util.DyeColor.byId(Math.max(0, detail / 10) % 16).getFireworkColor();
-					c.fill(left + TILE_W - 16, top + 6, left + TILE_W - 6, top + 16, 0xFF000000);
-					c.fill(left + TILE_W - 15, top + 7, left + TILE_W - 7, top + 15, 0xFF000000 | rgb);
-					if (on) state = tr("home.brightness", detail % 10);
-				}
-				textC(c, label, cx, top + 30, 0.9f, TILE_W - 6, fg);
-				textC(c, state, cx, top + 38, 0.8f, TILE_W - 6, dim);
-				if (in(mx0, my0, tileX(t), tileY(t), TILE_W, TILE_H) && detail > -100 && !editing) {
-					info = tr("home.light_hint");
-				}
 			}
 			case HomeViewScreenHandler.K_SWITCH -> {
 				c.fill((int) cx - 12, top + 8, (int) cx + 12, top + 20, on ? 0xFF8A6A10 : 0xFF555D6C);
