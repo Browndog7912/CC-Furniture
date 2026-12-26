@@ -86,6 +86,9 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 
 	public boolean isOwner(PlayerEntity player) { return owner != null && owner.equals(player.getUuid()); }
 
+	/** Who may open and change the settings: the owner, or an operator in creative. */
+	public boolean canManage(PlayerEntity player) { return isOwner(player) || player.isCreativeLevelTwoOp(); }
+
 	/** The owner, or an operator in creative (to clean up abandoned kitchens). */
 	public boolean canBreak(PlayerEntity player) {
 		return owner == null || isOwner(player) || player.isCreativeLevelTwoOp();

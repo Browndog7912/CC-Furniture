@@ -497,5 +497,21 @@
   "message.cc_furniture.no_cameras": "No cameras are linked to this home",
   "block.cc_furniture.smart_computer": "Smart Computer Peripheral",
   "gui.cc_furniture.device_smart_computer": "Computer",
-  "gui.cc_furniture.home.computer_device": "Computer device"
+  "gui.cc_furniture.home.computer_device": "Computer device",
+  "block.cc_furniture.smart_door": "Smart Door",
+  "block.cc_furniture.locked_smart_door": "Locked Smart Door",
+  "block.cc_furniture.smart_camera_doorbell": "Smart Camera Doorbell",
+  "message.cc_furniture.door_locked": "The door is locked",
+  "gui.cc_furniture.device_smart_door": "Smart Door",
+  "gui.cc_furniture.device_locked_smart_door": "Locked Door",
+  "gui.cc_furniture.device_doorbell": "Doorbell",
+  "gui.cc_furniture.home.door_open": "Open",
+  "gui.cc_furniture.home.door_closed": "Closed",
+  "gui.cc_furniture.home.door_locked": "Locked",
+  "gui.cc_furniture.home.door_unlocked": "Unlocked",
+  "gui.cc_furniture.home.lock_hint": "Click: lock. Right-click: open",
+  "gui.cc_furniture.home.ringing": "Ringing",
+  "gui.cc_furniture.home.view_camera": "View camera",
+  "gui.cc_furniture.home.doorbell_idle": "Quiet",
+  "gui.cc_furniture.home.doorbell_banner": "Someone is at the door - click to look"
 }

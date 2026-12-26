@@ -254,6 +254,7 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 				if (e.type() == com.ccfurniture.smarthome.DeviceType.SMART_DIMMER) info.put("level", e.detail());
 			}
 			if (e.type().isSmartLight()) info.put("lights", be.lightCount(e.index()));
+			if (e.type() == com.ccfurniture.smarthome.DeviceType.LOCKED_SMART_DOOR) info.put("locked", e.detail() == 1);
 			var computer = be.computer(e.index());
 			if (computer != null) {
 				info.put("kind", computer.widget().kind.id());
@@ -316,7 +317,13 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 		return number - 1;
 	}
 
-	/** Switches a device on or off (machines can only be started; blinds: on = open). */
+	/** Locked smart doors only: lock (closes it) or unlock. */
+	@LuaFunction(mainThread = true)
+	public final void setLocked(int number, boolean locked) throws LuaException {
+		if (!be.setLocked(index(number), locked)) throw new LuaException("Device " + number + " is not a locked smart door");
+	}
+
+	/** Switches a device on or off (machines can only be started; blinds and doors: on = open). */
 	@LuaFunction(mainThread = true)
 	public final void setPower(int number, boolean on) throws LuaException {
 		String error = be.setPower(index(number), on);

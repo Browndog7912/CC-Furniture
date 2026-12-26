@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "cc_furniture:block/locked_smart_door_bottom",
+    "top": "cc_furniture:block/locked_smart_door_top"
+  }
+}

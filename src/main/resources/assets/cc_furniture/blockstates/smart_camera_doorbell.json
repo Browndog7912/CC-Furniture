@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,on=false,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell"
+    },
+    "facing=north,on=false,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing"
+    },
+    "facing=north,on=true,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell"
+    },
+    "facing=north,on=true,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing"
+    },
+    "facing=east,on=false,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 90
+    },
+    "facing=east,on=false,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 90
+    },
+    "facing=east,on=true,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 90
+    },
+    "facing=east,on=true,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 90
+    },
+    "facing=south,on=false,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 180
+    },
+    "facing=south,on=false,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 180
+    },
+    "facing=south,on=true,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 180
+    },
+    "facing=south,on=true,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 180
+    },
+    "facing=west,on=false,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 270
+    },
+    "facing=west,on=false,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 270
+    },
+    "facing=west,on=true,powered=false": {
+      "model": "cc_furniture:block/smart_camera_doorbell",
+      "y": 270
+    },
+    "facing=west,on=true,powered=true": {
+      "model": "cc_furniture:block/smart_camera_doorbell_ringing",
+      "y": 270
+    }
+  }
+}

@@ -63,7 +63,7 @@ public final class RestaurantEvents {
 	/** Selects a restaurant server for linking (owner only); optionally opens its settings. */
 	public static void selectServer(PlayerEntity player, World world, BlockPos pos, boolean openSettings) {
 		if (!(world.getBlockEntity(pos) instanceof RestaurantServerBlockEntity server)) return;
-		if (!server.isOwner(player) && !player.isCreativeLevelTwoOp()) {
+		if (!server.canManage(player)) {
 			say(player, "message.cc_furniture.kitchen_not_owner");
 			return;
 		}

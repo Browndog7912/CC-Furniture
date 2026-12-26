@@ -32,7 +32,10 @@ public final class SmartDevices {
 		if (b instanceof SmartButtonBlock) return DeviceType.SMART_BUTTON;
 		if (b instanceof MotionSensorBlock) return DeviceType.MOTION_SENSOR;
 		if (b instanceof SmartDimmerBlock) return DeviceType.SMART_DIMMER;
+		if (b instanceof SmartDoorbellBlock) return DeviceType.DOORBELL;          // before the camera: it is one too
 		if (b instanceof SmartCameraBlock) return DeviceType.SMART_CAMERA;
+		if (b instanceof LockedSmartDoorBlock) return DeviceType.LOCKED_SMART_DOOR;  // before the plain smart door
+		if (b instanceof SmartDoorBlock) return DeviceType.SMART_DOOR;
 		if (b instanceof SmartComputerBlock) return DeviceType.SMART_COMPUTER;
 		if (b instanceof FanBlock) return DeviceType.FAN;
 		if (b instanceof CeilingFanBlock) return DeviceType.CEILING_FAN;
@@ -50,11 +53,15 @@ public final class SmartDevices {
 		return null;
 	}
 
-	/** The position to store for a clicked device (a floor lamp is stored by its lower half). */
+	/** The position to store for a clicked device (floor lamps and doors are stored by their lower half). */
 	public static BlockPos canonical(World world, BlockPos pos) {
 		BlockState state = world.getBlockState(pos);
 		if (state.getBlock() instanceof FloorLampBlock
 			&& state.get(FloorLampBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.UPPER) {
+			return pos.down();
+		}
+		if (state.getBlock() instanceof SmartDoorBlock
+			&& state.get(net.minecraft.block.DoorBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.UPPER) {
 			return pos.down();
 		}
 		return pos;
@@ -86,6 +93,9 @@ public final class SmartDevices {
 			case SMART_DIMMER -> ModBlocks.SMART_DIMMER;
 			case SMART_CAMERA -> ModBlocks.SMART_CAMERA;
 			case SMART_COMPUTER -> ModBlocks.SMART_COMPUTER;
+			case SMART_DOOR -> ModBlocks.SMART_DOOR;
+			case LOCKED_SMART_DOOR -> ModBlocks.LOCKED_SMART_DOOR;
+			case DOORBELL -> ModBlocks.SMART_DOORBELL;
 		};
 		return new ItemStack(block);
 	}
@@ -98,6 +108,8 @@ public final class SmartDevices {
 			case SMART_SWITCH -> SmartSwitchBlock.ON;
 			case SMART_BUTTON -> SmartButtonBlock.POWERED;
 			case SMART_CAMERA -> SmartCameraBlock.ON;
+			case SMART_DOOR, LOCKED_SMART_DOOR -> net.minecraft.block.DoorBlock.OPEN;
+			case DOORBELL -> SmartDoorbellBlock.POWERED;
 			case FAN -> FanBlock.ON;
 			case BLINDS -> BlindsBlock.OPEN;
 			case AIR_CONDITIONER, HEATER -> ClimateUnitBlock.ON;
@@ -124,8 +136,12 @@ public final class SmartDevices {
 		};
 	}
 
-	/** The room temperature for a thermostat; colour * 10 + brightness for a smart light; otherwise -100. */
+	/** The room temperature for a thermostat; colour * 10 + brightness for a smart light; 1 for a locked door; otherwise -100. */
 	public static int detail(World world, BlockPos pos, DeviceType type) {
+		if (type == DeviceType.LOCKED_SMART_DOOR) {
+			BlockState state = world.getBlockState(pos);
+			return state.getBlock() instanceof LockedSmartDoorBlock && state.get(LockedSmartDoorBlock.LOCKED) ? 1 : 0;
+		}
 		if (type.isSmartLight()) {
 			BlockState state = world.getBlockState(pos);
 			if (state.getBlock() instanceof SmartLightBlock) {
@@ -162,7 +178,12 @@ public final class SmartDevices {
 				int speed = on ? CeilingFanBlock.DEFAULT_SPEED : 0;
 				if (state.get(CeilingFanBlock.SPEED) != speed) world.setBlockState(pos, state.with(CeilingFanBlock.SPEED, speed), 3);
 			}
-			case MOTION_SENSOR -> { return ERR_READONLY; }
+			case MOTION_SENSOR, DOORBELL -> { return ERR_READONLY; }
+			case SMART_DOOR, LOCKED_SMART_DOOR -> {
+				// works on a locked door too: that is how somebody is let in
+				if (state.getBlock() instanceof SmartDoorBlock door && door.isOpen(state) != on) door.setOpen(null, world, state, pos, on);
+				return null;
+			}
 			case SMART_COMPUTER -> {
 				return world.getBlockEntity(pos) instanceof SmartComputerBlockEntity c && c.setPower(on) ? null : ERR_READONLY;
 			}

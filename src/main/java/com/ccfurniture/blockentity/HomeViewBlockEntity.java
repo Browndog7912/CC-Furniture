@@ -104,6 +104,14 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 	/** Runs the timer and the alarm (server side), whether or not anybody has the screen open. */
 	public static void tick(World world, BlockPos pos, BlockState state, HomeViewBlockEntity view) {
 		long now = world.getTime();
+		// ding dong on every HomeView of the home whose doorbell rang
+		SmartHomeServerBlockEntity home = view.server();
+		if (home != null) {
+			long since = now - home.doorbellTime();
+			if (since == 3 || since == 15) {
+				world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 1.0f, since == 3 ? 1.2f : 0.9f);
+			}
+		}
 		int minute = view.serverTime ? ClockTime.serverMinute() : ClockTime.fromGameTicks(world.getTimeOfDay());
 		if (view.apps.tick(now, minute)) view.changed();
 		if (view.apps.ringing != HomeApps.RING_NONE && now % 20 < 9 && now % 4 == 0) {

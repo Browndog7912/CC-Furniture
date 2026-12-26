@@ -19,7 +19,11 @@ import java.util.List;
  * picture is the real world. The client only has the chunks around the player, so far away cameras have no signal.
  */
 public class CameraViewScreen extends Screen {
-	public record Cam(BlockPos pos, String name, int number) {}
+	/** @param typeKey the translation key of what it is, used when it has no name */
+	public record Cam(BlockPos pos, String name, int number, String typeKey) {
+		/** A doorbell hangs at head height and looks straight out; a camera hangs high and looks down. */
+		float startTilt() { return typeKey.endsWith("doorbell") ? 5 : 20; }
+	}
 
 	/** Ticks of black while the view settles. */
 	private static final int WARMUP = 6;
@@ -27,7 +31,7 @@ public class CameraViewScreen extends Screen {
 	private final List<Cam> cameras;
 	private int index;
 	/** How far the player has turned the camera from straight ahead. */
-	private float pan, tilt = 20;
+	private float pan, tilt;
 	private Entity lens;
 	private boolean hudWasHidden;
 	private boolean active;
@@ -40,6 +44,7 @@ public class CameraViewScreen extends Screen {
 		super(Text.translatable("gui.cc_furniture.camera.title"));
 		this.cameras = cameras;
 		this.index = Math.floorMod(index, cameras.size());
+		this.tilt = cameras.get(this.index).startTilt();
 	}
 
 	@Override
@@ -64,7 +69,7 @@ public class CameraViewScreen extends Screen {
 	private void change(int step) {
 		index = Math.floorMod(index + step, cameras.size());
 		pan = 0;
-		tilt = 20;
+		tilt = cameras.get(index).startTilt();
 		aim();
 	}
 
@@ -161,7 +166,7 @@ public class CameraViewScreen extends Screen {
 		}
 		Cam cam = cameras.get(index);
 		String name = !cam.name().isEmpty() ? cam.name()
-			: Text.translatable("gui.cc_furniture.device_smart_camera").getString() + (cam.number() > 0 ? " " + cam.number() : "");
+			: Text.translatable(cam.typeKey()).getString() + (cam.number() > 0 ? " " + cam.number() : "");
 		context.drawCenteredTextWithShadow(textRenderer, name + "  " + (index + 1) + "/" + cameras.size(), width / 2, 8, 0xFFFFFF);
 		context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.cc_furniture.camera.hint"), width / 2, height - 40, 0xC0C0C0);
 		super.render(context, mouseX, mouseY, delta);

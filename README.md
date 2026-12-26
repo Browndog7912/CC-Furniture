@@ -317,6 +317,20 @@ Press the **grid button** at the top of a HomeView (next to the edit button) for
 
 Faces, timers, alarms and notes belong to the one HomeView. Changing them needs the same access as controlling the home.
 
+### Smart Doors
+
+Link either door to the SmartHome Server with the Smart Home Link (click either half).
+
+- **Smart Door:** works by hand and redstone like a wooden door. On a HomeView, click its tile to open or close it.
+- **Locked Smart Door:** placed locked. While locked, hands and redstone can't open it. On a HomeView, **click** locks or unlocks it and **right-click** opens or closes it (even while locked, to let someone in). Locking closes it. It can still be broken like an iron door.
+- **All Off** and **Night** close both kinds and lock the locked one. A rule (switch, button or motion sensor) can open either.
+
+### Smart Camera Doorbell
+
+Place it beside a door and link it. Right-click rings it: every HomeView of that home chimes and, for 10 seconds, shows a banner that opens the doorbell's camera. Click its tile (or use the Cameras app) to look at any time. It has the same range limit as the Smart Camera.
+
+As a rule source it can toggle a light or a plain Smart Door, but never a Locked Smart Door. Computers get a `smarthome_device` event with action `ring`, and `setLocked(number, locked)` locks or unlocks a door.
+
 ### Smart Computer Peripheral
 
 Makes a CC: Tweaked computer a smart home device. Place the block next to a computer (or join them with wired modems), run a program, and link the block with the Smart Home Link.

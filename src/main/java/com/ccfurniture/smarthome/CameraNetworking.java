@@ -21,7 +21,7 @@ public final class CameraNetworking {
 		List<SmartHomeServerBlockEntity.Entry> cameras = new ArrayList<>();
 		int start = 0;
 		for (SmartHomeServerBlockEntity.Entry e : server.entries()) {
-			if (e.type() != DeviceType.SMART_CAMERA) continue;
+			if (e.type() != DeviceType.SMART_CAMERA && e.type() != DeviceType.DOORBELL) continue;
 			if (e.index() == device) start = cameras.size();
 			cameras.add(e);
 		}
@@ -36,6 +36,7 @@ public final class CameraNetworking {
 			buf.writeBlockPos(server.devices().get(e.index()).pos);
 			buf.writeString(e.name(), 64);
 			buf.writeInt(e.number());
+			buf.writeString(e.type().langKey(), 64);
 		}
 		ServerPlayNetworking.send(player, VIEW, buf);
 	}

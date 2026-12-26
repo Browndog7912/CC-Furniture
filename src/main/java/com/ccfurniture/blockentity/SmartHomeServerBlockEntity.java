@@ -265,6 +265,39 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		}
 	}
 
+	// ---- doors and the doorbell ----
+	/** When the doorbell last rang (world time) and which one; not saved. */
+	private long doorbellTime = -1000;
+	@Nullable
+	private BlockPos doorbell;
+
+	public long doorbellTime() { return doorbellTime; }
+
+	/** The doorbell that rang in the last 10 seconds, as a device index, or -1. */
+	public int ringingDoorbell() {
+		return world == null || doorbell == null || world.getTime() - doorbellTime >= 200 ? -1 : indexOf(doorbell);
+	}
+
+	/** Locks or unlocks a locked smart door. @return false if the device isn't one */
+	public boolean setLocked(int index, boolean locked) {
+		if (typeAt(index) != DeviceType.LOCKED_SMART_DOOR) return false;
+		BlockPos p = devices.get(index).pos;
+		if (!(world.getBlockState(p).getBlock() instanceof com.ccfurniture.block.LockedSmartDoorBlock door)) return false;
+		door.setLocked(world, p, locked);
+		return true;
+	}
+
+	public boolean toggleLocked(int index) {
+		return typeAt(index) == DeviceType.LOCKED_SMART_DOOR
+			&& setLocked(index, SmartDevices.detail(world, devices.get(index).pos, DeviceType.LOCKED_SMART_DOOR) == 0);
+	}
+
+	/** Anybody outside can press a doorbell, so it must not be able to open a locked door. */
+	private static boolean bindable(DeviceType source, @Nullable DeviceType target) {
+		return target != null && target.kind == DeviceType.Kind.POWER && !target.isSource()
+			&& !(source == DeviceType.DOORBELL && target == DeviceType.LOCKED_SMART_DOOR);
+	}
+
 	// ---- bindings: what a switch, button, motion sensor or dimmer controls ----
 	/** Next target for a source: none, then each device that can be switched. */
 	public void cycleTarget(int index) {
@@ -275,7 +308,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		candidates.add(null);
 		for (int i = 0; i < devices.size(); i++) {
 			DeviceType t = typeAt(i);
-			if (i != index && t != null && t.kind == DeviceType.Kind.POWER && !t.isSource()) candidates.add(devices.get(i).pos);
+			if (i != index && bindable(type, t)) candidates.add(devices.get(i).pos);
 		}
 		int at = candidates.indexOf(d.targetDevice);
 		d.targetDevice = candidates.get((at + 1) % candidates.size());
@@ -290,7 +323,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		d.targetDevice = null;
 		if (deviceTarget != null) {
 			DeviceType t = typeAt(deviceTarget);
-			if (t == null || t.isSource() || t.kind != DeviceType.Kind.POWER || deviceTarget == index) return false;
+			if (!bindable(type, t) || deviceTarget == index) return false;
 			d.targetDevice = devices.get(deviceTarget).pos;
 		}
 		changed();
@@ -309,8 +342,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		if (target < 0) return;
 		switch (type) {
 			case SMART_SWITCH, MOTION_SENSOR -> setPower(target, now != 0);
-			case SMART_BUTTON -> {
-				if (now != 0) setPower(target, !deviceOn(target));
+			case SMART_BUTTON, DOORBELL -> {
+				if (now != 0 && bindable(type, typeAt(target))) setPower(target, !deviceOn(target));
 			}
 			case SMART_DIMMER -> {
 				setPower(target, now > 0);
@@ -347,10 +380,18 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			switch (type) {
 				case SMART_SWITCH -> { action = "toggle"; value = now != 0; }
 				case SMART_BUTTON -> { action = "press"; value = true; }
+				case DOORBELL -> {
+					action = "ring";
+					value = true;
+					if (now != 0) {
+						doorbellTime = world.getTime();
+						doorbell = pos;
+					}
+				}
 				case MOTION_SENSOR -> { action = "motion"; value = now != 0; }
 				default -> { action = "level"; value = now; }
 			}
-			if (type != DeviceType.SMART_BUTTON || now != 0) {
+			if (type != DeviceType.SMART_BUTTON && type != DeviceType.DOORBELL || now != 0) {
 				for (WidgetListener l : listeners) {
 					try {
 						l.onDeviceEvent(i + 1, type.id, action, value);
@@ -669,6 +710,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 					else if (type.kind == DeviceType.Kind.POWER) SmartDevices.control(world, p, type, false);
 				}
 			}
+			// leaving or going to bed also locks up
+			if (scene != Scene.MORNING && type == DeviceType.LOCKED_SMART_DOOR) setLocked(i, true);
 		}
 	}
 

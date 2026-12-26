@@ -39,7 +39,7 @@ public class CCFurnitureClient implements ClientModInitializer {
 				int start = buf.readInt();
 				int count = buf.readInt();
 				java.util.List<CameraViewScreen.Cam> cameras = new java.util.ArrayList<>();
-				for (int i = 0; i < count; i++) cameras.add(new CameraViewScreen.Cam(buf.readBlockPos(), buf.readString(64), buf.readInt()));
+				for (int i = 0; i < count; i++) cameras.add(new CameraViewScreen.Cam(buf.readBlockPos(), buf.readString(64), buf.readInt(), buf.readString(64)));
 				client.execute(() -> {
 					// only as an answer to a click on an open HomeView
 					if (cameras.isEmpty() || client.player == null || !(client.currentScreen instanceof HomeViewScreen)) return;

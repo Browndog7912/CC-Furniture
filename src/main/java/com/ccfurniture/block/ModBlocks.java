@@ -114,6 +114,12 @@ public final class ModBlocks {
 	public static final Block SMART_WALL_LIGHT = register("smart_wall_light",
 		new SmartWallLightBlock(metal(MapColor.WHITE).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
 			.luminance(SmartLightBlock::luminance)));
+	public static final Block SMART_DOOR = registerTall("smart_door",
+		new SmartDoorBlock(metal(MapColor.WHITE).strength(3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block LOCKED_SMART_DOOR = registerTall("locked_smart_door",
+		new LockedSmartDoorBlock(metal(MapColor.IRON_GRAY).strength(5.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block SMART_DOORBELL = register("smart_camera_doorbell",
+		new SmartDoorbellBlock(metal(MapColor.BLACK).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block SMART_COMPUTER = register("smart_computer",
 		new SmartComputerBlock(metal(MapColor.WHITE).strength(1.0f, 3.0f)));
 	public static final Block SMART_CAMERA = register("smart_camera",
@@ -161,6 +167,12 @@ public final class ModBlocks {
 
 	private static Block registerToolbox(String name, Block block) {
 		Registry.register(Registries.ITEM, CCFurniture.id(name), new com.ccfurniture.item.ToolboxItem(block));
+		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);
+	}
+
+	/** A two block tall block such as a door. */
+	private static Block registerTall(String name, Block block) {
+		Registry.register(Registries.ITEM, CCFurniture.id(name), new net.minecraft.item.TallBlockItem(block, new Item.Settings()));
 		return Registry.register(Registries.BLOCK, CCFurniture.id(name), block);
 	}
 

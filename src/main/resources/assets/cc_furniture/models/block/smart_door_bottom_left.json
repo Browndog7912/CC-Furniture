@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "cc_furniture:block/smart_door_bottom",
+    "top": "cc_furniture:block/smart_door_top"
+  }
+}

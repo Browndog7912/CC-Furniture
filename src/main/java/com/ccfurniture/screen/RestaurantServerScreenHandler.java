@@ -95,7 +95,7 @@ public class RestaurantServerScreenHandler extends ScreenHandler {
 	public void onSlotClick(int slotIndex, int button, SlotActionType actionType, PlayerEntity player) {
 		if (slotIndex >= 0 && slotIndex <= CURRENCY_SLOT) {
 			ItemStack cursor = getCursorStack();
-			if (be != null && actionType == SlotActionType.PICKUP && !cursor.isEmpty() && be.isOwner(player)) {
+			if (be != null && actionType == SlotActionType.PICKUP && !cursor.isEmpty() && be.canManage(player)) {
 				if (slotIndex == CURRENCY_SLOT) be.setCurrency(cursor);
 				else be.setDish(page * CELLS + slotIndex, cursor);
 				sendContentUpdates();
@@ -107,7 +107,7 @@ public class RestaurantServerScreenHandler extends ScreenHandler {
 
 	@Override
 	public boolean onButtonClick(PlayerEntity player, int id) {
-		if (be == null || !be.isOwner(player)) return false;
+		if (be == null || !be.canManage(player)) return false;
 		if (id == COLLECT) {
 			be.collectEarnings(player);
 		} else if (id == REROLL) {
@@ -137,6 +137,6 @@ public class RestaurantServerScreenHandler extends ScreenHandler {
 
 	@Override
 	public boolean canUse(PlayerEntity player) {
-		return be == null || (!be.isRemoved() && be.isOwner(player) && be.isInReach(player));
+		return be == null || (!be.isRemoved() && be.canManage(player) && be.isInReach(player));
 	}
 }

@@ -83,6 +83,9 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	/** CAMERA + t watches the camera on tile t; CAMERAS opens the first camera. */
 	public static final int CAMERA = 7000;
 	public static final int CAMERAS = 7100;
+	/** LOCK + t locks or unlocks the door on tile t; DOORBELL_VIEW watches the doorbell that is ringing. */
+	public static final int LOCK = 7200;
+	public static final int DOORBELL_VIEW = 7300;
 
 	/** Computer devices use the widget tiles with numbers from here; their button ids have their own ranges. */
 	public static final int DEVICE_WIDGET = SmartHomeServerBlockEntity.DEVICE_WIDGET;
@@ -133,7 +136,8 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	private static final int APPS = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
 	private static final int APP_FACE = APPS, APP_STATE = APPS + 1, APP_SECONDS = APPS + 2, APP_ALARM = APPS + 3,
 		APP_ALARM_ON = APPS + 4, APP_RINGING = APPS + 5, APP_DAY = APPS + 6, APP_WEATHER = APPS + 7, APP_DAYLIGHT = APPS + 8;
-	private static final int NOTE_TEXT = APPS + 9;
+	private static final int APP_DOORBELL = APPS + 9;
+	private static final int NOTE_TEXT = APPS + 10;
 	private static final int ICONS = NOTE_TEXT + HomeApps.NOTES * HomeApps.NOTE_LEN;
 	private static final int SIZE = ICONS + TILES;
 
@@ -157,7 +161,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 
 	/** Switches, buttons, motion sensors and dimmers are hidden until somebody shows them. */
 	private static boolean hiddenByDefault(Tile t) {
-		return t.kind() == K_DEVICE && DeviceType.byOrdinal(t.type()).isSource();
+		return t.kind() == K_DEVICE && DeviceType.byOrdinal(t.type()).isSource() && DeviceType.byOrdinal(t.type()) != DeviceType.DOORBELL;
 	}
 
 	/** Client side. */
@@ -230,6 +234,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	/** 0 clear, 1 rain, 2 thunder, 3 no sky. */
 	public int weather() { return data.get(APP_WEATHER); }
 	public boolean daylight() { return data.get(APP_DAYLIGHT) != 0; }
+	public boolean doorbellRinging() { return data.get(APP_DOORBELL) != 0; }
 	/** The raw item id of a computer device's icon. */
 	public int tileIcon(int tile) { return data.get(ICONS + tile) & 0xFFFF; }
 	public String note(int i) { return NameCodec.read(data, NOTE_TEXT + i * HomeApps.NOTE_LEN, HomeApps.NOTE_LEN); }
@@ -253,6 +258,8 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		data.set(APP_DAY, dayNumber(world));
 		data.set(APP_WEATHER, weatherCode(world));
 		data.set(APP_DAYLIGHT, isDaylight(world) ? 1 : 0);
+		SmartHomeServerBlockEntity home = be.server();
+		data.set(APP_DOORBELL, home != null && home.ringingDoorbell() >= 0 ? 1 : 0);
 		for (int i = 0; i < HomeApps.NOTES; i++) NameCodec.write(data, NOTE_TEXT + i * HomeApps.NOTE_LEN, apps.notes[i], HomeApps.NOTE_LEN);
 	}
 
@@ -526,6 +533,18 @@ public class HomeViewScreenHandler extends ScreenHandler {
 				device = tileIdx[id - CAMERA];
 			}
 			if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) com.ccfurniture.smarthome.CameraNetworking.open(sp, server, device);
+			return true;
+		}
+		if (id >= LOCK && id < LOCK + TILES) {
+			if (denied(server, player) || tileKind[id - LOCK] != K_DEVICE || !server.toggleLocked(tileIdx[id - LOCK])) return false;
+			sendContentUpdates();
+			return true;
+		}
+		if (id == DOORBELL_VIEW) {
+			if (denied(server, player) || server.ringingDoorbell() < 0) return false;
+			if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+				com.ccfurniture.smarthome.CameraNetworking.open(sp, server, server.ringingDoorbell());
+			}
 			return true;
 		}
 		if (id == PREV) page--;

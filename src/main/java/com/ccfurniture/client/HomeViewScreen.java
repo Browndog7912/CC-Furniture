@@ -347,6 +347,10 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			}
 			return true;
 		}
+		if (handler.doorbellRinging() && in(mx, my, 12, 36, W - 24, 14)) {   // the banner covers the room tabs
+			if (button == 0) click(HomeViewScreenHandler.DOORBELL_VIEW);
+			return true;
+		}
 		TabStrip.Layout strip = tabs();
 		if (strip.scrolls()) {
 			if (in(mx, my, strip.leftArrow(), 36, TabStrip.ARROW, 14)) {
@@ -386,6 +390,10 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 						openRename(t);
 					} else if (handler.tileType(t) == DeviceType.SMART_CAMERA && button == 0) {
 						click(HomeViewScreenHandler.CAMERA + t);       // right-click falls through: on / off
+					} else if (handler.tileType(t) == DeviceType.DOORBELL) {
+						if (button == 0) click(HomeViewScreenHandler.CAMERA + t);
+					} else if (handler.tileType(t) == DeviceType.LOCKED_SMART_DOOR && button == 0) {
+						click(HomeViewScreenHandler.LOCK + t);         // right-click falls through: open / close
 					} else if (handler.tileType(t) == DeviceType.SMART_DIMMER && button == 1) {
 						click(HomeViewScreenHandler.BRIGHTNESS + t);
 					} else if (handler.tileType(t).isSmartLight() && (hasShiftDown() || button == 1)) {
@@ -976,6 +984,11 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			arrow(c, strip.rightArrow(), ">", strip.scroll() < strip.maxScroll(), mx, my);
 		}
 
+		if (handler.doorbellRinging()) {
+			c.fill(x + 12, y + 36, x + W - 12, y + 50, flash() ? TILE_ON : TILE_ON_HOVER);
+			textC(c, tr("home.doorbell_banner"), x + W / 2f, y + 40, 0.9f, W - 32, DARK);
+		}
+
 		// device tiles
 		for (int t = 0; t < HomeViewScreenHandler.TILES; t++) {
 			if (handler.tileIndex(t) <= 0) continue;
@@ -999,7 +1012,12 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			String name2 = tileLabel(t);
 			textC(c, name2, x + tx + TILE_W / 2f, y + ty + 30, 0.9f, TILE_W - 6, on ? DARK : TEXT);
 			String state;
-			if (type.isSmartLight()) {
+			if (type.isDoor()) {
+				state = tr(on ? "home.door_open" : type == DeviceType.SMART_DOOR ? "home.door_closed"
+					: handler.tileDetail(t) == 1 ? "home.door_locked" : "home.door_unlocked");
+			} else if (type == DeviceType.DOORBELL) {
+				state = tr(on ? "home.ringing" : "home.view_camera");
+			} else if (type.isSmartLight()) {
 				int detail = handler.tileDetail(t);
 				int rgb = net.minecraft.util.DyeColor.byId(Math.max(0, detail / 10) % 16).getFireworkColor();
 				c.fill(x + tx + TILE_W - 16, y + ty + 6, x + tx + TILE_W - 6, y + ty + 16, 0xFF000000);
@@ -1030,6 +1048,7 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 			}
 			if (hover && type == DeviceType.SMART_DIMMER) info = tr("home.dimmer_hint");
 			if (hover && type == DeviceType.SMART_CAMERA) info = tr("home.camera_hint");
+			if (hover && type == DeviceType.LOCKED_SMART_DOOR) info = tr("home.lock_hint");
 			if (hover && type.isSmartLight()) {
 				info = tr("home.light_hint");
 			}

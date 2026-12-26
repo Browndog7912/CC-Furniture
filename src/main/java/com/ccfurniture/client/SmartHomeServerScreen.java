@@ -281,6 +281,13 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 				int k = Math.max(0, Math.min(3, handler.rowField(r, 1)));
 				state = tr("home.widget_" + kinds[k]) + (k == 2 ? " " + handler.rowField(r, 5) : k == 0 || k == 3 ? ", " + tr(handler.rowOn(r) ? "home.on" : "home.off") : "");
 				color = 0x505050;
+			} else if (type.isDoor()) {
+				state = tr(handler.rowOn(r) ? "home.door_open" : type == DeviceType.SMART_DOOR ? "home.door_closed"
+					: handler.rowField(r, 5) == 1 ? "home.door_locked" : "home.door_unlocked");
+				color = handler.rowOn(r) ? 0x1E7A2E : 0x505050;
+			} else if (type == DeviceType.DOORBELL) {
+				state = tr(handler.rowOn(r) ? "home.ringing" : "home.doorbell_idle");
+				color = handler.rowOn(r) ? 0x1E7A2E : 0x505050;
 			} else if (type == DeviceType.SMART_COMPUTER) {
 				state = tr("home.computer_device");
 				color = handler.rowOn(r) ? 0x1E7A2E : 0x505050;
