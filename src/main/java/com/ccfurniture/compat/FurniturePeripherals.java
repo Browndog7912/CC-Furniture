@@ -65,6 +65,8 @@ public final class FurniturePeripherals {
 		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new SmartHomeServerPeripheral((com.ccfurniture.blockentity.SmartHomeServerBlockEntity) be), ModBlockEntities.SMARTHOME_SERVER);
 		PeripheralLookup.get().registerForBlockEntity(
+			(be, side) -> new SmartComputerPeripheral((SmartComputerBlockEntity) be), ModBlockEntities.SMART_COMPUTER);
+		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new RestaurantServerPeripheral((com.ccfurniture.blockentity.RestaurantServerBlockEntity) be), ModBlockEntities.RESTAURANT_SERVER);
 		PeripheralLookup.get().registerForBlockEntity(
 			(be, side) -> new KitchenScreenPeripheral((com.ccfurniture.blockentity.KitchenScreenBlockEntity) be), ModBlockEntities.KITCHEN_SCREEN);

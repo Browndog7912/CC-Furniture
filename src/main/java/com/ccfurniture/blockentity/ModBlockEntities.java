@@ -104,6 +104,9 @@ public final class ModBlockEntities {
 
 	public static final BlockEntityType<SmartHomeServerBlockEntity> SMARTHOME_SERVER = register("smarthome_server",
 		FabricBlockEntityTypeBuilder.create(SmartHomeServerBlockEntity::new, ModBlocks.SMARTHOME_SERVER).build());
+	public static final BlockEntityType<SmartComputerBlockEntity> SMART_COMPUTER = register("smart_computer",
+		FabricBlockEntityTypeBuilder.create(SmartComputerBlockEntity::new, ModBlocks.SMART_COMPUTER).build());
+
 	public static final BlockEntityType<HomeViewBlockEntity> HOME_VIEW = register("home_view",
 		FabricBlockEntityTypeBuilder.create(HomeViewBlockEntity::new, ModBlocks.HOME_VIEW_WALL, ModBlocks.HOME_VIEW_STAND).build());
 	public static final BlockEntityType<RestaurantServerBlockEntity> RESTAURANT_SERVER = register("restaurant_server",

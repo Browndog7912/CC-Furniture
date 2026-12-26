@@ -22,7 +22,9 @@ public enum DeviceType {
 	SMART_SWITCH("smart_switch", Kind.POWER),
 	SMART_BUTTON("smart_button", Kind.MACHINE),
 	MOTION_SENSOR("motion_sensor", Kind.POWER),
-	SMART_DIMMER("smart_dimmer", Kind.POWER);
+	SMART_DIMMER("smart_dimmer", Kind.POWER),
+	SMART_CAMERA("smart_camera", Kind.POWER),
+	SMART_COMPUTER("smart_computer", Kind.POWER);
 
 	/** POWER devices switch on and off (blinds: open and closed); MACHINE devices can only be started. */
 	public enum Kind { POWER, MACHINE }

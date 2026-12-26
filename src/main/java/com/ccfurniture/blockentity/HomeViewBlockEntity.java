@@ -17,6 +17,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import com.ccfurniture.smarthome.Wallpapers;
 import com.ccfurniture.util.ClockTime;
+import com.ccfurniture.util.HomeApps;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,6 +41,9 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 
 	/** Tiles this view's player chose to hide (true) or show (false); tiles not listed use their default. */
 	private final java.util.Map<String, Boolean> visibility = new java.util.HashMap<>();
+
+	/** The screen face, timer, alarm and notes. */
+	private final HomeApps apps = new HomeApps();
 
 	/** Server's offset from UTC in seconds, so a client in another time zone shows the server's local time. */
 	private int zoneOffsetSeconds;
@@ -84,7 +90,27 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 		changed();
 	}
 
-	public void setServerTime(boolean value) { serverTime = value; changed(); }
+	public void setServerTime(boolean value) {
+		serverTime = value;
+		apps.forgetMinute();
+		changed();
+	}
+
+	public HomeApps apps() { return apps; }
+
+	/** Call after changing something in {@link #apps()}. */
+	public void appsChanged() { changed(); }
+
+	/** Runs the timer and the alarm (server side), whether or not anybody has the screen open. */
+	public static void tick(World world, BlockPos pos, BlockState state, HomeViewBlockEntity view) {
+		long now = world.getTime();
+		int minute = view.serverTime ? ClockTime.serverMinute() : ClockTime.fromGameTicks(world.getTimeOfDay());
+		if (view.apps.tick(now, minute)) view.changed();
+		if (view.apps.ringing != HomeApps.RING_NONE && now % 20 < 9 && now % 4 == 0) {
+			float pitch = view.apps.ringing == HomeApps.RING_ALARM ? 1.6f : 1.2f;
+			world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.BLOCKS, 1.0f, pitch);
+		}
+	}
 	public void setTwentyFourHour(boolean value) { twentyFourHour = value; changed(); }
 
 	public void setWallpaper(int value) {
@@ -144,6 +170,16 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 		NbtCompound vis = new NbtCompound();
 		visibility.forEach(vis::putBoolean);
 		nbt.put("Visibility", vis);
+		nbt.putInt("Face", apps.face);
+		nbt.putInt("TimerSet", apps.timerSet);
+		nbt.putInt("TimerState", apps.timerState);
+		nbt.putLong("TimerEnd", apps.timerEnd);
+		nbt.putLong("TimerLeft", apps.timerLeft);
+		nbt.putInt("Alarm", apps.alarmMinute);
+		nbt.putBoolean("AlarmOn", apps.alarmOn);
+		nbt.putInt("Ringing", apps.ringing);
+		nbt.putLong("RingUntil", apps.ringUntil);
+		for (int i = 0; i < HomeApps.NOTES; i++) nbt.putString("Note" + i, apps.notes[i]);
 		long now = System.currentTimeMillis();
 		nbt.putLong("Epoch", now);
 		nbt.putInt("ZoneOffset", ZoneId.systemDefault().getRules().getOffset(Instant.ofEpochMilli(now)).getTotalSeconds());
@@ -163,6 +199,17 @@ public class HomeViewBlockEntity extends BlockEntity implements ExtendedScreenHa
 		for (String k : vis.getKeys()) visibility.put(k, vis.getBoolean(k));
 		showClock = !nbt.contains("ShowClock") || nbt.getBoolean("ShowClock");
 		showWeather = !nbt.contains("ShowWeather") || nbt.getBoolean("ShowWeather");
+		apps.face = nbt.getInt("Face");
+		apps.timerSet = nbt.contains("TimerSet") ? nbt.getInt("TimerSet") : 300;
+		apps.timerState = nbt.getInt("TimerState");
+		apps.timerEnd = nbt.getLong("TimerEnd");
+		apps.timerLeft = nbt.getLong("TimerLeft");
+		apps.alarmMinute = nbt.contains("Alarm") ? nbt.getInt("Alarm") : 7 * 60;
+		apps.alarmOn = nbt.getBoolean("AlarmOn");
+		apps.ringing = nbt.getInt("Ringing");
+		apps.ringUntil = nbt.getLong("RingUntil");
+		for (int i = 0; i < HomeApps.NOTES; i++) apps.notes[i] = HomeApps.cleanNote(nbt.getString("Note" + i));
+		apps.sanitize();
 		zoneOffsetSeconds = nbt.getInt("ZoneOffset");
 		clockDelta = nbt.contains("Epoch") ? nbt.getLong("Epoch") - System.currentTimeMillis() : 0L;
 	}

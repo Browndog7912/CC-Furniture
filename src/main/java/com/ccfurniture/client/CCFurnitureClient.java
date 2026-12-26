@@ -34,6 +34,19 @@ public class CCFurnitureClient implements ClientModInitializer {
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.TABLE_ORDER, TableOrderScreen::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.HOME_VIEW, HomeViewRenderer::new);
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.HOME_VIEW, HomeViewScreen::new);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+			com.ccfurniture.smarthome.CameraNetworking.VIEW, (client, handler, buf, responseSender) -> {
+				int start = buf.readInt();
+				int count = buf.readInt();
+				java.util.List<CameraViewScreen.Cam> cameras = new java.util.ArrayList<>();
+				for (int i = 0; i < count; i++) cameras.add(new CameraViewScreen.Cam(buf.readBlockPos(), buf.readString(64), buf.readInt()));
+				client.execute(() -> {
+					// only as an answer to a click on an open HomeView
+					if (cameras.isEmpty() || client.player == null || !(client.currentScreen instanceof HomeViewScreen)) return;
+					client.player.closeHandledScreen();
+					client.setScreen(new CameraViewScreen(cameras, start));
+				});
+			});
 		HandledScreens.register(com.ccfurniture.screen.ModScreenHandlers.SMARTHOME_SERVER, SmartHomeServerScreen::new);
 		// the blender jar is translucent glass
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BLENDER, RenderLayer.getTranslucent());

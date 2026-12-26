@@ -1,11 +1,14 @@
 package com.ccfurniture.block;
 
 import com.ccfurniture.blockentity.HomeViewBlockEntity;
+import com.ccfurniture.blockentity.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -17,6 +20,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 /** Stand home view: a touch screen for the smart home. Right-click to open it; link it with the Smart Home Link. */
 public class HomeViewStandBlock extends FacingBlockWithEntity {
@@ -38,6 +42,12 @@ public class HomeViewStandBlock extends FacingBlockWithEntity {
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
 		return new HomeViewBlockEntity(pos, state);
+	}
+
+	@Nullable
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+		return world.isClient ? null : validateTicker(type, ModBlockEntities.HOME_VIEW, HomeViewBlockEntity::tick);
 	}
 
 	@Override

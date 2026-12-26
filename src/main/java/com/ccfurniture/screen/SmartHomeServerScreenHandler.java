@@ -49,7 +49,8 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 	private static final int NAMES = F_PAGE + 7;
 	private static final int TARGETS = NAMES + ROWS * NameCodec.LEN;
 	private static final int ROOM_NAMES = TARGETS + ROWS * NameCodec.LEN;
-	private static final int SIZE = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
+	private static final int ICONS = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
+	private static final int SIZE = ICONS + ROWS;
 
 	private final PropertyDelegate data = new ArrayPropertyDelegate(SIZE);
 	private final int[] rowItem = new int[ROWS];
@@ -92,6 +93,8 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 	public String rowName(int row) { return NameCodec.read(data, NAMES + row * NameCodec.LEN); }
 	/** The room's custom name, or "" for the default. */
 	public String customRoomName(int room) { return NameCodec.read(data, ROOM_NAMES + room * NameCodec.LEN); }
+	/** The raw item id of a computer device's icon, or 0. */
+	public int rowIcon(int row) { return data.get(ICONS + row) & 0xFFFF; }
 	public int page() { return data.get(F_PAGE); }
 	public int pages() { return data.get(F_PAGES); }
 	public boolean guests() { return data.get(F_GUESTS) != 0; }
@@ -156,6 +159,11 @@ public class SmartHomeServerScreenHandler extends ScreenHandler {
 			} else {
 				setRow(r, -1, 0, 0, 0, 0, -100, "", "");
 			}
+		}
+		for (int r = 0; r < ROWS; r++) {
+			boolean device = (mode == MODE_DEVICES || mode == MODE_RULES) && rowItem[r] >= 0;
+			var computer = device ? be.computer(rowItem[r]) : null;
+			data.set(ICONS + r, computer == null ? 0 : net.minecraft.registry.Registries.ITEM.getRawId(computer.iconItem()));
 		}
 		for (int room = 0; room < SmartHomeServerBlockEntity.ROOMS; room++) {
 			NameCodec.write(data, ROOM_NAMES + room * NameCodec.LEN, be.roomName(room));

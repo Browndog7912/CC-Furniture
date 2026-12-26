@@ -70,6 +70,8 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.SMART_WALL_LIGHT);
 				entries.add(ModItems.LIGHT_CIRCUIT_CONNECTOR);
 				entries.add(ModBlocks.SMART_SWITCH);
+				entries.add(ModBlocks.SMART_CAMERA);
+				entries.add(ModBlocks.SMART_COMPUTER);
 				entries.add(ModBlocks.SMART_BUTTON);
 				entries.add(ModBlocks.MOTION_SENSOR);
 				entries.add(ModBlocks.SMART_DIMMER);

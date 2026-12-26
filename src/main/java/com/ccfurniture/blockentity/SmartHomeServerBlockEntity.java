@@ -416,7 +416,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			int number = total.get(type) > 1 ? seen.merge(type, 1, Integer::sum) : 0;
 			BlockState state = world.getBlockState(d.pos);
 			out.add(new Entry(i, type, number, d.room, SmartDevices.isOn(world, d.pos, state, type),
-				SmartDevices.detail(world, d.pos, type), SmartDevices.extra(world, d.pos, type), d.name));
+				SmartDevices.detail(world, d.pos, type), SmartDevices.extra(world, d.pos, type),
+				d.name.isEmpty() && computer(i) != null ? computer(i).widget().label : d.name));
 		}
 		return out;
 	}
@@ -475,6 +476,16 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	// ---- computer-made widgets ----
 	public static final int MAX_WIDGETS = 30;
 
+	/** Widget number DEVICE_WIDGET + i means the computer device that is linked device i. */
+	public static final int DEVICE_WIDGET = 1000;
+
+	/** The computer device that is linked device i, or null. */
+	@Nullable
+	public SmartComputerBlockEntity computer(int index) {
+		if (typeAt(index) != DeviceType.SMART_COMPUTER) return null;
+		return world.getBlockEntity(devices.get(index).pos) instanceof SmartComputerBlockEntity c ? c : null;
+	}
+
 	public List<CustomWidget> widgets() { return widgets; }
 
 	public void addListener(WidgetListener l) { listeners.add(l); }
@@ -487,7 +498,13 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	}
 
 	@Nullable
-	public CustomWidget widgetAt(int index) { return index >= 0 && index < widgets.size() ? widgets.get(index) : null; }
+	public CustomWidget widgetAt(int index) {
+		if (index >= DEVICE_WIDGET) {
+			SmartComputerBlockEntity c = computer(index - DEVICE_WIDGET);
+			return c == null ? null : c.widget();
+		}
+		return index >= 0 && index < widgets.size() ? widgets.get(index) : null;
+	}
 
 	/**
 	 * Adds a widget, or updates its definition if the id exists with the same kind (its state is kept).
@@ -572,51 +589,33 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		}
 	}
 
-	public static final int A_PRIMARY = 0, A_PREV = 1, A_NEXT = 2, A_DEC = 3, A_INC = 4;
+	public static final int A_PRIMARY = CustomWidget.A_PRIMARY;
 
-	/** A player used widget index k on a HomeView. Applies what the widget itself does and tells the computers. */
+	/** A player used a control of widget k on a HomeView. Applies what the widget itself does and tells the computers. */
 	public boolean widgetAction(int k, int action) {
-		CustomWidget w = widgetAt(k);
-		if (w == null) return false;
-		switch (w.kind) {
-			case SWITCH -> {
-				if (action != A_PRIMARY) return false;
-				setWidgetOn(w, !w.on);
-				fire(w, "toggle", w.on);
-			}
-			case BUTTON -> {
-				if (action != A_PRIMARY) return false;
-				fire(w, "press", true);
-			}
-			case SLIDER -> {
-				if (action != A_DEC && action != A_INC) return false;
-				setWidgetValue(w, w.value + (action == A_INC ? w.step : -w.step));
-				fire(w, "value", w.value);
-			}
-			case MEDIA -> {
-				switch (action) {
-					case A_PRIMARY -> { setWidgetOn(w, !w.on); fire(w, "playpause", w.on); }
-					case A_PREV -> fire(w, "previous", null);
-					case A_NEXT -> fire(w, "next", null);
-					case A_DEC, A_INC -> {
-						setWidgetValue(w, w.value + (action == A_INC ? 10 : -10));
-						fire(w, "volume", w.value);
-					}
-					default -> { return false; }
-				}
-			}
+		if (k >= DEVICE_WIDGET) {
+			SmartComputerBlockEntity c = computer(k - DEVICE_WIDGET);
+			return c != null && c.use(action);
 		}
+		CustomWidget w = widgetAt(k);
+		CustomWidget.Used used = w == null ? null : w.use(action);
+		if (used == null) return false;
+		changed();
+		fire(w, used.action(), used.value());
 		return true;
 	}
 
 	/** The slider bar was clicked: pos 0 - 20 along it. */
 	public boolean widgetSet(int k, int pos) {
+		if (k >= DEVICE_WIDGET) {
+			SmartComputerBlockEntity c = computer(k - DEVICE_WIDGET);
+			return c != null && c.slide(pos);
+		}
 		CustomWidget w = widgetAt(k);
-		if (w == null || w.kind != CustomWidget.Kind.SLIDER || pos < 0 || pos > 20) return false;
-		double raw = w.min + (w.max - w.min) * pos / 20.0;
-		int snapped = w.min + (int) Math.round((raw - w.min) / w.step) * w.step;
-		setWidgetValue(w, snapped);
-		fire(w, "value", w.value);
+		CustomWidget.Used used = w == null ? null : w.slide(pos);
+		if (used == null) return false;
+		changed();
+		fire(w, used.action(), used.value());
 		return true;
 	}
 
@@ -655,7 +654,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 			DeviceType type = typeAt(i);
 			if (type == null) continue;
 			BlockPos p = devices.get(i).pos;
-			if (type.isSource()) continue;     // switches and the like are not part of scenes
+			// switches and the like are not part of scenes, and a scene must not blind the cameras
+			if (type.isSource() || type == DeviceType.SMART_CAMERA) continue;
 			switch (scene) {
 				case ALL_OFF -> {
 					if (type.kind == DeviceType.Kind.POWER && type != DeviceType.BLINDS) SmartDevices.control(world, p, type, false);

@@ -306,6 +306,47 @@ Small wall blocks (place on the side of a solid block). Link them to a SmartHome
 - **Rules:** in the server GUI open the **Rules** list (View button, top right) and click the `-> target` button of a source to cycle what it controls: nothing, or any switchable device. Switch and motion sensor turn the target on and off, a button toggles it, a dimmer turns it off at 0 and on at levels 1-4 (setting a smart light's brightness). Clear removes the rule. Sources are not part of scenes.
 - **Computers:** `setBinding(source, "none" | "device", number)`; `getDevices()` lists each source's `target` (and a dimmer's `level`); event `smarthome_device` = name, number, type, action, value with actions `toggle`, `press`, `motion` and `level`.
 
+### HomeView apps
+
+Press the **grid button** at the top of a HomeView (next to the edit button) for its apps.
+
+- **Clock:** choose the face shown on the HomeView block's screen: **Digital**, **Analog**, **Flip** clock or **Weather**. It follows the view's time source and 12 / 24 hour settings.
+- **Calculator:** click the keys or type. It works left to right, like a pocket calculator. Each player has their own, and it clears when the screen closes.
+- **Timer & Alarm:** a countdown up to 99:59 and a daily alarm. They ring for 30 seconds, or until anybody presses **Stop**, and keep running with the screen closed. The block has to be in a loaded area to ring.
+- **Notes:** eight short notes (40 characters) kept on that HomeView. Everyone who can open it can read them.
+
+Faces, timers, alarms and notes belong to the one HomeView. Changing them needs the same access as controlling the home.
+
+### Smart Computer Peripheral
+
+Makes a CC: Tweaked computer a smart home device. Place the block next to a computer (or join them with wired modems), run a program, and link the block with the Smart Home Link.
+
+```lua
+local device = peripheral.find("smart_peripheral")
+device.makeSwitch("Reactor")
+device.setIcon("minecraft:furnace")
+while true do
+  local _, name, action, value = os.pullEvent("smart_peripheral")
+  print(action, value)
+  if action == "toggle" then redstone.setOutput("back", value) end
+end
+```
+
+- **Kinds:** `makeSwitch(label, state)`, `makeButton(label)`, `makeSlider(label, min, max, step, unit)`, `makeMedia(label)`. A new block is a switch.
+- **Look:** `setIcon(name)` takes any item or block id; `setLabel(label)` (a name typed in the SmartHome replaces it).
+- **State:** `setState(on)`, `setValue(n)`, `setMedia({title=, artist=, playing=, volume=})`, `getDevice()`.
+- **Event** `smart_peripheral` = name, action, value: `toggle`, `press`, `value`, `playpause`, `previous`, `next`, `volume`.
+- As a device it has a room, can be targeted by rules, and follows scenes: All Off and Night turn a switch off and pause media. Buttons and sliders are not changed by scenes.
+
+### Smart Camera
+
+Place it on the side of a solid block, facing what you want to watch, and link it to the SmartHome Server with the Smart Home Link.
+
+- **Watch:** click the camera's tile on a HomeView, or open the **Cameras** app. Drag or use the arrow keys to look around; A / D or the on-screen arrows change camera; Esc closes. Taking damage closes it too.
+- **Off / on:** right-click the camera, or right-click its tile. A rule can also switch it. Scenes leave cameras alone.
+- **Range:** the view is live, so it only works while the camera is within your render distance. Further away it shows **No signal**.
+- Watching needs the same access as controlling the home.
+
 ### Server GUI: widgets
 
 The server GUI's **View** button now cycles Devices, Widgets, Rules and Rooms. Widgets lists what computers added: click a name to rename it, the room button cycles its room, Remove deletes it.

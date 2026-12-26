@@ -269,7 +269,8 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 				continue;
 			}
 			boolean widget = mode == SmartHomeServerScreenHandler.MODE_WIDGETS;
-			context.drawItem(widget ? new net.minecraft.item.ItemStack(widgetIcon(handler.rowField(r, 1))) : SmartDevices.icon(type), 11, top + 2);
+			context.drawItem(widget ? new net.minecraft.item.ItemStack(widgetIcon(handler.rowField(r, 1))) : handler.rowIcon(r) != 0 ? new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(handler.rowIcon(r)))
+				: SmartDevices.icon(type), 11, top + 2);
 			String name = !handler.rowName(r).isEmpty() ? handler.rowName(r)
 				: Text.translatable(type.langKey()).getString() + (handler.rowNumber(r) > 0 ? " " + handler.rowNumber(r) : "");
 			context.drawText(textRenderer, textRenderer.trimToWidth(name, 94), 30, top + 3, 0x202020, false);
@@ -280,6 +281,9 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 				int k = Math.max(0, Math.min(3, handler.rowField(r, 1)));
 				state = tr("home.widget_" + kinds[k]) + (k == 2 ? " " + handler.rowField(r, 5) : k == 0 || k == 3 ? ", " + tr(handler.rowOn(r) ? "home.on" : "home.off") : "");
 				color = 0x505050;
+			} else if (type == DeviceType.SMART_COMPUTER) {
+				state = tr("home.computer_device");
+				color = handler.rowOn(r) ? 0x1E7A2E : 0x505050;
 			} else if (mode == SmartHomeServerScreenHandler.MODE_RULES) {
 				boolean on = handler.rowOn(r);
 				state = Text.translatable("gui.cc_furniture.home.state_" + (type == DeviceType.MOTION_SENSOR ? "motion_" : type == DeviceType.SMART_BUTTON ? "button_" : "") + (on ? "on" : "off")).getString();

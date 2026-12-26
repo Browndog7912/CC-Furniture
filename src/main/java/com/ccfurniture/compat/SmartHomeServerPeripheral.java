@@ -254,6 +254,12 @@ public class SmartHomeServerPeripheral implements IPeripheral {
 				if (e.type() == com.ccfurniture.smarthome.DeviceType.SMART_DIMMER) info.put("level", e.detail());
 			}
 			if (e.type().isSmartLight()) info.put("lights", be.lightCount(e.index()));
+			var computer = be.computer(e.index());
+			if (computer != null) {
+				info.put("kind", computer.widget().kind.id());
+				info.put("value", computer.widget().value);
+				info.put("icon", net.minecraft.registry.Registries.ITEM.getId(computer.iconItem()).toString());
+			}
 			info.put("name", e.name().isEmpty() ? defaultName(e) : e.name());
 			info.put("x", d.pos.getX() - be.getPos().getX());
 			info.put("y", d.pos.getY() - be.getPos().getY());

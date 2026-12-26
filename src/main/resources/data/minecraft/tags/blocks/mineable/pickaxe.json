@@ -49,6 +49,8 @@
     "cc_furniture:smart_switch",
     "cc_furniture:smart_button",
     "cc_furniture:motion_sensor",
-    "cc_furniture:smart_dimmer"
+    "cc_furniture:smart_dimmer",
+    "cc_furniture:smart_camera",
+    "cc_furniture:smart_computer"
   ]
 }

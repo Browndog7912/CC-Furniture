@@ -32,6 +32,8 @@ public final class SmartDevices {
 		if (b instanceof SmartButtonBlock) return DeviceType.SMART_BUTTON;
 		if (b instanceof MotionSensorBlock) return DeviceType.MOTION_SENSOR;
 		if (b instanceof SmartDimmerBlock) return DeviceType.SMART_DIMMER;
+		if (b instanceof SmartCameraBlock) return DeviceType.SMART_CAMERA;
+		if (b instanceof SmartComputerBlock) return DeviceType.SMART_COMPUTER;
 		if (b instanceof FanBlock) return DeviceType.FAN;
 		if (b instanceof CeilingFanBlock) return DeviceType.CEILING_FAN;
 		if (b instanceof BlindsBlock) return DeviceType.BLINDS;
@@ -82,6 +84,8 @@ public final class SmartDevices {
 			case SMART_BUTTON -> ModBlocks.SMART_BUTTON;
 			case MOTION_SENSOR -> ModBlocks.MOTION_SENSOR;
 			case SMART_DIMMER -> ModBlocks.SMART_DIMMER;
+			case SMART_CAMERA -> ModBlocks.SMART_CAMERA;
+			case SMART_COMPUTER -> ModBlocks.SMART_COMPUTER;
 		};
 		return new ItemStack(block);
 	}
@@ -93,6 +97,7 @@ public final class SmartDevices {
 			case CEILING_LIGHT, WALL_LIGHT -> SmartLightBlock.ON;
 			case SMART_SWITCH -> SmartSwitchBlock.ON;
 			case SMART_BUTTON -> SmartButtonBlock.POWERED;
+			case SMART_CAMERA -> SmartCameraBlock.ON;
 			case FAN -> FanBlock.ON;
 			case BLINDS -> BlindsBlock.OPEN;
 			case AIR_CONDITIONER, HEATER -> ClimateUnitBlock.ON;
@@ -113,6 +118,7 @@ public final class SmartDevices {
 			case CEILING_FAN -> state.get(CeilingFanBlock.SPEED) > 0;
 			case THERMOSTAT -> world.getBlockEntity(pos) instanceof ThermostatBlockEntity t && t.getMode() != Climate.Mode.OFF;
 			case MOTION_SENSOR -> state.get(MotionSensorBlock.HOLD) > 0;
+			case SMART_COMPUTER -> world.getBlockEntity(pos) instanceof SmartComputerBlockEntity c && c.isOn();
 			case SMART_DIMMER -> state.get(SmartDimmerBlock.LEVEL) > 0;
 			default -> state.get(property(type));
 		};
@@ -127,6 +133,7 @@ public final class SmartDevices {
 			}
 		}
 		if (type == DeviceType.SMART_DIMMER) return world.getBlockState(pos).get(SmartDimmerBlock.LEVEL);
+		if (type == DeviceType.SMART_COMPUTER && world.getBlockEntity(pos) instanceof SmartComputerBlockEntity c) return c.widget().value;
 		if (type == DeviceType.THERMOSTAT && world.getBlockEntity(pos) instanceof ThermostatBlockEntity t) {
 			return t.getRoomCelsius();
 		}
@@ -156,6 +163,9 @@ public final class SmartDevices {
 				if (state.get(CeilingFanBlock.SPEED) != speed) world.setBlockState(pos, state.with(CeilingFanBlock.SPEED, speed), 3);
 			}
 			case MOTION_SENSOR -> { return ERR_READONLY; }
+			case SMART_COMPUTER -> {
+				return world.getBlockEntity(pos) instanceof SmartComputerBlockEntity c && c.setPower(on) ? null : ERR_READONLY;
+			}
 			case SMART_BUTTON -> {
 				if (on) SmartButtonBlock.press(world, pos, state);
 				return null;

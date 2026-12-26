@@ -1,6 +1,7 @@
 package com.ccfurniture.screen;
 
 import com.ccfurniture.blockentity.HomeViewBlockEntity;
+import com.ccfurniture.blockentity.SmartComputerBlockEntity;
 import com.ccfurniture.blockentity.SmartHomeServerBlockEntity;
 import com.ccfurniture.climate.Climate;
 import com.ccfurniture.smarthome.CustomWidget;
@@ -9,6 +10,7 @@ import com.ccfurniture.smarthome.NameCodec;
 import com.ccfurniture.smarthome.Scene;
 import com.ccfurniture.smarthome.Wallpapers;
 import com.ccfurniture.util.ClockTime;
+import com.ccfurniture.util.HomeApps;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -69,6 +71,33 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	public static final int MOVE_END = 5300;
 	public static final int CANCEL_MOVE = 5301;
 
+	/** The apps. FACE + face picks what the block's screen shows. */
+	public static final int FACE = 6000;
+	/** APP + one of the A_ actions: the timer and the alarm. */
+	public static final int APP = 6100;
+	public static final int A_MINUTE_DOWN = 0, A_MINUTE_UP = 1, A_SECONDS_DOWN = 2, A_SECONDS_UP = 3, A_START = 4, A_RESET = 5,
+		A_ALARM_HOUR_DOWN = 6, A_ALARM_HOUR_UP = 7, A_ALARM_MIN_DOWN = 8, A_ALARM_MIN_UP = 9, A_ALARM_TOGGLE = 10, A_STOP = 11;
+	/** NOTE_DELETE + i empties note i. (Writing a note is a packet, like renaming.) */
+	public static final int NOTE_DELETE = 6200;
+
+	/** CAMERA + t watches the camera on tile t; CAMERAS opens the first camera. */
+	public static final int CAMERA = 7000;
+	public static final int CAMERAS = 7100;
+
+	/** Computer devices use the widget tiles with numbers from here; their button ids have their own ranges. */
+	public static final int DEVICE_WIDGET = SmartHomeServerBlockEntity.DEVICE_WIDGET;
+	private static final int DEVICE_BUTTON = 20000, DEVICE_SLIDER = 40000, DEVICE_FOCUS = 80000;
+
+	public static int widgetButton(int k, int action) {
+		return k >= DEVICE_WIDGET ? DEVICE_BUTTON + (k - DEVICE_WIDGET) * 16 + action : WIDGET + k * 16 + action;
+	}
+
+	public static int sliderButton(int k, int pos) {
+		return k >= DEVICE_WIDGET ? DEVICE_SLIDER + (k - DEVICE_WIDGET) * 32 + pos : SLIDER_SET + k * 32 + pos;
+	}
+
+	public static int focusButton(int k) { return k >= DEVICE_WIDGET ? DEVICE_FOCUS + k - DEVICE_WIDGET : FOCUS + k; }
+
 	/** What a tile shows. */
 	public static final int K_DEVICE = 0, K_CLOCK = 1, K_WEATHER = 2, K_SWITCH = 3, K_BUTTON = 4, K_SLIDER = 5, K_MEDIA = 6;
 
@@ -101,7 +130,12 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	private static final int FOCUS_TITLE = UNITS + TILES * CustomWidget.MAX_UNIT;
 	private static final int FOCUS_ARTIST = FOCUS_TITLE + CustomWidget.MAX_TEXT;
 	private static final int ROOM_NAMES = FOCUS_ARTIST + CustomWidget.MAX_TEXT;
-	private static final int SIZE = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
+	private static final int APPS = ROOM_NAMES + SmartHomeServerBlockEntity.ROOMS * NameCodec.LEN;
+	private static final int APP_FACE = APPS, APP_STATE = APPS + 1, APP_SECONDS = APPS + 2, APP_ALARM = APPS + 3,
+		APP_ALARM_ON = APPS + 4, APP_RINGING = APPS + 5, APP_DAY = APPS + 6, APP_WEATHER = APPS + 7, APP_DAYLIGHT = APPS + 8;
+	private static final int NOTE_TEXT = APPS + 9;
+	private static final int ICONS = NOTE_TEXT + HomeApps.NOTES * HomeApps.NOTE_LEN;
+	private static final int SIZE = ICONS + TILES;
 
 	private final PropertyDelegate data = new ArrayPropertyDelegate(SIZE);
 	private final int[] tileKind = new int[TILES];
@@ -186,6 +220,42 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	/** The first thermostat's room temperature, or -100. */
 	public int temperature() { return data.get(F_TEMP); }
 
+	public int face() { return data.get(APP_FACE); }
+	public int timerState() { return data.get(APP_STATE); }
+	public int timerSeconds() { return data.get(APP_SECONDS); }
+	public int alarmMinute() { return data.get(APP_ALARM); }
+	public boolean alarmOn() { return data.get(APP_ALARM_ON) != 0; }
+	public int ringing() { return data.get(APP_RINGING); }
+	public int day() { return data.get(APP_DAY); }
+	/** 0 clear, 1 rain, 2 thunder, 3 no sky. */
+	public int weather() { return data.get(APP_WEATHER); }
+	public boolean daylight() { return data.get(APP_DAYLIGHT) != 0; }
+	/** The raw item id of a computer device's icon. */
+	public int tileIcon(int tile) { return data.get(ICONS + tile) & 0xFFFF; }
+	public String note(int i) { return NameCodec.read(data, NOTE_TEXT + i * HomeApps.NOTE_LEN, HomeApps.NOTE_LEN); }
+
+	private static int weatherCode(World world) {
+		return !world.getDimension().hasSkyLight() ? 3 : world.isThundering() ? 2 : world.isRaining() ? 1 : 0;
+	}
+
+	private static boolean isDaylight(World world) { return Math.floorMod(world.getTimeOfDay(), 24000L) < 12500; }
+
+	private static int dayNumber(World world) { return (int) Math.min(30000, world.getTimeOfDay() / 24000L + 1); }
+
+	private void refreshApps(World world) {
+		HomeApps apps = be.apps();
+		data.set(APP_FACE, apps.face);
+		data.set(APP_STATE, apps.timerState);
+		data.set(APP_SECONDS, apps.secondsLeft(world.getTime()));
+		data.set(APP_ALARM, apps.alarmMinute);
+		data.set(APP_ALARM_ON, apps.alarmOn ? 1 : 0);
+		data.set(APP_RINGING, apps.ringing);
+		data.set(APP_DAY, dayNumber(world));
+		data.set(APP_WEATHER, weatherCode(world));
+		data.set(APP_DAYLIGHT, isDaylight(world) ? 1 : 0);
+		for (int i = 0; i < HomeApps.NOTES; i++) NameCodec.write(data, NOTE_TEXT + i * HomeApps.NOTE_LEN, apps.notes[i], HomeApps.NOTE_LEN);
+	}
+
 	private void refresh() {
 		SmartHomeServerBlockEntity server = be == null ? null : be.server();
 		data.set(F_LINKED, server == null ? 0 : 1);
@@ -197,6 +267,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		data.set(F_SHOWCLOCK, be.showsClock() ? 1 : 0);
 		data.set(F_SHOWWEATHER, be.showsWeather() ? 1 : 0);
 		data.set(F_MINUTE, be.isServerTime() ? ClockTime.serverMinute() : ClockTime.fromGameTicks(world.getTimeOfDay()));
+		refreshApps(world);
 		for (int r = 0; r < SmartHomeServerBlockEntity.ROOMS; r++) {
 			NameCodec.write(data, ROOM_NAMES + r * NameCodec.LEN, server == null ? "" : server.roomName(r));
 		}
@@ -246,6 +317,8 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			data.set(b + 7, e == null ? 0 : e.kind());
 			data.set(b + 8, e == null ? 0 : e.extra2());
 			data.set(b + 9, e != null && e.hidden() ? 1 : 0);
+			SmartComputerBlockEntity computer = e != null && e.index() >= DEVICE_WIDGET ? server.computer(e.index() - DEVICE_WIDGET) : null;
+			data.set(ICONS + t, computer == null ? 0 : net.minecraft.registry.Registries.ITEM.getRawId(computer.iconItem()));
 			NameCodec.write(data, NAMES + t * NameCodec.LEN, e == null ? "" : e.name());
 			NameCodec.write(data, UNITS + t * CustomWidget.MAX_UNIT, e == null ? "" : e.unit(), CustomWidget.MAX_UNIT);
 		}
@@ -271,15 +344,22 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	private List<Tile> buildAll(SmartHomeServerBlockEntity server, World world) {
 		List<Tile> all = new ArrayList<>();
 		if (be.showsClock()) {
-			all.add(new Tile(K_CLOCK, 0, 0, false, 0, 0, (int) Math.min(30000, world.getTimeOfDay() / 24000L + 1), 0, 0, "", "", "clock", false));
+			all.add(new Tile(K_CLOCK, 0, 0, false, 0, 0, dayNumber(world), 0, 0, "", "", "clock", false));
 		}
 		if (be.showsWeather()) {
-			int code = !world.getDimension().hasSkyLight() ? 3 : world.isThundering() ? 2 : world.isRaining() ? 1 : 0;
-			boolean day = Math.floorMod(world.getTimeOfDay(), 24000L) < 12500;
+			int code = weatherCode(world);
+			boolean day = isDaylight(world);
 			all.add(new Tile(K_WEATHER, 0, 0, false, 0, 0, code, day ? 1 : 0, 0, "", "", "weather", false));
 		}
 		for (var e : server.entries()) {
 			String key = "d" + server.devices().get(e.index()).pos.asLong();
+			SmartComputerBlockEntity computer = server.computer(e.index());
+			if (computer != null) {
+				CustomWidget w = computer.widget();
+				all.add(new Tile(K_SWITCH + w.kind.ordinal(), DEVICE_WIDGET + e.index(), e.type().ordinal(), computer.isOn(), e.room(),
+					e.number(), w.value, w.min, w.max, e.name(), w.unit, key, false));
+				continue;
+			}
 			all.add(new Tile(K_DEVICE, e.index(), e.type().ordinal(), e.on(), e.room(), e.number(), e.detail(), e.extra(), 0, e.name(), "", key, false));
 		}
 		List<CustomWidget> widgets = server.widgets();
@@ -369,6 +449,48 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		sendContentUpdates();
 	}
 
+	/** Writes a note (sent by the screen as a packet). */
+	public void setNote(PlayerEntity player, int index, String text) {
+		if (be == null) return;
+		SmartHomeServerBlockEntity server = be.server();
+		if (server != null && denied(server, player)) return;
+		if (!be.apps().setNote(index, text)) return;
+		be.appsChanged();
+		sendContentUpdates();
+	}
+
+	/** Face, timer, alarm and note buttons. They belong to this view, so they work without the server too. */
+	private boolean appClick(PlayerEntity player, int id) {
+		HomeApps apps = be.apps();
+		if (be.getWorld() == null) return false;
+		// anybody may silence it
+		if (id == APP + A_STOP) apps.stopRinging();
+		else {
+			SmartHomeServerBlockEntity server = be.server();
+			if (server != null && denied(server, player)) return false;
+			long now = be.getWorld().getTime();
+			if (id >= FACE && id < FACE + HomeApps.FACES) apps.face = id - FACE;
+			else if (id >= NOTE_DELETE && id < NOTE_DELETE + HomeApps.NOTES) apps.setNote(id - NOTE_DELETE, "");
+			else switch (id - APP) {
+				case A_MINUTE_DOWN -> apps.adjustTimer(-60);
+				case A_MINUTE_UP -> apps.adjustTimer(60);
+				case A_SECONDS_DOWN -> apps.adjustTimer(-10);
+				case A_SECONDS_UP -> apps.adjustTimer(10);
+				case A_START -> apps.startPause(now);
+				case A_RESET -> apps.resetTimer();
+				case A_ALARM_HOUR_DOWN -> apps.adjustAlarm(-60);
+				case A_ALARM_HOUR_UP -> apps.adjustAlarm(60);
+				case A_ALARM_MIN_DOWN -> apps.adjustAlarm(-1);
+				case A_ALARM_MIN_UP -> apps.adjustAlarm(1);
+				case A_ALARM_TOGGLE -> apps.toggleAlarm();
+				default -> { return false; }
+			}
+		}
+		be.appsChanged();
+		sendContentUpdates();
+		return true;
+	}
+
 	private boolean denied(SmartHomeServerBlockEntity server, PlayerEntity player) {
 		if (server.canControl(player)) return false;
 		player.sendMessage(Text.translatable("message.cc_furniture.home_no_access"), true);
@@ -378,6 +500,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	@Override
 	public boolean onButtonClick(PlayerEntity player, int id) {
 		if (be == null) return false;
+		if (id >= FACE && id < NOTE_DELETE + HomeApps.NOTES) return appClick(player, id);
 		SmartHomeServerBlockEntity server = be.server();
 		// this view's own settings
 		if (id >= TIME_GAME && id < WALLPAPER + Wallpapers.COUNT) {
@@ -395,10 +518,28 @@ public class HomeViewScreenHandler extends ScreenHandler {
 		}
 		if (server == null) return false;
 		updateControl(player);
+		if (id == CAMERAS || id >= CAMERA && id < CAMERA + TILES) {
+			if (denied(server, player)) return false;
+			int device = -1;
+			if (id != CAMERAS) {
+				if (tileKind[id - CAMERA] != K_DEVICE) return false;
+				device = tileIdx[id - CAMERA];
+			}
+			if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) com.ccfurniture.smarthome.CameraNetworking.open(sp, server, device);
+			return true;
+		}
 		if (id == PREV) page--;
 		else if (id == NEXT) page++;
 		else if (id >= ROOM && id <= ROOM + SmartHomeServerBlockEntity.ROOMS) room = id - ROOM - 1;
 		else if (id >= FOCUS && id < FOCUS + SmartHomeServerBlockEntity.MAX_WIDGETS) focus = id - FOCUS;
+		else if (id >= DEVICE_FOCUS && id < DEVICE_FOCUS + DEVICE_WIDGET) focus = DEVICE_WIDGET + id - DEVICE_FOCUS;
+		else if (id >= DEVICE_BUTTON && id < DEVICE_BUTTON + DEVICE_WIDGET * 16) {
+			if (denied(server, player)) return false;
+			if (!server.widgetAction(DEVICE_WIDGET + (id - DEVICE_BUTTON) / 16, (id - DEVICE_BUTTON) % 16)) return false;
+		} else if (id >= DEVICE_SLIDER && id < DEVICE_SLIDER + DEVICE_WIDGET * 32) {
+			if (denied(server, player)) return false;
+			if (!server.widgetSet(DEVICE_WIDGET + (id - DEVICE_SLIDER) / 32, (id - DEVICE_SLIDER) % 32)) return false;
+		}
 		else if (id == EDIT_ON || id == EDIT_OFF) editing = id == EDIT_ON;
 		else if (id >= HIDE && id < HIDE + TILES) {
 			if (denied(server, player)) return false;

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "cc_furniture:block/smart_computer_side",
+    "end": "cc_furniture:block/smart_computer_end"
+  }
+}
