@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:smart_camera_doorbell"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.ding_dong.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.ding_dong.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "cc_furniture:smart_living"
+}

@@ -1,0 +1,100 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:fridge"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.root.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "background": "cc_furniture:textures/block/kitchen_floor.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:air_conditioner",
+              "cc_furniture:alarm_clock",
+              "cc_furniture:armchair",
+              "cc_furniture:bedside_table",
+              "cc_furniture:blender",
+              "cc_furniture:blinds",
+              "cc_furniture:bowl",
+              "cc_furniture:bread_slice",
+              "cc_furniture:ceiling_fan",
+              "cc_furniture:coffee",
+              "cc_furniture:coffee_maker",
+              "cc_furniture:collection_box",
+              "cc_furniture:cooking_pot",
+              "cc_furniture:desk_lamp",
+              "cc_furniture:dishwasher",
+              "cc_furniture:disposable_water_bottle",
+              "cc_furniture:drinking_fountain",
+              "cc_furniture:fan",
+              "cc_furniture:floor_lamp",
+              "cc_furniture:fridge",
+              "cc_furniture:frying_pan",
+              "cc_furniture:grill",
+              "cc_furniture:heater",
+              "cc_furniture:home_view_stand",
+              "cc_furniture:home_view_wall",
+              "cc_furniture:kettle",
+              "cc_furniture:kitchen_cabinet",
+              "cc_furniture:kitchen_counter",
+              "cc_furniture:kitchen_floor",
+              "cc_furniture:kitchen_hood",
+              "cc_furniture:kitchen_screen",
+              "cc_furniture:kitchen_sink",
+              "cc_furniture:light_circuit_connector",
+              "cc_furniture:locked_smart_door",
+              "cc_furniture:mailbox",
+              "cc_furniture:microwave",
+              "cc_furniture:motion_sensor",
+              "cc_furniture:mug",
+              "cc_furniture:oven",
+              "cc_furniture:plate",
+              "cc_furniture:restaurant_server",
+              "cc_furniture:reusable_water_bottle",
+              "cc_furniture:road_barrier",
+              "cc_furniture:smart_button",
+              "cc_furniture:smart_camera",
+              "cc_furniture:smart_camera_doorbell",
+              "cc_furniture:smart_ceiling_light",
+              "cc_furniture:smart_computer",
+              "cc_furniture:smart_dimmer",
+              "cc_furniture:smart_door",
+              "cc_furniture:smart_home_link",
+              "cc_furniture:smart_switch",
+              "cc_furniture:smart_wall_light",
+              "cc_furniture:smarthome_server",
+              "cc_furniture:smoothie",
+              "cc_furniture:stove",
+              "cc_furniture:table_screen",
+              "cc_furniture:thermostat",
+              "cc_furniture:toast",
+              "cc_furniture:toaster",
+              "cc_furniture:toolbox",
+              "cc_furniture:traffic_cone",
+              "cc_furniture:vending_machine",
+              "cc_furniture:waffle",
+              "cc_furniture:waffle_maker",
+              "cc_furniture:wall_shelf",
+              "cc_furniture:washing_machine",
+              "cc_furniture:water_cooler",
+              "cc_furniture:water_purifier",
+              "cc_furniture:water_tap"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

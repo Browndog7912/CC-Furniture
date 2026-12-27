@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:locked_smart_door"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.lock_and_key.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.lock_and_key.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:locked_smart_door"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cc_furniture:smart_living"
+}

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:smart_home_link"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.smart_living.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.smart_living.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "cc_furniture:home_brain"
+}

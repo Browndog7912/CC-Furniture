@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:restaurant_server"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.open_for_business.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.open_for_business.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:restaurant_server"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cc_furniture:root"
+}

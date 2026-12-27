@@ -1,0 +1,115 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:kitchen_sink"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.dream_kitchen.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.dream_kitchen.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "fridge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:fridge"
+            ]
+          }
+        ]
+      }
+    },
+    "stove": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:stove"
+            ]
+          }
+        ]
+      }
+    },
+    "oven": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:oven"
+            ]
+          }
+        ]
+      }
+    },
+    "dishwasher": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:dishwasher"
+            ]
+          }
+        ]
+      }
+    },
+    "kitchen_sink": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:kitchen_sink"
+            ]
+          }
+        ]
+      }
+    },
+    "microwave": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:microwave"
+            ]
+          }
+        ]
+      }
+    },
+    "coffee_maker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:coffee_maker"
+            ]
+          }
+        ]
+      }
+    },
+    "toaster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cc_furniture:toaster"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "cc_furniture:cool_storage"
+}

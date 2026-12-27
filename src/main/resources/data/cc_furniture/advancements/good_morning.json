@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "cc_furniture:coffee"
+    },
+    "title": {
+      "translate": "advancements.cc_furniture.good_morning.title"
+    },
+    "description": {
+      "translate": "advancements.cc_furniture.good_morning.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "cc_furniture:coffee"
+          ]
+        }
+      }
+    }
+  },
+  "parent": "cc_furniture:home_chef"
+}
