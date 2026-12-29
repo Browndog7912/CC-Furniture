@@ -34,7 +34,7 @@ def registered(name):
     for f in ("block/ModBlocks.java", "item/ModItems.java"):
         with open(os.path.join(src, f), encoding="utf-8") as fh:
             text = fh.read()
-        if f'("{name}"' in text or f'id("{name}")' in text:
+        if f'("{name}"' in text or f'id("{name}")' in text or f'food("{name}"' in text:
             return True
     return False
 

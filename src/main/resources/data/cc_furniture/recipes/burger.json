@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "B",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "cc_furniture:bread_slice"
+    },
+    "B": {
+      "item": "minecraft:cooked_beef"
+    }
+  },
+  "result": {
+    "item": "cc_furniture:burger",
+    "count": 1
+  }
+}

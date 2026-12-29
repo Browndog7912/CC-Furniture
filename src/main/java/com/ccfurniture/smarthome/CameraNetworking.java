@@ -39,6 +39,7 @@ public final class CameraNetworking {
 			buf.writeString(e.type().langKey(), 64);
 		}
 		ServerPlayNetworking.send(player, VIEW, buf);
+		com.ccfurniture.util.Achievements.grant(player, "say_cheese");
 	}
 
 	private CameraNetworking() {}

@@ -1,6 +1,10 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.block.FridgeBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.world.World;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.GenericContainerScreenHandler;
@@ -16,6 +20,16 @@ public class FridgeBlockEntity extends SimpleContainerBlockEntity {
 
 	public FridgeBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.FRIDGE, pos, state, SIZE);
+	}
+
+	/** Grows a fridge placed when it was one block tall, once there is air above it. */
+	public static void tick(World world, BlockPos pos, BlockState state, FridgeBlockEntity fridge) {
+		if (state.get(FridgeBlock.TALL) || world.getTime() % 20 != 0) return;
+		BlockPos above = pos.up();
+		if (above.getY() >= world.getTopY() || !world.getBlockState(above).isAir()) return;
+		BlockState tall = state.with(FridgeBlock.TALL, true);
+		world.setBlockState(above, tall.with(FridgeBlock.HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		world.setBlockState(pos, tall, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 	}
 
 	public boolean isLocked() { return locked; }

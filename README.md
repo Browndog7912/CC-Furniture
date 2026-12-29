@@ -325,11 +325,38 @@ Link either door to the SmartHome Server with the Smart Home Link (click either 
 - **Locked Smart Door:** placed locked. While locked, hands and redstone can't open it. On a HomeView, **click** locks or unlocks it and **right-click** opens or closes it (even while locked, to let someone in). Locking closes it. It can still be broken like an iron door.
 - **All Off** and **Night** close both kinds and lock the locked one. A rule (switch, button or motion sensor) can open either.
 
+**Side by side:** doors of the same kind that touch and face the same way are one device to the smart home (up to 8). Link any one of them; they open, close and lock together. By hand, each still opens on its own.
+
 ### Smart Camera Doorbell
 
 Place it beside a door and link it. Right-click rings it: every HomeView of that home chimes and, for 10 seconds, shows a banner that opens the doorbell's camera. Click its tile (or use the Cameras app) to look at any time. It has the same range limit as the Smart Camera.
 
 As a rule source it can toggle a light or a plain Smart Door, but never a Locked Smart Door. Computers get a `smarthome_device` event with action `ring`, and `setLocked(number, locked)` locks or unlocks a door.
+
+### Smart TV Remote
+
+- **Pair:** right-click a CC: Tweaked computer (or turtle), or your SmartHome Server. It can hold one of each; the *Computer / Home* button switches.
+- **Right-click:** shows all the buttons (the keyboard works there too).
+- **Sneak + right-click, or right-click from the off hand:** keyboard mode on/off. No GUI; your real keys press the buttons while you hold the remote.
+- It works within the smart home distance limit, in the same dimension.
+
+| Button | Keyboard | Computer gets | Smart home |
+|---|---|---|---|
+| Up / Down | Arrows | `keys.up` / `keys.down` | Previous / next device |
+| Left / Right | Arrows | `keys.left` / `keys.right` | Off / on; light brightness; thermostat temperature |
+| Click | Enter | `keys.enter` | Toggle; open a camera |
+| Back | Backspace | `keys.backspace` | Previous room |
+| Home | Shift | `keys.leftShift` | First device |
+| Pause | Tab | `keys.tab` | Switch off / close |
+| Settings | numpad * | `keys.numPadMultiply` and a `*` char | Light colour; lock door; thermostat mode |
+
+### Fridge
+
+The fridge is two blocks tall and opens from either half. Computers and hoppers connect to the bottom half. A fridge placed in an older version keeps its items and grows once the block above it is air.
+
+### Achievements
+
+The mod has its own tab on the Advancements screen (default key L).
 
 ### Smart Computer Peripheral
 

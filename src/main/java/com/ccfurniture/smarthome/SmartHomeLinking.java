@@ -1,5 +1,6 @@
 package com.ccfurniture.smarthome;
 
+import com.ccfurniture.util.Achievements;
 import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.block.HomeViewStandBlock;
 import com.ccfurniture.block.HomeViewWallBlock;
@@ -78,7 +79,11 @@ public final class SmartHomeLinking {
 		DeviceType type = SmartDevices.typeOf(world.getBlockState(pos));
 		String name = Text.translatable(type == null ? "" : type.langKey()).getString();
 		switch (server.toggleLink(pos)) {
-			case LINKED -> say(player, "message.cc_furniture.home_linked", name);
+			case LINKED -> {
+				say(player, "message.cc_furniture.home_linked", name);
+				Achievements.grant(player, "smart_living");
+				if (type != null && type.isDoor() && DoorGroups.of(world, pos).size() > 1) Achievements.grant(player, "double_doors");
+			}
 			case UNLINKED -> say(player, "message.cc_furniture.home_unlinked", name);
 			case TOO_FAR -> say(player, "message.cc_furniture.home_too_far", CCFurnitureConfig.smartHomeMaxDistance);
 			case TOO_MANY -> say(player, "message.cc_furniture.home_too_many", CCFurnitureConfig.smartHomeMaxDevices);

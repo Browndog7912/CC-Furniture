@@ -18,6 +18,16 @@ public final class ModItems {
 	public static final Item WAFFLE = Registry.register(Registries.ITEM, CCFurniture.id("waffle"),
 		new Item(new Item.Settings().food(new FoodComponent.Builder().hunger(5).saturationModifier(0.7f).build())));
 
+	public static final Item PIZZA = food("pizza", 10, 0.7f);
+	public static final Item BURGER = food("burger", 10, 0.8f);
+	public static final Item FRIES = food("fries", 6, 0.5f);
+	public static final Item CHICKEN_SANDWICH = food("chicken_sandwich", 9, 0.7f);
+
+	private static Item food(String name, int hunger, float saturation) {
+		return Registry.register(Registries.ITEM, CCFurniture.id(name),
+			new Item(new Item.Settings().food(new FoodComponent.Builder().hunger(hunger).saturationModifier(saturation).build())));
+	}
+
 	public static final Item REUSABLE_WATER_BOTTLE = Registry.register(Registries.ITEM,
 		CCFurniture.id("reusable_water_bottle"), new ReusableWaterBottleItem());
 	public static final Item DISPOSABLE_WATER_BOTTLE = Registry.register(Registries.ITEM,
@@ -28,6 +38,9 @@ public final class ModItems {
 
 	public static final Item LIGHT_CIRCUIT_CONNECTOR = Registry.register(Registries.ITEM,
 		CCFurniture.id("light_circuit_connector"), new LightCircuitConnectorItem());
+
+	public static final Item SMART_TV_REMOTE = Registry.register(Registries.ITEM,
+		CCFurniture.id("smart_tv_remote"), new com.ccfurniture.remote.SmartTvRemoteItem());
 
 	public static void register() {
 		// Touching this class runs the static initializer above.

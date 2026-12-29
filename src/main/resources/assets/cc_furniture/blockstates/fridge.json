@@ -1,19 +1,63 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "cc_furniture:block/fridge",
-      "y": 0
+    "facing=north,half=lower,tall=false": {
+      "model": "cc_furniture:block/fridge"
     },
-    "facing=east": {
+    "facing=north,half=lower,tall=true": {
+      "model": "cc_furniture:block/fridge_lower"
+    },
+    "facing=north,half=upper,tall=false": {
+      "model": "cc_furniture:block/fridge_upper"
+    },
+    "facing=north,half=upper,tall=true": {
+      "model": "cc_furniture:block/fridge_upper"
+    },
+    "facing=east,half=lower,tall=false": {
       "model": "cc_furniture:block/fridge",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,half=lower,tall=true": {
+      "model": "cc_furniture:block/fridge_lower",
+      "y": 90
+    },
+    "facing=east,half=upper,tall=false": {
+      "model": "cc_furniture:block/fridge_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,tall=true": {
+      "model": "cc_furniture:block/fridge_upper",
+      "y": 90
+    },
+    "facing=south,half=lower,tall=false": {
       "model": "cc_furniture:block/fridge",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,half=lower,tall=true": {
+      "model": "cc_furniture:block/fridge_lower",
+      "y": 180
+    },
+    "facing=south,half=upper,tall=false": {
+      "model": "cc_furniture:block/fridge_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,tall=true": {
+      "model": "cc_furniture:block/fridge_upper",
+      "y": 180
+    },
+    "facing=west,half=lower,tall=false": {
       "model": "cc_furniture:block/fridge",
+      "y": 270
+    },
+    "facing=west,half=lower,tall=true": {
+      "model": "cc_furniture:block/fridge_lower",
+      "y": 270
+    },
+    "facing=west,half=upper,tall=false": {
+      "model": "cc_furniture:block/fridge_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,tall=true": {
+      "model": "cc_furniture:block/fridge_upper",
       "y": 270
     }
   }

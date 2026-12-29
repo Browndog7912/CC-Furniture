@@ -65,6 +65,7 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.THERMOSTAT);
 				entries.add(ModBlocks.ALARM_CLOCK);
 				entries.add(ModItems.SMART_HOME_LINK);
+				entries.add(ModItems.SMART_TV_REMOTE);
 				entries.add(ModBlocks.SMARTHOME_SERVER);
 				entries.add(ModBlocks.SMART_CEILING_LIGHT);
 				entries.add(ModBlocks.SMART_WALL_LIGHT);
@@ -96,6 +97,10 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModItems.TOAST);
 				entries.add(ModItems.SMOOTHIE);
 				entries.add(ModItems.WAFFLE);
+				entries.add(ModItems.PIZZA);
+				entries.add(ModItems.BURGER);
+				entries.add(ModItems.FRIES);
+				entries.add(ModItems.CHICKEN_SANDWICH);
 				entries.add(ModItems.REUSABLE_WATER_BOTTLE);
 				ItemStack fullBottle = new ItemStack(ModItems.REUSABLE_WATER_BOTTLE);
 				com.ccfurniture.item.ReusableWaterBottleItem.setDrinks(fullBottle,
@@ -115,6 +120,7 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.screen.ModScreenHandlers.register();
 		com.ccfurniture.mail.MailboxNetworking.register();
 		com.ccfurniture.smarthome.SmartHomeNetworking.register();
+		com.ccfurniture.remote.RemoteNetworking.register();
 		com.ccfurniture.util.ButtonNetworking.register();
 		com.ccfurniture.vending.VendingEvents.register();
 		com.ccfurniture.climate.ClimateLinking.register();

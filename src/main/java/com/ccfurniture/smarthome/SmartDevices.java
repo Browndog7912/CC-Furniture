@@ -131,6 +131,7 @@ public final class SmartDevices {
 			case THERMOSTAT -> world.getBlockEntity(pos) instanceof ThermostatBlockEntity t && t.getMode() != Climate.Mode.OFF;
 			case MOTION_SENSOR -> state.get(MotionSensorBlock.HOLD) > 0;
 			case SMART_COMPUTER -> world.getBlockEntity(pos) instanceof SmartComputerBlockEntity c && c.isOn();
+			case SMART_DOOR, LOCKED_SMART_DOOR -> DoorGroups.anyOpen(world, pos);
 			case SMART_DIMMER -> state.get(SmartDimmerBlock.LEVEL) > 0;
 			default -> state.get(property(type));
 		};
@@ -139,8 +140,7 @@ public final class SmartDevices {
 	/** The room temperature for a thermostat; colour * 10 + brightness for a smart light; 1 for a locked door; otherwise -100. */
 	public static int detail(World world, BlockPos pos, DeviceType type) {
 		if (type == DeviceType.LOCKED_SMART_DOOR) {
-			BlockState state = world.getBlockState(pos);
-			return state.getBlock() instanceof LockedSmartDoorBlock && state.get(LockedSmartDoorBlock.LOCKED) ? 1 : 0;
+			return DoorGroups.allLocked(world, pos) ? 1 : 0;
 		}
 		if (type.isSmartLight()) {
 			BlockState state = world.getBlockState(pos);
@@ -181,7 +181,7 @@ public final class SmartDevices {
 			case MOTION_SENSOR, DOORBELL -> { return ERR_READONLY; }
 			case SMART_DOOR, LOCKED_SMART_DOOR -> {
 				// works on a locked door too: that is how somebody is let in
-				if (state.getBlock() instanceof SmartDoorBlock door && door.isOpen(state) != on) door.setOpen(null, world, state, pos, on);
+				DoorGroups.setOpen(world, pos, on);
 				return null;
 			}
 			case SMART_COMPUTER -> {

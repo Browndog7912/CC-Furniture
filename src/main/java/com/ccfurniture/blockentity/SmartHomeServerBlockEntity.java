@@ -2,6 +2,7 @@ package com.ccfurniture.blockentity;
 
 import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.screen.SmartHomeServerScreenHandler;
+import com.ccfurniture.smarthome.DoorGroups;
 import com.ccfurniture.smarthome.CustomWidget;
 import com.ccfurniture.smarthome.DeviceType;
 import com.ccfurniture.smarthome.LightCircuits;
@@ -47,6 +48,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	/** One linked device. */
 	public static final class Device {
 		public BlockPos pos;
+		/** A door device's doors when last looked at, so it can move to another one if its own is broken. */
+		List<BlockPos> doorGroup = List.of();
 		/** The light circuit this device stands for, or 0. */
 		int circuit;
 		public int room;
@@ -174,10 +177,15 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	public LinkResult toggleLink(BlockPos devicePos) {
 		if (world == null) return LinkResult.TOO_FAR;
 		followCircuits();
+		followDoors();
 		int circuit = circuitAt(devicePos);
 		int existing = indexOf(devicePos);
 		// any light of a linked circuit counts as linked
 		for (int i = 0; existing < 0 && circuit != 0 && i < devices.size(); i++) if (devices.get(i).circuit == circuit) existing = i;
+		// nor any door of a linked set of doors
+		if (existing < 0 && isDoor(devicePos)) {
+			for (BlockPos p : DoorGroups.of(world, devicePos)) if ((existing = indexOf(p)) >= 0) break;
+		}
 		if (existing >= 0) {
 			devices.remove(existing);
 			purgeTargets();
@@ -259,6 +267,57 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		changed();
 	}
 
+	// ---- neighbouring doors ----
+	private boolean isDoor(BlockPos p) {
+		DeviceType type = SmartDevices.typeOf(world.getBlockState(p));
+		// the lower half only: that is how devices are stored
+		return type != null && type.isDoor() && SmartDevices.canonical(world, p).equals(p);
+	}
+
+	/** Like light circuits: doors side by side are one device, which survives losing the door it was linked by. */
+	private void followDoors() {
+		if (world == null || world.isClient) return;
+		Map<BlockPos, BlockPos> moved = new java.util.HashMap<>();
+		Map<BlockPos, Device> kept = new java.util.HashMap<>();
+		boolean dirty = false;
+		for (var it = devices.iterator(); it.hasNext(); ) {
+			Device d = it.next();
+			if (!world.isChunkLoaded(d.pos)) continue;
+			if (!isDoor(d.pos)) {
+				BlockPos to = null;
+				for (BlockPos p : d.doorGroup) {
+					if (world.isChunkLoaded(p) && isDoor(p)) {
+						to = p;
+						break;
+					}
+				}
+				if (to == null) continue;
+				moved.put(d.pos, to);
+				d.pos = to;
+				dirty = true;
+			}
+			Device keep = kept.get(d.pos);
+			if (keep != null) {
+				if (keep.name.isEmpty()) keep.name = d.name;
+				if (keep.room == 0) keep.room = d.room;
+				moved.put(d.pos, keep.pos);
+				it.remove();
+				dirty = true;
+				continue;
+			}
+			d.doorGroup = DoorGroups.of(world, d.pos);
+			for (BlockPos p : d.doorGroup) kept.put(p, d);
+		}
+		if (!dirty) return;
+		for (Device d : devices) {
+			for (int step = 0; step < 2 && d.targetDevice != null && moved.containsKey(d.targetDevice); step++) {
+				d.targetDevice = moved.get(d.targetDevice);
+			}
+		}
+		purgeTargets();
+		changed();
+	}
+
 	private void purgeTargets() {
 		for (Device d : devices) {
 			if (d.targetDevice != null && indexOf(d.targetDevice) < 0) d.targetDevice = null;
@@ -283,7 +342,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		if (typeAt(index) != DeviceType.LOCKED_SMART_DOOR) return false;
 		BlockPos p = devices.get(index).pos;
 		if (!(world.getBlockState(p).getBlock() instanceof com.ccfurniture.block.LockedSmartDoorBlock door)) return false;
-		door.setLocked(world, p, locked);
+		for (BlockPos each : DoorGroups.of(world, p)) door.setLocked(world, each, locked);
 		return true;
 	}
 
@@ -720,6 +779,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 		long time = world.getTime();
 		if (time % 4 == 0) {
 			be.followCircuits();
+			be.followDoors();
 			be.pollSources();
 		}
 		if (time % 20 != 0) return;

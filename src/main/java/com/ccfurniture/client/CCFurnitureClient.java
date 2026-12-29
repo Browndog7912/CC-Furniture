@@ -11,6 +11,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 public class CCFurnitureClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		RemoteClient.register();
 		BlockEntityRendererFactories.register(ModBlockEntities.KITCHEN_HOOD, KitchenHoodRenderer::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.FAN, FanRenderer::new);
 		BlockEntityRendererFactories.register(ModBlockEntities.CEILING_FAN, CeilingFanRenderer::new);
@@ -41,9 +42,11 @@ public class CCFurnitureClient implements ClientModInitializer {
 				java.util.List<CameraViewScreen.Cam> cameras = new java.util.ArrayList<>();
 				for (int i = 0; i < count; i++) cameras.add(new CameraViewScreen.Cam(buf.readBlockPos(), buf.readString(64), buf.readInt(), buf.readString(64)));
 				client.execute(() -> {
-					// only as an answer to a click on an open HomeView
-					if (cameras.isEmpty() || client.player == null || !(client.currentScreen instanceof HomeViewScreen)) return;
-					client.player.closeHandledScreen();
+					// only as an answer to a click on an open HomeView, or to the TV remote
+					boolean homeView = client.currentScreen instanceof HomeViewScreen;
+					boolean remote = client.currentScreen instanceof RemoteScreen || client.currentScreen == null;
+					if (cameras.isEmpty() || client.player == null || !homeView && !remote) return;
+					if (homeView) client.player.closeHandledScreen();
 					client.setScreen(new CameraViewScreen(cameras, start));
 				});
 			});

@@ -1,6 +1,18 @@
 package com.ccfurniture.block;
 
 import com.ccfurniture.blockentity.FridgeBlockEntity;
+import com.ccfurniture.blockentity.ModBlockEntities;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldAccess;
+import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -26,13 +38,20 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A two block tall fridge. The lower half holds the items. Fridges placed before it was tall have TALL = false and
+ * keep the old one block look until there is air above them, when they grow.
+ */
 public class FridgeBlock extends BlockWithEntity {
 	public static final MapCodec<FridgeBlock> CODEC = createCodec(FridgeBlock::new);
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+	public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
+	public static final BooleanProperty TALL = BooleanProperty.of("tall");
 
 	public FridgeBlock(Settings settings) {
 		super(settings);
-		setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
+		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH)
+			.with(HALF, DoubleBlockHalf.LOWER).with(TALL, false));
 	}
 
 	@Override
@@ -40,12 +59,50 @@ public class FridgeBlock extends BlockWithEntity {
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(FACING, HALF, TALL);
 	}
 
 	@Override
 	public BlockState getPlacementState(ItemPlacementContext ctx) {
-		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+		BlockPos pos = ctx.getBlockPos();
+		World world = ctx.getWorld();
+		if (pos.getY() >= world.getTopY() - 1 || !world.getBlockState(pos.up()).canReplace(ctx)) return null;
+		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(TALL, true);
+	}
+
+	@Override
+	public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+		world.setBlockState(pos.up(), state.with(HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_ALL);
+	}
+
+	/** Losing one half removes the other. (Breaking the lower half this way drops the fridge.) */
+	@Override
+	public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
+			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+		DoubleBlockHalf half = state.get(HALF);
+		Direction other = half == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN;
+		if (state.get(TALL) && direction == other && !(neighborState.isOf(this) && neighborState.get(HALF) != half)) {
+			return Blocks.AIR.getDefaultState();
+		}
+		return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+	}
+
+	/** In creative, breaking the top must not drop the fridge from the bottom. */
+	@Override
+	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+		if (!world.isClient && player.isCreative() && state.get(HALF) == DoubleBlockHalf.UPPER) {
+			BlockPos below = pos.down();
+			if (world.getBlockState(below).isOf(this)) {
+				world.setBlockState(below, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+			}
+		}
+		return super.onBreak(world, pos, state, player);
+	}
+
+	@Nullable
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+		return world.isClient ? null : validateTicker(type, ModBlockEntities.FRIDGE, FridgeBlockEntity::tick);
 	}
 
 	@Override
@@ -63,12 +120,13 @@ public class FridgeBlock extends BlockWithEntity {
 
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-		return new FridgeBlockEntity(pos, state);
+		return state.get(HALF) == DoubleBlockHalf.LOWER ? new FridgeBlockEntity(pos, state) : null;
 	}
 
 	@Override
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
+		if (state.get(HALF) == DoubleBlockHalf.UPPER) pos = pos.down();
 		if (world.getBlockEntity(pos) instanceof FridgeBlockEntity fridge) {
 			if (fridge.isLocked()) {
 				player.sendMessage(Text.translatable("message.cc_furniture.fridge_locked"), true);
@@ -98,6 +156,7 @@ public class FridgeBlock extends BlockWithEntity {
 
 	@Override
 	public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-		return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
+		BlockPos lower = state.get(HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+		return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(lower));
 	}
 }

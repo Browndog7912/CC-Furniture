@@ -24,7 +24,7 @@ public final class ModBlocks {
 		new OvenBlock(metal(MapColor.IRON_GRAY).luminance(s -> s.get(Properties.LIT) ? 13 : 0)));
 	public static final Block DISHWASHER = register("dishwasher", new DishwasherBlock(metal(MapColor.WHITE_GRAY)));
 	public static final Block KITCHEN_SINK = register("kitchen_sink", new KitchenSinkBlock(metal(MapColor.WHITE_GRAY).nonOpaque()));
-	public static final Block FRIDGE = register("fridge", new FridgeBlock(metal(MapColor.WHITE)));
+	public static final Block FRIDGE = register("fridge", new FridgeBlock(metal(MapColor.WHITE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
 	public static final Block MICROWAVE = register("microwave", new MicrowaveBlock(metal(MapColor.IRON_GRAY).strength(2.0f, 4.0f).nonOpaque()));
 	public static final Block COFFEE_MAKER = register("coffee_maker", new CoffeeMakerBlock(metal(MapColor.BLACK).strength(2.0f, 4.0f).nonOpaque()));
 	public static final Block PLATE = register("plate", new PlateBlock(

@@ -294,3 +294,5 @@ if __name__ == "__main__":
     import gen_extra
     gen_extra.make()
     print("assets generated")
+    import gen_fridge  # the fridge is two blocks tall now: replace its one block models
+    gen_fridge.main()

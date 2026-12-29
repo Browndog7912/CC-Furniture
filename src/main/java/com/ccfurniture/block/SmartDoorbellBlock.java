@@ -50,6 +50,7 @@ public class SmartDoorbellBlock extends SmartCameraBlock {
 		if (!state.get(POWERED)) {
 			world.setBlockState(pos, state.with(POWERED, true), 3);
 			world.scheduleBlockTick(pos, this, 20);
+			com.ccfurniture.util.Achievements.grant(player, "ding_dong");
 			world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 1.5f, 1.2f);
 		}
 		return ActionResult.CONSUME;

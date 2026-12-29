@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:baked_potato"
+    }
+  },
+  "result": {
+    "item": "cc_furniture:fries",
+    "count": 2
+  }
+}
