@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cc_furniture:keycard"
+    }
+  ],
+  "result": {
+    "item": "cc_furniture:keycard",
+    "count": 1
+  }
+}
