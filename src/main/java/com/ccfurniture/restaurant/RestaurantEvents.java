@@ -1,6 +1,7 @@
 package com.ccfurniture.restaurant;
 
 import com.ccfurniture.CCFurnitureConfig;
+import com.ccfurniture.item.LinkToolItem;
 import com.ccfurniture.block.KitchenScreenBlock;
 import com.ccfurniture.block.RestaurantServerBlock;
 import com.ccfurniture.block.TableScreenBlock;
@@ -11,45 +12,31 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 /**
- * Linking: use the restaurant server (right-click, or sneak + right-click) to select it, then sneak + right-click
- * (empty main hand) each kitchen screen and table screen. Clicking a linked one again unlinks it.
- * Also stops other players from breaking a restaurant server.
+ * Linking with the Link Tool: right-click the restaurant server, then each kitchen screen and table screen.
+ * Clicking a linked one again unlinks it. Also stops other players from breaking a restaurant server.
  */
 public final class RestaurantEvents {
-	private static final int TIMEOUT = 20 * 60 * 2;
-
-	private record Selection(RegistryKey<World> dimension, BlockPos server, long expires) {}
-
-	private static final Map<UUID, Selection> SELECTED = new HashMap<>();
-
 	public static void register() {
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-			if (hand != Hand.MAIN_HAND || player.isSpectator() || !player.isSneaking()
-				|| !player.getStackInHand(hand).isEmpty()) {
-				return ActionResult.PASS;
-			}
+			ItemStack tool = player.getStackInHand(hand);
+			if (player.isSpectator() || !(tool.getItem() instanceof LinkToolItem)) return ActionResult.PASS;
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = world.getBlockState(pos);
 			boolean server = state.getBlock() instanceof RestaurantServerBlock;
 			boolean kitchen = state.getBlock() instanceof KitchenScreenBlock;
 			if (!server && !kitchen && !(state.getBlock() instanceof TableScreenBlock)) return ActionResult.PASS;
 			if (!world.isClient) {
-				if (server) selectServer(player, world, pos, false);
-				else if (kitchen) linkKitchen(player, world, pos);
-				else linkTable(player, world, pos);
+				if (server) selectServer(player, world, pos, tool);
+				else if (kitchen) linkKitchen(player, world, pos, tool);
+				else linkTable(player, world, pos, tool);
 			}
 			return ActionResult.SUCCESS;
 		});
@@ -60,23 +47,28 @@ public final class RestaurantEvents {
 		});
 	}
 
-	/** Selects a restaurant server for linking (owner only); optionally opens its settings. */
-	public static void selectServer(PlayerEntity player, World world, BlockPos pos, boolean openSettings) {
+	/** Right-clicking the server itself: its settings, for the owner. */
+	public static void openSettings(PlayerEntity player, World world, BlockPos pos) {
+		if (!(world.getBlockEntity(pos) instanceof RestaurantServerBlockEntity server)) return;
+		if (!server.canManage(player)) say(player, "message.cc_furniture.kitchen_not_owner");
+		else if (player instanceof ServerPlayerEntity sp) server.openSettings(sp);
+	}
+
+	private static void selectServer(PlayerEntity player, World world, BlockPos pos, ItemStack tool) {
 		if (!(world.getBlockEntity(pos) instanceof RestaurantServerBlockEntity server)) return;
 		if (!server.canManage(player)) {
 			say(player, "message.cc_furniture.kitchen_not_owner");
 			return;
 		}
-		SELECTED.put(player.getUuid(), new Selection(world.getRegistryKey(), pos.toImmutable(), world.getTime() + TIMEOUT));
-		say(player, "message.cc_furniture.kitchen_selected");
-		if (openSettings && player instanceof ServerPlayerEntity sp) server.openSettings(sp);
+		say(player, LinkToolItem.select(tool, LinkToolItem.RESTAURANT, world, pos)
+			? "message.cc_furniture.kitchen_selected" : "message.cc_furniture.link_deselected");
 	}
 
-	private static RestaurantServerBlockEntity selected(PlayerEntity player, World world) {
-		Selection selection = SELECTED.get(player.getUuid());
-		if (selection == null || selection.expires() < world.getTime() || selection.dimension() != world.getRegistryKey()
-			|| !world.isChunkLoaded(selection.server())
-			|| !(world.getBlockEntity(selection.server()) instanceof RestaurantServerBlockEntity server)) {
+	/** The server selected on the tool, if this player may link things to it. */
+	private static RestaurantServerBlockEntity selected(PlayerEntity player, World world, ItemStack tool) {
+		BlockPos pos = LinkToolItem.selected(tool, LinkToolItem.RESTAURANT, world);
+		if (pos == null || !world.isChunkLoaded(pos)
+			|| !(world.getBlockEntity(pos) instanceof RestaurantServerBlockEntity server) || !server.canManage(player)) {
 			return null;
 		}
 		return server;
@@ -87,9 +79,9 @@ public final class RestaurantEvents {
 		return server.getPos().getSquaredDistance(pos) > max * max;
 	}
 
-	private static void linkKitchen(PlayerEntity player, World world, BlockPos pos) {
+	private static void linkKitchen(PlayerEntity player, World world, BlockPos pos, ItemStack tool) {
 		if (!(world.getBlockEntity(pos) instanceof KitchenScreenBlockEntity screen)) return;
-		RestaurantServerBlockEntity server = selected(player, world);
+		RestaurantServerBlockEntity server = selected(player, world, tool);
 		if (server == null) {
 			say(player, "message.cc_furniture.link_select_first");
 			return;
@@ -106,7 +98,7 @@ public final class RestaurantEvents {
 		}
 		unlinkFromOld(world, screen.getServerPos(), pos, true);
 		if (!server.registerKitchen(pos)) {
-			say(player, "message.cc_furniture.kitchen_full", RestaurantServerBlockEntity.MAX_KITCHENS);
+			say(player, "message.cc_furniture.kitchen_full", CCFurnitureConfig.kitchenMaxScreens);
 			return;
 		}
 		screen.link(server.getPos());
@@ -114,9 +106,9 @@ public final class RestaurantEvents {
 		say(player, "message.cc_furniture.kitchen_linked");
 	}
 
-	private static void linkTable(PlayerEntity player, World world, BlockPos pos) {
+	private static void linkTable(PlayerEntity player, World world, BlockPos pos, ItemStack tool) {
 		if (!(world.getBlockEntity(pos) instanceof TableScreenBlockEntity table)) return;
-		RestaurantServerBlockEntity server = selected(player, world);
+		RestaurantServerBlockEntity server = selected(player, world, tool);
 		if (server == null) {
 			say(player, "message.cc_furniture.link_select_first");
 			return;
@@ -134,7 +126,7 @@ public final class RestaurantEvents {
 		unlinkFromOld(world, table.getServerPos(), pos, false);
 		int number = server.registerTable(pos);
 		if (number == 0) {
-			say(player, "message.cc_furniture.table_full", RestaurantServerBlockEntity.MAX_TABLES);
+			say(player, "message.cc_furniture.table_full", CCFurnitureConfig.restaurantMaxTables);
 			return;
 		}
 		table.link(server.getPos(), number);

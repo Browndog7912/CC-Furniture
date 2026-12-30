@@ -54,7 +54,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 	public static final int EDIT_ON = 108;
 	public static final int EDIT_OFF = 109;
 	/** Thermostat controls: THERMOSTAT + device index * 8 + action (see the T_ constants). */
-	public static final int THERMOSTAT = 1000;
+	public static final int THERMOSTAT = 100_000;
 	public static final int T_DOWN = 0;
 	public static final int T_UP = 1;
 	/** T_MODE + Climate.Mode ordinal. */
@@ -576,7 +576,7 @@ public class HomeViewScreenHandler extends ScreenHandler {
 			if (!server.widgetSet((id - SLIDER_SET) / 32, (id - SLIDER_SET) % 32)) return false;
 		} else if (id >= 0 && id < TILES || id >= SCENE && id < SCENE + Scene.values().length
 			|| id >= BRIGHTNESS && id < BRIGHTNESS + TILES || id >= COLOR && id < COLOR + TILES
-			|| id >= THERMOSTAT && id < THERMOSTAT + 64 * 8) {
+			|| id >= THERMOSTAT && id < THERMOSTAT + DEVICE_WIDGET * 8) {
 			if (denied(server, player)) return false;
 			if (id >= THERMOSTAT) {
 				int index = (id - THERMOSTAT) / 8;

@@ -1,6 +1,14 @@
 package com.ccfurniture.block;
 
+import com.ccfurniture.blockentity.LockedDoorBlockEntity;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.BlockEntityProvider;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -23,8 +31,9 @@ import org.jetbrains.annotations.Nullable;
  * A smart door with a lock. While locked, hands and redstone can't open it; the smart home still can. It is placed
  * locked. (It counts as an iron door to the game, so mobs don't open it.)
  */
-public class LockedSmartDoorBlock extends SmartDoorBlock {
+public class LockedSmartDoorBlock extends SmartDoorBlock implements BlockEntityProvider {
 	public static final MapCodec<LockedSmartDoorBlock> CODEC = createCodec(LockedSmartDoorBlock::new);
+	private static final int RELOCK_TICKS = 80;
 	public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
 
 	public LockedSmartDoorBlock(Settings settings) {
@@ -39,6 +48,43 @@ public class LockedSmartDoorBlock extends SmartDoorBlock {
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
 		super.appendProperties(builder);
 		builder.add(LOCKED);
+	}
+
+	@Nullable
+	@Override
+	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+		return state.get(HALF) == DoubleBlockHalf.LOWER ? new LockedDoorBlockEntity(pos, state) : null;
+	}
+
+	/** Whoever places the door owns it: only they can give out keys and cards. */
+	@Override
+	public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+		super.onPlaced(world, pos, state, placer, stack);
+		if (placer instanceof PlayerEntity && world.getBlockEntity(pos) instanceof LockedDoorBlockEntity door) {
+			door.owner = placer.getUuid();
+			door.markDirty();
+		}
+	}
+
+	/** Lets a keycard holder through: unlocks and opens, then closes and locks again after a few seconds. */
+	public void letIn(World world, BlockPos lower) {
+		setLocked(world, lower, false);
+		BlockState state = world.getBlockState(lower);
+		if (state.isOf(this)) setOpen(null, world, state, lower, true);
+		if (world.getBlockEntity(lower) instanceof LockedDoorBlockEntity door) {
+			door.relockAt = world.getTime() + RELOCK_TICKS;
+			door.markDirty();
+			world.scheduleBlockTick(lower, this, RELOCK_TICKS);
+		}
+	}
+
+	@Override
+	public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+		if (!(world.getBlockEntity(pos) instanceof LockedDoorBlockEntity door) || door.relockAt == 0) return;
+		long left = door.relockAt - world.getTime();
+		// an earlier tick can still be pending when the card is used again
+		if (left > 0) world.scheduleBlockTick(pos, this, (int) left);
+		else setLocked(world, pos, true);
 	}
 
 	/** Never placed open, even next to redstone. */
@@ -70,6 +116,10 @@ public class LockedSmartDoorBlock extends SmartDoorBlock {
 	public void setLocked(World world, BlockPos lower, boolean locked) {
 		BlockState state = world.getBlockState(lower);
 		if (!state.isOf(this)) return;
+		if (world.getBlockEntity(lower) instanceof LockedDoorBlockEntity door && door.relockAt != 0) {
+			door.relockAt = 0;       // whoever locks or unlocks it now overrides a keycard's timer
+			door.markDirty();
+		}
 		if (locked && state.get(OPEN)) setOpen(null, world, state, lower, false);
 		for (BlockPos p : new BlockPos[] {lower, lower.up()}) {
 			BlockState half = world.getBlockState(p);

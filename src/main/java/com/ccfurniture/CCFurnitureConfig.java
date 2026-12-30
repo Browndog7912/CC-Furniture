@@ -19,16 +19,24 @@ public final class CCFurnitureConfig {
 	public static final int DEFAULT_KITCHEN_MAX_DISTANCE = 48;
 	public static final int DEFAULT_SMARTHOME_MAX_DISTANCE = 64;
 	public static final int DEFAULT_SMARTHOME_MAX_DEVICES = 32;
+	public static final int DEFAULT_KITCHEN_MAX_SCREENS = 16;
+	public static final int DEFAULT_RESTAURANT_MAX_TABLES = 99;
+	/** The highest each kind of setting may be set to. */
+	private static final int DISTANCE_LIMIT = 10_000, DEVICE_LIMIT = 512, SCREEN_LIMIT = 256, TABLE_LIMIT = 999;
 
-	/** Furthest an air conditioner or heater can be from its thermostat, in blocks (1 - 256). */
+	/** Furthest an air conditioner or heater can be from its thermostat, in blocks. */
 	public static int thermostatMaxDistance = DEFAULT_THERMOSTAT_MAX_DISTANCE;
-	/** Most units one thermostat can control (1 - 64). */
+	/** Most units one thermostat can control. */
 	public static int thermostatMaxUnits = DEFAULT_THERMOSTAT_MAX_UNITS;
-	/** Furthest a table screen can be from its kitchen order screen, in blocks (1 - 256). */
+	/** Furthest a kitchen or table screen can be from its restaurant server, in blocks. */
 	public static int kitchenMaxDistance = DEFAULT_KITCHEN_MAX_DISTANCE;
-	/** Furthest a smart home device (or home view) can be from its server, in blocks (1 - 256). */
+	/** Most kitchen screens one restaurant server can have. */
+	public static int kitchenMaxScreens = DEFAULT_KITCHEN_MAX_SCREENS;
+	/** Most tables one restaurant server can have. */
+	public static int restaurantMaxTables = DEFAULT_RESTAURANT_MAX_TABLES;
+	/** Furthest a smart home device (or home view) can be from its server, in blocks. */
 	public static int smartHomeMaxDistance = DEFAULT_SMARTHOME_MAX_DISTANCE;
-	/** Most devices one smart home server can control (1 - 64). */
+	/** Most devices one smart home server can control. */
 	public static int smartHomeMaxDevices = DEFAULT_SMARTHOME_MAX_DEVICES;
 
 	private static final String FILE_NAME = "cc_furniture.properties";
@@ -43,11 +51,15 @@ public final class CCFurnitureConfig {
 				CCFurniture.LOGGER.warn("Could not read {}, using the default settings", file, e);
 				return;
 			}
-			thermostatMaxDistance = readInt(props, "thermostat_max_distance", DEFAULT_THERMOSTAT_MAX_DISTANCE, 1, 256);
-			thermostatMaxUnits = readInt(props, "thermostat_max_units", DEFAULT_THERMOSTAT_MAX_UNITS, 1, 64);
-			kitchenMaxDistance = readInt(props, "kitchen_max_distance", DEFAULT_KITCHEN_MAX_DISTANCE, 1, 256);
-			smartHomeMaxDistance = readInt(props, "smarthome_max_distance", DEFAULT_SMARTHOME_MAX_DISTANCE, 1, 256);
-			smartHomeMaxDevices = readInt(props, "smarthome_max_devices", DEFAULT_SMARTHOME_MAX_DEVICES, 1, 64);
+			thermostatMaxDistance = readInt(props, "thermostat_max_distance", DEFAULT_THERMOSTAT_MAX_DISTANCE, 1, DISTANCE_LIMIT);
+			thermostatMaxUnits = readInt(props, "thermostat_max_units", DEFAULT_THERMOSTAT_MAX_UNITS, 1, DEVICE_LIMIT);
+			kitchenMaxDistance = readInt(props, "kitchen_max_distance", DEFAULT_KITCHEN_MAX_DISTANCE, 1, DISTANCE_LIMIT);
+			kitchenMaxScreens = readInt(props, "kitchen_max_screens", DEFAULT_KITCHEN_MAX_SCREENS, 1, SCREEN_LIMIT);
+			restaurantMaxTables = readInt(props, "restaurant_max_tables", DEFAULT_RESTAURANT_MAX_TABLES, 1, TABLE_LIMIT);
+			smartHomeMaxDistance = readInt(props, "smarthome_max_distance", DEFAULT_SMARTHOME_MAX_DISTANCE, 1, DISTANCE_LIMIT);
+			smartHomeMaxDevices = readInt(props, "smarthome_max_devices", DEFAULT_SMARTHOME_MAX_DEVICES, 1, DEVICE_LIMIT);
+			// a file from an older version: rewrite it, keeping the values, so it shows the new settings and limits
+			if (!props.containsKey("kitchen_max_screens")) write(file);
 		} else {
 			write(file);
 		}
@@ -72,24 +84,31 @@ public final class CCFurnitureConfig {
 	private static void write(Path file) {
 		String text = """
 			# CC Furniture settings. Restart the game or server after changing anything.
+			# Large limits can make a busy server slower. Devices in unloaded chunks can't be reached.
 
-			# Thermostat: the furthest an air conditioner or heater can be from its thermostat, in blocks (1 - 256).
+			# Thermostat: the furthest an air conditioner or heater can be from its thermostat, in blocks (1 - 10000).
 			thermostat_max_distance=%d
 
-			# Thermostat: the most air conditioners and heaters one thermostat can control (1 - 64).
+			# Thermostat: the most air conditioners and heaters one thermostat can control (1 - 512).
 			# Units that are already linked stay linked if you lower this.
 			thermostat_max_units=%d
 
-			# Restaurant: the furthest a table screen can be from its kitchen order screen, in blocks (1 - 256).
+			# Restaurant: the furthest a kitchen or table screen can be from its restaurant server, in blocks (1 - 10000).
 			kitchen_max_distance=%d
 
-			# Smart home: the furthest a device or home view can be from its smart home server, in blocks (1 - 256).
+			# Restaurant: the most kitchen screens one restaurant server can have (1 - 256).
+			kitchen_max_screens=%d
+
+			# Restaurant: the most tables one restaurant server can have (1 - 999).
+			restaurant_max_tables=%d
+
+			# Smart home: the furthest a device or home view can be from its smart home server, in blocks (1 - 10000).
 			smarthome_max_distance=%d
 
-			# Smart home: the most devices one smart home server can control (1 - 64).
+			# Smart home: the most devices one smart home server can control (1 - 512).
 			smarthome_max_devices=%d
-			""".formatted(DEFAULT_THERMOSTAT_MAX_DISTANCE, DEFAULT_THERMOSTAT_MAX_UNITS, DEFAULT_KITCHEN_MAX_DISTANCE,
-			DEFAULT_SMARTHOME_MAX_DISTANCE, DEFAULT_SMARTHOME_MAX_DEVICES);
+			""".formatted(thermostatMaxDistance, thermostatMaxUnits, kitchenMaxDistance, kitchenMaxScreens,
+			restaurantMaxTables, smartHomeMaxDistance, smartHomeMaxDevices);
 		try {
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, text, StandardCharsets.UTF_8);

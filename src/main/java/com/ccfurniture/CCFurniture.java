@@ -66,6 +66,9 @@ public class CCFurniture implements ModInitializer {
 				entries.add(ModBlocks.ALARM_CLOCK);
 				entries.add(ModItems.SMART_HOME_LINK);
 				entries.add(ModItems.SMART_TV_REMOTE);
+				entries.add(ModItems.LINK_TOOL);
+				entries.add(ModItems.DOOR_KEY);
+				entries.add(ModItems.KEYCARD);
 				entries.add(ModBlocks.SMARTHOME_SERVER);
 				entries.add(ModBlocks.SMART_CEILING_LIGHT);
 				entries.add(ModBlocks.SMART_WALL_LIGHT);
@@ -121,6 +124,7 @@ public class CCFurniture implements ModInitializer {
 		com.ccfurniture.mail.MailboxNetworking.register();
 		com.ccfurniture.smarthome.SmartHomeNetworking.register();
 		com.ccfurniture.remote.RemoteNetworking.register();
+		com.ccfurniture.door.DoorAccess.register();
 		com.ccfurniture.util.ButtonNetworking.register();
 		com.ccfurniture.vending.VendingEvents.register();
 		com.ccfurniture.climate.ClimateLinking.register();

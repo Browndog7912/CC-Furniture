@@ -116,6 +116,9 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<TableScreenBlockEntity> TABLE_SCREEN = register("table_screen",
 		FabricBlockEntityTypeBuilder.create(TableScreenBlockEntity::new, ModBlocks.TABLE_SCREEN).build());
 
+	public static final BlockEntityType<LockedDoorBlockEntity> LOCKED_DOOR = register("locked_door",
+		FabricBlockEntityTypeBuilder.create(LockedDoorBlockEntity::new, ModBlocks.LOCKED_SMART_DOOR).build());
+
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}

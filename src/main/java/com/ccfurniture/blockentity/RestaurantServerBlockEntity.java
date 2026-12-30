@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.restaurant.KitchenOrder;
 import com.ccfurniture.screen.RestaurantServerScreenHandler;
 import com.ccfurniture.screen.KitchenOrdersScreenHandler;
@@ -46,7 +47,6 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 	public static final int MAX_LINES = 6;
 	public static final int MAX_PRICE = 999;
 	public static final int MAX_ACTIVE_PER_TABLE = 3;
-	public static final int MAX_TABLES = 99;
 	private static final int FIRST_ORDER_ID = 1000;
 	private static final int LAST_ORDER_ID = 30000;
 
@@ -195,14 +195,14 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 
 	public List<Map.Entry<BlockPos, Integer>> tableList() { return new ArrayList<>(tables.entrySet()); }
 
-	/** Adds a table (or finds its number). @return the table number, or 0 if the kitchen has 99 tables. */
+	/** Adds a table (or finds its number). @return the table number, or 0 if the restaurant has the most tables. */
 	public int registerTable(BlockPos table) {
 		if (world == null) return 0;
 		tables.entrySet().removeIf(e -> !e.getKey().equals(table) && world.isChunkLoaded(e.getKey())
 			&& !(world.getBlockEntity(e.getKey()) instanceof TableScreenBlockEntity t && t.isLinkedTo(pos)));
 		Integer existing = tables.get(table);
 		if (existing != null) return existing;
-		for (int n = 1; n <= MAX_TABLES; n++) {
+		for (int n = 1; n <= CCFurnitureConfig.restaurantMaxTables; n++) {
 			if (!tables.containsValue(n)) {
 				tables.put(table.toImmutable(), n);
 				markDirty();
@@ -225,7 +225,6 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 	// ---- kitchen screens ----
 	public boolean hasKitchen(BlockPos kitchen) { return kitchens.contains(kitchen); }
 
-	public static final int MAX_KITCHENS = 16;
 
 	/** @return false if the restaurant already has the most kitchen screens */
 	public boolean registerKitchen(BlockPos kitchen) {
@@ -233,7 +232,7 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 		kitchens.removeIf(k -> !k.equals(kitchen) && world.isChunkLoaded(k)
 			&& !(world.getBlockEntity(k) instanceof KitchenScreenBlockEntity ks && ks.isLinkedTo(pos)));
 		if (kitchens.contains(kitchen)) return true;
-		if (kitchens.size() >= MAX_KITCHENS) return false;
+		if (kitchens.size() >= CCFurnitureConfig.kitchenMaxScreens) return false;
 		kitchens.add(kitchen.toImmutable());
 		markDirty();
 		return true;
@@ -377,7 +376,7 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 		markDirty();
 		if (world == null || world.isClient) return;
 		for (Map.Entry<BlockPos, Integer> e : tables.entrySet()) {
-			if (world.getBlockEntity(e.getKey()) instanceof TableScreenBlockEntity t && t.isLinkedTo(pos)) {
+			if (world.isChunkLoaded(e.getKey()) && world.getBlockEntity(e.getKey()) instanceof TableScreenBlockEntity t && t.isLinkedTo(pos)) {
 				t.setStatus(statusFor(e.getValue()));
 			}
 		}

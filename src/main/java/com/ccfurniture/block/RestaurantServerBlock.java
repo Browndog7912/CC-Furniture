@@ -63,7 +63,7 @@ public class RestaurantServerBlock extends FacingBlockWithEntity {
 	@Override
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
-		RestaurantEvents.selectServer(player, world, pos, true);
+		RestaurantEvents.openSettings(player, world, pos);
 		return ActionResult.CONSUME;
 	}
 
