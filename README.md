@@ -47,8 +47,7 @@ The **Air Conditioner**, **Heater** and **Thermostat** hang on walls.
 - **GUI:** right-click the thermostat anywhere except its three buttons. The GUI shows a screen with the room
   temperature (blue when cold, cyan, green around 21 °C, yellow, red when hot), the set temperature and linked
   units, **-** / **+** buttons, and **Off / Cool / Heat / Auto** buttons. The buttons on the block still work.
-- **Linking:** sneak + right-click the thermostat with an empty hand, then sneak + right-click each unit
-  (up to 8 units within 16 blocks by default, see Config below). Sneak-click a linked unit again (with the thermostat selected) to unlink it.
+- **Linking:** with the **Link Tool**, right-click the thermostat, then each unit (8 units within 16 blocks by default, see Config below). Right-click a linked unit again to unlink it.
 - **Thermostat buttons:** left lowers the temperature, right raises it (10-32°C), middle cycles
   Off / Cool / Heat / Auto. The screen shows the room temperature, the set temperature and the mode.
 
@@ -182,8 +181,10 @@ when it stands directly on a lit Stove, Grill or Campfire.
 
 | Key | Default | Range | Meaning |
 |---|---|---|---|
-| `thermostat_max_distance` | 16 | 1 - 256 | Furthest an air conditioner or heater can be from its thermostat (blocks). |
-| `thermostat_max_units` | 8 | 1 - 64 | Most units one thermostat can control. Units already linked stay linked if you lower it. |
+| `thermostat_max_distance` | 16 | 1 - 10000 | Furthest an air conditioner or heater can be from its thermostat (blocks). |
+| `thermostat_max_units` | 8 | 1 - 512 | Most units one thermostat can control. Units already linked stay linked if you lower it. |
+| `kitchen_max_screens` | 16 | 1 - 256 | Most kitchen screens per restaurant server. |
+| `restaurant_max_tables` | 99 | 1 - 999 | Most tables per restaurant server. |
 
 Out-of-range values are clamped. The server (or single-player world) reads the file, so clients don't need it.
 
@@ -210,9 +211,9 @@ Three blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall moun
 
 **Setting up (owner)**
 1. Place the Restaurant Server; you become its owner (only you, or a creative op, can break it).
-2. Right-click it to open the settings. This also selects it for linking.
+2. Right-click it to open the settings.
 3. Click a cell with a food item on your cursor to add a dish (the item isn't used up). There are 96 dishes over 8 pages (use the page arrows). Pick a cell, then use -10 / -1 / +1 / +10 for the price, Type to cycle the category (Entree, Drinks, Sides, Dessert) and Remove to clear it. Click the Currency slot with an item to change what customers pay in (emerald by default). Collect takes the earnings. New pick rerolls today's pick.
-4. Sneak + right-click (empty hand) each Kitchen Order Screen and Table Screen to link it to the selected server. Tables get the lowest free number. Sneak-click a linked one again to unlink it.
+4. With the **Link Tool**, right-click the server, then each Kitchen Order Screen and Table Screen. Tables get the lowest free number. Right-click a linked one again to unlink it.
 
 **Customers** (right-click a table screen): click a food card and answer the "Order this?" box to add it to the basket. The tabs sort and filter (Recommended puts today's pick first, Price sorts by price, then the four categories, and Order List shows the basket; click a food there to remove one, right-click a card to remove one too). Today's pick is a random dish from the menu, chosen again every in-game day; you can click it to order it. Checkout opens the "Check out now?" box, then pays from the inventory into the server's earnings. Staff calls a member of staff (a bell rings at the kitchen screens), Watch plate shows the progress of the table's orders. Limits: 9 of one dish, 6 different dishes per order, 3 open orders per table. The food is not delivered automatically; staff carry it over.
 
@@ -223,7 +224,7 @@ Three blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall moun
 - `kitchen_screen`: `isLinked()`, `getOrders()`, `getOrderCount()`, `setStatus(...)`, `getStaffCalls()`, `clearStaffCalls()`
 - `table_screen`: `isLinked()`, `getTable()`, `getStatus()` ("unlinked", "idle", "waiting", "cooking", "ready")
 
-**Config**: `kitchen_max_distance` (default 48) is the furthest a kitchen screen or table can be from its server.
+**Config**: `kitchen_max_distance` (default 48, up to 10000) is the furthest a kitchen screen or table can be from its server. See Config for the screen and table limits.
 
 ## Smart home
 
@@ -234,7 +235,7 @@ Not including the restaurant system or the vending machine.
 - **Devices**: desk lamp, floor lamp, fan, ceiling fan, blinds, air conditioner, heater, thermostat, dishwasher, washing machine, microwave, coffee maker, toaster, blender, waffle maker. Machines can be started (not stopped); a unit that is linked to a thermostat has to be controlled through the thermostat.
 - **HomeView** (wall and stand versions): a touch screen. Link it to the server, then right-click it for the time, room tabs, a tile for each device (tap to switch it), the scenes and a summary. Guests can use it unless the owner turns guest access off.
 - **Computercraft**: `smarthome_server` has `getDevices()`, `setPower(n, on)`, `toggle(n)`, `setRoom(n, room)`, `runScene(name)`, and getters and setters for guest access and the two automations.
-- **Config**: `smarthome_max_distance` (default 64) and `smarthome_max_devices` (default 32).
+- **Config**: `smarthome_max_distance` (default 64, up to 10000) and `smarthome_max_devices` (default 32, up to 512).
 
 ### Smart lights
 
@@ -326,6 +327,15 @@ Link either door to the SmartHome Server with the Smart Home Link (click either 
 - **All Off** and **Night** close both kinds and lock the locked one. A rule (switch, button or motion sensor) can open either.
 
 **Side by side:** doors of the same kind that touch and face the same way are one device to the smart home (up to 8). Link any one of them; they open, close and lock together. By hand, each still opens on its own.
+
+### Door Keys and Keycards
+
+Only the Locked Smart Door's owner (whoever placed it, or an operator) can hand these out. A door placed before this update has no owner: unlock it from a HomeView, then use your blank key or card on it to claim it.
+
+- **Door Key:** use a blank key on the door to cut it. A cut key locks and unlocks that door.
+- **Keycard:** use it on your door once to add it. After that it opens the door, which closes and locks again after 4 seconds. One card can be added to many doors.
+- **Cancel:** use the Link Tool on the door to cancel all its keys and cards.
+- Crafting a key or card by itself wipes it.
 
 ### Smart Camera Doorbell
 
