@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cc_furniture:door_key"
+    }
+  ],
+  "result": {
+    "item": "cc_furniture:door_key",
+    "count": 1
+  }
+}
