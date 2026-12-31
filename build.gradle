@@ -4,6 +4,7 @@ plugins {
 }
 
 apply from: 'gradle/preprocess.gradle'
+apply from: 'gradle/data-format.gradle'
 
 def loader = property('loom.platform')
 

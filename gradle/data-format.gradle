@@ -1,0 +1,62 @@
+// The data files are written in the 1.20 format. For 1.21 they are converted while the jar is built;
+// the files in the repository are not changed.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def versionParts = project.property('minecraft_version').split('\\.')*.toInteger()
+if (versionParts[1] < 21) return
+
+// 1.21 uses singular folder names
+def folders = [recipes: 'recipe', loot_tables: 'loot_table', advancements: 'advancement',
+               'tags/items': 'tags/item', 'tags/blocks': 'tags/block']
+
+def rewrite = { String text, Closure change ->
+	def json = new JsonSlurper().parseText(text)
+	change(json)
+	JsonOutput.prettyPrint(JsonOutput.toJson(json))
+}
+def asId = { map ->
+	if (map instanceof Map && map.containsKey('item')) map.id = map.remove('item')
+}
+
+tasks.named('processResources') {
+	inputs.file('gradle/data-format.gradle')
+	filteringCharset = 'UTF-8'
+
+	eachFile { details ->
+		def path = details.path
+		if (!path.startsWith('data/') || !path.endsWith('.json')) return
+
+		def change = null
+		if (path.contains('/recipes/')) {
+			change = { asId(it.result) }
+		} else if (path.contains('/advancements/')) {
+			change = { asId(it.display?.icon) }
+		} else if (path.contains('/loot_tables/')) {
+			change = { table ->
+				table.pools.each { pool -> pool.entries.each { entry ->
+					// block entity data moved from NBT to item components
+					if (entry.functions?.any { it.function == 'minecraft:copy_nbt' }) {
+						entry.functions = [[function: 'minecraft:copy_components', source: 'block_entity',
+						                    include: ['minecraft:custom_name', 'minecraft:container']]]
+					}
+				} }
+			}
+		}
+		if (change != null) {
+			// filter() works line by line, so read and convert the whole file at once
+			def converted = rewrite(details.file.getText('UTF-8'), change)
+			boolean written = false
+			details.filter { String line ->
+				if (written) return null
+				written = true
+				return converted
+			}
+		}
+
+		folders.each { from, to ->
+			details.path = details.path.replaceFirst("^(data/[^/]+/)${from}/", "\$1${to}/")
+		}
+	}
+	includeEmptyDirs = false
+}
