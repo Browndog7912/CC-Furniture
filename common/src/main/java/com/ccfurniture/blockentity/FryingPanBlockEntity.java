@@ -1,15 +1,13 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.block.FryingPanBlock;
 import com.ccfurniture.util.HeatSource;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.SmokingRecipe;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -30,8 +28,8 @@ public class FryingPanBlockEntity extends ModBlockEntity {
 
 	public boolean hasFood() { return !food.isEmpty(); }
 
-	private static Optional<RecipeEntry<SmokingRecipe>> recipe(World world, ItemStack stack) {
-		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world);
+	private static Optional<SmokingRecipe> recipe(World world, ItemStack stack) {
+		return Compat.smoking(world, stack);
 	}
 
 	public static boolean canFry(World world, ItemStack stack) {
@@ -66,7 +64,7 @@ public class FryingPanBlockEntity extends ModBlockEntity {
 
 	public static void tick(World world, BlockPos pos, BlockState state, FryingPanBlockEntity pan) {
 		if (pan.food.isEmpty() || !HeatSource.isHot(world, pos)) return;
-		Optional<RecipeEntry<SmokingRecipe>> recipe = recipe(world, pan.food);
+		Optional<SmokingRecipe> recipe = recipe(world, pan.food);
 		if (recipe.isEmpty()) return;
 		pan.progress++;
 		if (pan.progress % 20 == 0) {
@@ -75,8 +73,8 @@ public class FryingPanBlockEntity extends ModBlockEntity {
 		if (pan.progress % 10 == 0 && world instanceof ServerWorld server) {
 			server.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 1, 0.1, 0.0, 0.1, 0.01);
 		}
-		if (pan.progress >= recipe.get().value().getCookingTime()) {
-			pan.food = recipe.get().value().getResult(world.getRegistryManager()).copyWithCount(1);
+		if (pan.progress >= recipe.get().getCookingTime()) {
+			pan.food = recipe.get().getResult(world.getRegistryManager()).copyWithCount(1);
 			pan.progress = 0;
 			world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, SoundCategory.BLOCKS, 0.3f, 1.6f);
 			pan.markDirty();

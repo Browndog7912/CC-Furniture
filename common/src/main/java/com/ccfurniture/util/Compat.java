@@ -3,9 +3,21 @@ package com.ccfurniture.util;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.SmokingRecipe;
+import net.minecraft.world.World;
+import java.util.Optional;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
+//#if MC >= 12002
+import net.minecraft.recipe.RecipeEntry;
+//#endif
+//#if MC >= 12100
+import net.minecraft.recipe.input.SingleStackRecipeInput;
+//#else
+import net.minecraft.inventory.SimpleInventory;
+//#endif
 //#if MC >= 12100
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -104,6 +116,19 @@ public final class Compat {
 		return stack.contains(DataComponentTypes.FOOD);
 		//#else
 		return stack.isFood();
+		//#endif
+	}
+
+	/** The smoker recipe that takes this stack. */
+	public static Optional<SmokingRecipe> smoking(World world, ItemStack stack) {
+		//#if MC >= 12100
+		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SingleStackRecipeInput(stack), world)
+			.map(RecipeEntry::value);
+		//#elif MC >= 12002
+		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world)
+			.map(RecipeEntry::value);
+		//#else
+		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world);
 		//#endif
 	}
 

@@ -1,13 +1,11 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.block.MicrowaveBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.SmokingRecipe;
 import net.minecraft.screen.HopperScreenHandler;
 import net.minecraft.screen.ScreenHandler;
@@ -41,10 +39,10 @@ public class MicrowaveBlockEntity extends SimpleContainerBlockEntity {
 	@Nullable
 	private ItemStack cooked(ItemStack stack) {
 		if (stack.isEmpty() || world == null) return null;
-		Optional<RecipeEntry<SmokingRecipe>> r =
-			world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world);
+		Optional<SmokingRecipe> r =
+			Compat.smoking(world, stack);
 		if (r.isEmpty()) return null;
-		ItemStack out = r.get().value().getResult(world.getRegistryManager()).copy();
+		ItemStack out = r.get().getResult(world.getRegistryManager()).copy();
 		out.setCount(Math.min(out.getMaxCount(), out.getCount() * stack.getCount()));
 		return out;
 	}

@@ -2,7 +2,6 @@ package com.ccfurniture.blockentity;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.LockableContainerBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
@@ -12,7 +11,7 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 
 /** A fixed-size container block entity with its own inventory list (avoids the unnamed Lootable* mappings). */
-public abstract class SimpleContainerBlockEntity extends LockableContainerBlockEntity {
+public abstract class SimpleContainerBlockEntity extends ModContainerBlockEntity {
 	protected DefaultedList<ItemStack> inventory;
 
 	protected SimpleContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int size) {

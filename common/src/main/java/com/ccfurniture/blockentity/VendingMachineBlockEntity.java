@@ -259,13 +259,13 @@ public class VendingMachineBlockEntity extends ModBlockEntity {
 		ItemScatterer.spawn(world, pos, earnings);
 	}
 
-	private static void write(NbtCompound nbt, String key, Inventory inv) {
+	private void write(NbtCompound nbt, String key, Inventory inv) {
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(inv.size(), ItemStack.EMPTY);
 		for (int i = 0; i < inv.size(); i++) list.set(i, inv.getStack(i));
 		nbt.put(key, writeItems(new NbtCompound(), list));
 	}
 
-	private static void read(NbtCompound nbt, String key, Inventory inv) {
+	private void read(NbtCompound nbt, String key, Inventory inv) {
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(inv.size(), ItemStack.EMPTY);
 		readItems(nbt.getCompound(key), list);
 		for (int i = 0; i < inv.size(); i++) inv.setStack(i, list.get(i));
