@@ -35,6 +35,9 @@ def condition = { String text ->
 	}
 }
 
+// Methods that were only renamed are rewritten here, so the code can use the newer name everywhere.
+def renames = mc < 12004 ? [(~/\bvalidateTicker\(/): 'checkType('] : [:]
+
 tasks.register('preprocess') {
 	def sources = ['common/src/main/java', "${loaderName}/src/main/java"].collect { file(it) }
 	def output = layout.buildDirectory.dir('preprocessed/java')
@@ -74,7 +77,9 @@ tasks.register('preprocess') {
 						return ''
 					}
 					// dropped lines stay as blank lines, so compiler line numbers match the real file
-					return active ? line : ''
+					if (!active) return ''
+					renames.each { pattern, replacement -> line = line.replaceAll(pattern, replacement) }
+					return line
 				}
 				if (!stack.empty) throw new GradleException("Unclosed //#if in ${entry.file}")
 				def target = new File(out, entry.relativePath.pathString)

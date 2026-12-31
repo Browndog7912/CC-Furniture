@@ -98,14 +98,22 @@ public class FridgeBlock extends BlockWithEntity {
 
 	/** In creative, breaking the top must not drop the fridge from the bottom. */
 	@Override
+//#if MC >= 12004
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#else
+	public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#endif
 		if (!world.isClient && player.isCreative() && state.get(HALF) == DoubleBlockHalf.UPPER) {
 			BlockPos below = pos.down();
 			if (world.getBlockState(below).isOf(this)) {
 				world.setBlockState(below, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
 			}
 		}
+//#if MC >= 12004
 		return super.onBreak(world, pos, state, player);
+//#else
+		super.onBreak(world, pos, state, player);
+//#endif
 	}
 
 	@Nullable

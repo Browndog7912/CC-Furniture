@@ -101,12 +101,20 @@ public class FloorLampBlock extends BlockWithEntity {
 
 	/** In creative, breaking the top half must not make the bottom half drop an item. */
 	@Override
+//#if MC >= 12004
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#else
+	public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#endif
 		if (!world.isClient && player.isCreative() && state.get(HALF) == DoubleBlockHalf.UPPER
 			&& world.getBlockState(pos.down()).isOf(this)) {
 			world.setBlockState(pos.down(), Blocks.AIR.getDefaultState(), 35);
 		}
+//#if MC >= 12004
 		return super.onBreak(world, pos, state, player);
+//#else
+		super.onBreak(world, pos, state, player);
+//#endif
 	}
 
 //#if MC >= 12100

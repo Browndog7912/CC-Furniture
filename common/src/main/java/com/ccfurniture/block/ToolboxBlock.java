@@ -81,7 +81,11 @@ public class ToolboxBlock extends FacingBlockWithEntity {
 
 	/** Survival drops come from the loot table; in creative a filled toolbox is still dropped. */
 	@Override
+//#if MC >= 12004
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#else
+	public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+//#endif
 		if (!world.isClient && player.isCreative()
 			&& world.getBlockEntity(pos) instanceof ToolboxBlockEntity be && !be.isEmpty()) {
 			ItemStack stack = new ItemStack(this);
@@ -91,7 +95,11 @@ public class ToolboxBlock extends FacingBlockWithEntity {
 			drop.setToDefaultPickupDelay();
 			world.spawnEntity(drop);
 		}
+//#if MC >= 12004
 		return super.onBreak(world, pos, state, player);
+//#else
+		super.onBreak(world, pos, state, player);
+//#endif
 	}
 
 	@Override

@@ -15,7 +15,11 @@ public class SmartDoorBlock extends DoorBlock {
 	}
 
 	protected SmartDoorBlock(BlockSetType type, Settings settings) {
+//#if MC >= 12004
 		super(type, settings);
+//#else
+		super(settings, type);
+//#endif
 	}
 
 //#if MC >= 12004
