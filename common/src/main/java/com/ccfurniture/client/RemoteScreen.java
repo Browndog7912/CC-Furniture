@@ -81,9 +81,15 @@ public class RemoteScreen extends Screen {
 	@Override
 	public boolean shouldPause() { return false; }
 
+//#if MC >= 12002
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
 		super.renderBackground(context, mouseX, mouseY, delta);
+//#else
+	@Override
+	public void renderBackground(DrawContext context) {
+		super.renderBackground(context);
+//#endif
 		int x = left(), y = top();
 		context.fill(x, y, x + W, y + H, 0xFF23262E);
 		context.fill(x + 2, y + 2, x + W - 2, y + H - 2, 0xFF343844);
@@ -91,6 +97,9 @@ public class RemoteScreen extends Screen {
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+//#if MC < 12002
+		renderBackground(context);
+//#endif
 		super.render(context, mouseX, mouseY, delta);
 		int x = left(), y = top();
 		context.drawCenteredTextWithShadow(textRenderer, title, x + W / 2, y + 8, 0xFFFFFF);

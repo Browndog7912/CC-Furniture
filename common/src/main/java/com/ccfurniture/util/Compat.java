@@ -132,6 +132,22 @@ public final class Compat {
 		//#endif
 	}
 
+	public static int cookingTime(SmokingRecipe recipe) {
+		//#if MC >= 12002
+		return recipe.getCookingTime();
+		//#else
+		return recipe.getCookTime();
+		//#endif
+	}
+
+	public static ItemStack result(SmokingRecipe recipe, World world) {
+		//#if MC >= 12002
+		return recipe.getResult(world.getRegistryManager()).copy();
+		//#else
+		return recipe.getOutput(world.getRegistryManager()).copy();
+		//#endif
+	}
+
 	//#if MC >= 12100
 	/** 1.21 asks blocks about the held item first; our blocks handle both in one method. */
 	public static ItemActionResult itemResult(ActionResult result) {

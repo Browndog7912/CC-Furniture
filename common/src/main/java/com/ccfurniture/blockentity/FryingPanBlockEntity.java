@@ -73,8 +73,8 @@ public class FryingPanBlockEntity extends ModBlockEntity {
 		if (pan.progress % 10 == 0 && world instanceof ServerWorld server) {
 			server.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 1, 0.1, 0.0, 0.1, 0.01);
 		}
-		if (pan.progress >= recipe.get().getCookingTime()) {
-			pan.food = recipe.get().getResult(world.getRegistryManager()).copyWithCount(1);
+		if (pan.progress >= Compat.cookingTime(recipe.get())) {
+			pan.food = Compat.result(recipe.get(), world).copyWithCount(1);
 			pan.progress = 0;
 			world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, SoundCategory.BLOCKS, 0.3f, 1.6f);
 			pan.markDirty();

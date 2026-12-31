@@ -152,8 +152,13 @@ public class CameraViewScreen extends Screen {
 	public boolean shouldPause() { return false; }
 
 	/** No dimming: the world behind is the picture. */
+//#if MC >= 12002
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
+//#else
+	@Override
+	public void renderBackground(DrawContext context) {}
+//#endif
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {

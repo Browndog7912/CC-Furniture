@@ -49,6 +49,9 @@ public class VendingOwnerScreen extends HandledScreen<VendingOwnerScreenHandler>
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+//#if MC < 12002
+		renderBackground(context);
+//#endif
 		super.render(context, mouseX, mouseY, delta);
 		drawMouseoverTooltip(context, mouseX, mouseY);
 	}

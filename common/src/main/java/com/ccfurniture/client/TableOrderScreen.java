@@ -203,7 +203,11 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 
 	@Override
 	public void render(DrawContext c, int mx, int my, float delta) {
+//#if MC >= 12002
 		renderBackground(c, mx, my, delta);
+//#else
+		renderBackground(c);
+//#endif
 		int hx = dialog == DIALOG_NONE ? mx : -1000, hy = dialog == DIALOG_NONE ? my : -1000;
 
 		c.fill(x - 3, y - 3, x + W + 3, y + H + 3, OUTER);

@@ -32,7 +32,11 @@ public class LightCircuits extends PersistentState {
 
 	public static LightCircuits get(ServerWorld world) {
 		return world.getPersistentStateManager().getOrCreate(
+//#if MC >= 12002
 			new PersistentState.Type<>(LightCircuits::new, LightCircuits::fromNbt, null), "cc_furniture_circuits");
+//#else
+			LightCircuits::fromNbt, LightCircuits::new, "cc_furniture_circuits");
+//#endif
 	}
 
 	/** The circuit a light is in, or 0. */

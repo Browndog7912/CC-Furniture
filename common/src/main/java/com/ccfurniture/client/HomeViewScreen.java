@@ -89,14 +89,24 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 		return new TabStrip.Layout(tabs, layout.scroll(), layout.maxScroll(), layout.leftArrow(), layout.rightArrow());
 	}
 
+//#if MC >= 12002
 	@Override
 	public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+//#else
+	@Override
+	public boolean mouseScrolled(double mx, double my, double vertical) {
+		double horizontal = 0;
+//#endif
 		if (mode == Mode.NONE && handler.linked() && in(mx, my, 12, 36, W - 24, 14)) {
 			double amount = vertical != 0 ? vertical : horizontal;
 			if (amount != 0) tabScroll += amount > 0 ? -1 : 1;    // tabs() keeps it in range
 			return true;
 		}
+//#if MC >= 12002
 		return super.mouseScrolled(mx, my, horizontal, vertical);
+//#else
+		return super.mouseScrolled(mx, my, vertical);
+//#endif
 	}
 
 	private int tileOfDevice(int deviceIndex) {
@@ -742,7 +752,11 @@ public class HomeViewScreen extends HandledScreen<HomeViewScreenHandler> {
 
 	@Override
 	public void render(DrawContext c, int mx, int my, float delta) {
+//#if MC >= 12002
 		renderBackground(c, mx, my, delta);
+//#else
+		renderBackground(c);
+//#endif
 		c.fill(x - 3, y - 3, x + W + 3, y + H + 3, EDGE);
 		c.fillGradient(x, y, x + W, y + H, 0xFF000000 | Wallpapers.top(handler.wallpaper()), 0xFF000000 | Wallpapers.bottom(handler.wallpaper()));
 		drawMain(c, mx, my);

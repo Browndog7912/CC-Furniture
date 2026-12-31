@@ -42,7 +42,7 @@ public class MicrowaveBlockEntity extends SimpleContainerBlockEntity {
 		Optional<SmokingRecipe> r =
 			Compat.smoking(world, stack);
 		if (r.isEmpty()) return null;
-		ItemStack out = r.get().getResult(world.getRegistryManager()).copy();
+		ItemStack out = Compat.result(r.get(), world);
 		out.setCount(Math.min(out.getMaxCount(), out.getCount() * stack.getCount()));
 		return out;
 	}

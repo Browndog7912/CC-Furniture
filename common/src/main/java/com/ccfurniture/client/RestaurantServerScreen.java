@@ -59,6 +59,9 @@ public class RestaurantServerScreen extends HandledScreen<RestaurantServerScreen
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
 		categoryButton.setMessage(Text.translatable("gui.cc_furniture.server.category",
 			Text.translatable("gui.cc_furniture.cat_" + handler.category(selected))));
+//#if MC < 12002
+		renderBackground(context);
+//#endif
 		super.render(context, mouseX, mouseY, delta);
 		drawMouseoverTooltip(context, mouseX, mouseY);
 	}

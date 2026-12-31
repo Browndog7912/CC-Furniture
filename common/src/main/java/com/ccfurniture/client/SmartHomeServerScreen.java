@@ -216,6 +216,9 @@ public class SmartHomeServerScreen extends HandledScreen<SmartHomeServerScreenHa
 		guests.setMessage(onOff("gui.cc_furniture.home.guests", handler.guests()));
 		morning.setMessage(onOff("gui.cc_furniture.home.morning", handler.autoMorning()));
 		night.setMessage(onOff("gui.cc_furniture.home.night", handler.autoNight()));
+//#if MC < 12002
+		renderBackground(context);
+//#endif
 		super.render(context, mouseX, mouseY, delta);
 		if (!renaming) {
 			for (int r = 0; r < SmartHomeServerScreenHandler.ROWS; r++) {

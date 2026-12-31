@@ -85,4 +85,13 @@ public class ThermostatScreen extends HandledScreen<ThermostatScreenHandler> {
 	protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
 		context.drawText(textRenderer, title, titleX, titleY, 0x404040, false);
 	}
+
+//#if MC < 12002
+	@Override
+	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+		renderBackground(context);
+		super.render(context, mouseX, mouseY, delta);
+		drawMouseoverTooltip(context, mouseX, mouseY);
+	}
+//#endif
 }

@@ -29,7 +29,11 @@ public class MailRegistry extends PersistentState {
 
 	public static MailRegistry get(MinecraftServer server) {
 		return server.getOverworld().getPersistentStateManager().getOrCreate(
+//#if MC >= 12002
 			new PersistentState.Type<>(MailRegistry::new, MailRegistry::fromNbt, null), "cc_furniture_mail");
+//#else
+			MailRegistry::fromNbt, MailRegistry::new, "cc_furniture_mail");
+//#endif
 	}
 
 	public Entry get(String address) { return entries.get(address); }

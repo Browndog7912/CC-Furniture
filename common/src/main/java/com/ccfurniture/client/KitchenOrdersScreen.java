@@ -51,6 +51,9 @@ public class KitchenOrdersScreen extends HandledScreen<KitchenOrdersScreenHandle
 			}
 		}
 		clearCalls.visible = handler.callCount() > 0;
+//#if MC < 12002
+		renderBackground(context);
+//#endif
 		super.render(context, mouseX, mouseY, delta);
 		drawMouseoverTooltip(context, mouseX, mouseY);
 	}
