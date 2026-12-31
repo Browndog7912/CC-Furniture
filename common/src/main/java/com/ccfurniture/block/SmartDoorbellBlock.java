@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,7 +27,9 @@ import net.minecraft.world.World;
 
 /** A doorbell with a camera in it. Right-click rings it; a linked smart home tells its HomeViews. */
 public class SmartDoorbellBlock extends SmartCameraBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartDoorbellBlock> CODEC = createCodec(SmartDoorbellBlock::new);
+//#endif
 	public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
 	public SmartDoorbellBlock(Settings settings) {
@@ -30,8 +37,10 @@ public class SmartDoorbellBlock extends SmartCameraBlock {
 		setDefaultState(getDefaultState().with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -44,7 +53,15 @@ public class SmartDoorbellBlock extends SmartCameraBlock {
 		return rotated(state.get(FACING), 5, 3, 14, 11, 13, 16);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!state.get(POWERED)) {

@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.CollectionBoxBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
@@ -37,7 +41,9 @@ import net.minecraft.world.World;
  * empty hand (or sneak) opens the GUI where you type the recipient address and press Send.
  */
 public class CollectionBoxBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<CollectionBoxBlock> CODEC = createCodec(CollectionBoxBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	private static final VoxelShape SHAPE = Block.createCuboidShape(3, 0, 3, 13, 15, 13);
 
@@ -46,8 +52,10 @@ public class CollectionBoxBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -82,7 +90,15 @@ public class CollectionBoxBlock extends BlockWithEntity {
 		return new CollectionBoxBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof CollectionBoxBlockEntity box)) return ActionResult.PASS;

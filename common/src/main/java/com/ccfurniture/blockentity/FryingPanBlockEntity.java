@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import java.util.Optional;
 
 /** Holds one food item and fries it on a lit stove, using the same recipes as a smoker (raw meat, fish, potatoes). */
-public class FryingPanBlockEntity extends BlockEntity {
+public class FryingPanBlockEntity extends ModBlockEntity {
 	private ItemStack food = ItemStack.EMPTY;
 	private int progress;
 
@@ -84,16 +84,16 @@ public class FryingPanBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
-		if (!food.isEmpty()) nbt.put("Food", food.writeNbt(new NbtCompound()));
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
+		if (!food.isEmpty()) nbt.put("Food", stackToNbt(food));
 		nbt.putInt("Progress", progress);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
-		food = nbt.contains("Food") ? ItemStack.fromNbt(nbt.getCompound("Food")) : ItemStack.EMPTY;
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
+		food = nbt.contains("Food") ? stackFromNbt(nbt.getCompound("Food")) : ItemStack.EMPTY;
 		progress = nbt.getInt("Progress");
 	}
 }

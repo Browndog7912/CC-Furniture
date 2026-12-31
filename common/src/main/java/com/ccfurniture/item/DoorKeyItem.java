@@ -1,5 +1,6 @@
 package com.ccfurniture.item;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -21,14 +22,15 @@ public class DoorKeyItem extends Item {
 
 	@Nullable
 	public static UUID lock(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt != null && nbt.containsUuid("Lock") ? nbt.getUuid("Lock") : null;
 	}
 
 	public static void cut(ItemStack stack, UUID lock, BlockPos door) {
-		NbtCompound nbt = stack.getOrCreateNbt();
+		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putUuid("Lock", lock);
 		nbt.putLong("Door", door.asLong());
+		Compat.setNbt(stack, nbt);
 	}
 
 	@Override
@@ -40,7 +42,7 @@ public class DoorKeyItem extends Item {
 			tooltip.add(Text.translatable("item.cc_furniture.door_key.blank").formatted(Formatting.GRAY));
 			return;
 		}
-		BlockPos p = BlockPos.fromLong(stack.getNbt().getLong("Door"));
+		BlockPos p = BlockPos.fromLong(Compat.getNbt(stack).getLong("Door"));
 		tooltip.add(Text.translatable("item.cc_furniture.door_key.cut", p.getX(), p.getY(), p.getZ()).formatted(Formatting.AQUA));
 	}
 }

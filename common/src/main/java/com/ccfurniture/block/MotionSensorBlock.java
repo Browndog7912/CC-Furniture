@@ -20,7 +20,9 @@ import net.minecraft.world.World;
  * Gives redstone power while active. HOLD counts the half seconds that are left.
  */
 public class MotionSensorBlock extends SmartWallBlock {
+//#if MC >= 12004
 	public static final MapCodec<MotionSensorBlock> CODEC = createCodec(MotionSensorBlock::new);
+//#endif
 	public static final int MAX_HOLD = 10;
 	public static final IntProperty HOLD = IntProperty.of("hold", 0, MAX_HOLD);
 	private static final int INTERVAL = 10;
@@ -30,8 +32,10 @@ public class MotionSensorBlock extends SmartWallBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(HOLD, 0));
 	}
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

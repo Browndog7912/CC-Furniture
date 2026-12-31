@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.CookingPotBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.util.WaterInteractions;
@@ -35,7 +39,9 @@ import org.jetbrains.annotations.Nullable;
  * bowls by right-clicking with one. Plain boiling also purifies the water.
  */
 public class CookingPotBlock extends BoilingBlock {
+//#if MC >= 12004
 	public static final MapCodec<CookingPotBlock> CODEC = createCodec(CookingPotBlock::new);
+//#endif
 	public static final BooleanProperty FILLED = BooleanProperty.of("filled");
 
 	public CookingPotBlock(Settings settings) {
@@ -43,8 +49,10 @@ public class CookingPotBlock extends BoilingBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(BOILING, false).with(FILLED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -71,7 +79,15 @@ public class CookingPotBlock extends BoilingBlock {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.COOKING_POT, CookingPotBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		boolean relevant = held.isEmpty() || held.isOf(Items.BOWL) || CookingPotBlockEntity.isIngredient(held)

@@ -1,5 +1,6 @@
 package com.ccfurniture.remote;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Net;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.CCFurniture;
@@ -72,10 +73,11 @@ public final class RemoteNetworking {
 			player.sendMessage(Text.translatable("message.cc_furniture.remote_not_allowed"), true);
 			return;
 		}
-		NbtCompound nbt = stack.getOrCreateNbt();
+		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putLong(home ? SmartTvRemoteItem.HOME : SmartTvRemoteItem.COMPUTER, pos.asLong());
 		nbt.putString(home ? SmartTvRemoteItem.HOME_DIM : SmartTvRemoteItem.COMPUTER_DIM, dimension(world));
 		nbt.putBoolean(SmartTvRemoteItem.HOME_MODE, home);
+		Compat.setNbt(stack, nbt);
 		player.sendMessage(Text.translatable(home ? "message.cc_furniture.remote_paired_home"
 			: "message.cc_furniture.remote_paired_computer"), true);
 	}
@@ -85,7 +87,7 @@ public final class RemoteNetworking {
 	private static void handle(ServerPlayerEntity player, Hand hand, int id, int action) {
 		ItemStack stack = player.getStackInHand(hand);
 		if (!(stack.getItem() instanceof SmartTvRemoteItem) || player.isSpectator()) return;
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		if (nbt == null || !nbt.contains(SmartTvRemoteItem.COMPUTER) && !nbt.contains(SmartTvRemoteItem.HOME)) {
 			status(player, Text.translatable("message.cc_furniture.remote_unpaired"));
 			return;
@@ -95,6 +97,7 @@ public final class RemoteNetworking {
 			if (nbt.contains(home ? SmartTvRemoteItem.COMPUTER : SmartTvRemoteItem.HOME)) {
 				home = !home;
 				nbt.putBoolean(SmartTvRemoteItem.HOME_MODE, home);
+				Compat.setNbt(stack, nbt);
 			}
 			id = QUERY;
 		}

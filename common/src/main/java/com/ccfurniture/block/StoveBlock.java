@@ -22,16 +22,20 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class StoveBlock extends AbstractFurnaceBlock {
+//#if MC >= 12004
 	public static final MapCodec<StoveBlock> CODEC = createCodec(StoveBlock::new);
+//#endif
 
 	public StoveBlock(Settings settings) {
 		super(settings);
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends AbstractFurnaceBlock> getCodec() {
 		return CODEC;
 	}
+//#endif
 
 	@Override
 	protected void openScreen(World world, BlockPos pos, PlayerEntity player) {

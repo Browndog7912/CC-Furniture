@@ -8,7 +8,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 
 /** Holds one food item. The block state's FULL property mirrors whether there is food in the bowl. */
-public class BowlBlockEntity extends BlockEntity {
+public class BowlBlockEntity extends ModBlockEntity {
 	private ItemStack food = ItemStack.EMPTY;
 
 	public BowlBlockEntity(BlockPos pos, BlockState state) {
@@ -44,14 +44,14 @@ public class BowlBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
-		if (!food.isEmpty()) nbt.put("Food", food.writeNbt(new NbtCompound()));
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
+		if (!food.isEmpty()) nbt.put("Food", stackToNbt(food));
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
-		food = nbt.contains("Food") ? ItemStack.fromNbt(nbt.getCompound("Food")) : ItemStack.EMPTY;
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
+		food = nbt.contains("Food") ? stackFromNbt(nbt.getCompound("Food")) : ItemStack.EMPTY;
 	}
 }

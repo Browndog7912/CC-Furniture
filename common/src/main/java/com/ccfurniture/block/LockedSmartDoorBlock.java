@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.LockedDoorBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockEntityProvider;
@@ -32,7 +36,9 @@ import org.jetbrains.annotations.Nullable;
  * locked. (It counts as an iron door to the game, so mobs don't open it.)
  */
 public class LockedSmartDoorBlock extends SmartDoorBlock implements BlockEntityProvider {
+//#if MC >= 12004
 	public static final MapCodec<LockedSmartDoorBlock> CODEC = createCodec(LockedSmartDoorBlock::new);
+//#endif
 	private static final int RELOCK_TICKS = 80;
 	public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
 
@@ -41,8 +47,10 @@ public class LockedSmartDoorBlock extends SmartDoorBlock implements BlockEntityP
 		setDefaultState(getDefaultState().with(LOCKED, true));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends DoorBlock> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -95,7 +103,15 @@ public class LockedSmartDoorBlock extends SmartDoorBlock implements BlockEntityP
 		return state == null ? null : state.with(OPEN, false).with(POWERED, false);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (state.get(LOCKED)) {

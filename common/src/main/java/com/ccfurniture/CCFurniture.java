@@ -1,5 +1,6 @@
 package com.ccfurniture;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.block.ModBlocks;
 import com.ccfurniture.blockentity.ModBlockEntities;
@@ -18,7 +19,7 @@ public final class CCFurniture {
 	public static final Logger LOGGER = LoggerFactory.getLogger("CC: Furniture");
 
 	public static Identifier id(String path) {
-		return new Identifier(MOD_ID, path);
+		return Compat.id(MOD_ID, path);
 	}
 
 	public static void loadConfig() {

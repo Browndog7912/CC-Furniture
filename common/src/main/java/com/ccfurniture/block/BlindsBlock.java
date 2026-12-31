@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.BlindsBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -25,7 +30,9 @@ import net.minecraft.world.World;
 
 /** Window blinds. Closed blinds block light. Right-click, redstone (powered = open) or a computer. */
 public class BlindsBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<BlindsBlock> CODEC = createCodec(BlindsBlock::new);
+//#endif
 	public static final BooleanProperty OPEN = Properties.OPEN;
 	public static final BooleanProperty POWERED = Properties.POWERED;
 
@@ -35,8 +42,10 @@ public class BlindsBlock extends FacingBlockWithEntity {
 			.with(FACING, Direction.NORTH).with(OPEN, false).with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -74,7 +83,15 @@ public class BlindsBlock extends FacingBlockWithEntity {
 		return state.get(OPEN);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		world.setBlockState(pos, state.cycle(OPEN), 3);

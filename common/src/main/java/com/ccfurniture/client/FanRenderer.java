@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.block.FanBlock;
 import com.ccfurniture.blockentity.FanBlockEntity;
 import net.minecraft.block.BlockState;
@@ -16,7 +17,7 @@ import net.minecraft.world.World;
 
 /** Draws the four fan blades and spins them while the fan is on, easing up to speed and winding down. */
 public class FanRenderer implements BlockEntityRenderer<FanBlockEntity> {
-	private static final Identifier TEXTURE = new Identifier("cc_furniture", "textures/block/mat_fan_blade.png");
+	private static final Identifier TEXTURE = Compat.id("cc_furniture", "textures/block/mat_fan_blade.png");
 	private static final float TOP_SPEED = 28f;   // degrees per tick
 
 	public FanRenderer(BlockEntityRendererFactory.Context ctx) {}

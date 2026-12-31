@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 /** What the computer made of this device: a switch, button, slider or media control, and its icon. */
-public class SmartComputerBlockEntity extends BlockEntity {
+public class SmartComputerBlockEntity extends ModBlockEntity {
 	private static final String DEFAULT_LABEL = "Computer";
 
 	private CustomWidget widget = fresh(CustomWidget.Kind.SWITCH);
@@ -109,8 +109,8 @@ public class SmartComputerBlockEntity extends BlockEntity {
 	public void removeListener(WidgetListener l) { listeners.remove(l); }
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Kind", widget.kind.ordinal());
 		nbt.putString("Label", widget.label);
 		nbt.putBoolean("On", widget.on);
@@ -125,8 +125,8 @@ public class SmartComputerBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		CustomWidget.Kind[] kinds = CustomWidget.Kind.values();
 		widget = fresh(kinds[Math.max(0, Math.min(kinds.length - 1, nbt.getInt("Kind")))]);
 		if (nbt.contains("Label")) {

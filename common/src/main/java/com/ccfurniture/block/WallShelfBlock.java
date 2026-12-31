@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.WallShelfBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockState;
@@ -24,15 +28,19 @@ import net.minecraft.world.World;
 
 /** Wall shelf with three display spots. Right-click with an item to put one down, empty hand to take it. */
 public class WallShelfBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<WallShelfBlock> CODEC = createCodec(WallShelfBlock::new);
+//#endif
 
 	public WallShelfBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
@@ -62,7 +70,15 @@ public class WallShelfBlock extends FacingBlockWithEntity {
 		return Math.max(0, Math.min(2, (int) ((1.0 - modelX) * 3.0)));
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (!(world.getBlockEntity(pos) instanceof WallShelfBlockEntity shelf)) return ActionResult.PASS;
 		int slot = spot(hit, pos, state.get(FACING));

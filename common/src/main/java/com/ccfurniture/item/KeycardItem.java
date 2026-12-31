@@ -1,5 +1,6 @@
 package com.ccfurniture.item;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,14 +21,18 @@ public class KeycardItem extends Item {
 
 	@Nullable
 	public static UUID card(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt != null && nbt.containsUuid("Card") ? nbt.getUuid("Card") : null;
 	}
 
 	/** The card's number, giving it one if it is blank. */
 	public static UUID orNewCard(ItemStack stack) {
 		UUID id = card(stack);
-		if (id == null) stack.getOrCreateNbt().putUuid("Card", id = UUID.randomUUID());
+		if (id == null) {
+			NbtCompound nbt = Compat.nbtForEdit(stack);
+			nbt.putUuid("Card", id = UUID.randomUUID());
+			Compat.setNbt(stack, nbt);
+		}
 		return id;
 	}
 

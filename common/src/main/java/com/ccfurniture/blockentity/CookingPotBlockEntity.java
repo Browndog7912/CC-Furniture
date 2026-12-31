@@ -131,8 +131,8 @@ public class CookingPotBlockEntity extends HeatedWaterBlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Red", redMushrooms);
 		nbt.putInt("Brown", brownMushrooms);
 		nbt.putInt("Beetroot", beetroots);
@@ -142,8 +142,8 @@ public class CookingPotBlockEntity extends HeatedWaterBlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		redMushrooms = nbt.getInt("Red");
 		brownMushrooms = nbt.getInt("Brown");
 		beetroots = nbt.getInt("Beetroot");

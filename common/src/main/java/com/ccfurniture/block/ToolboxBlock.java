@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.ToolboxBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -25,15 +29,19 @@ import net.minecraft.world.World;
 
 /** Toolbox: 9 slots that stay inside when you pick it up (like a small shulker box). */
 public class ToolboxBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<ToolboxBlock> CODEC = createCodec(ToolboxBlock::new);
+//#endif
 
 	public ToolboxBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
@@ -45,7 +53,15 @@ public class ToolboxBlock extends FacingBlockWithEntity {
 		return rotated(state.get(FACING), 1.5, 0, 4, 14.5, 11, 12);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof ToolboxBlockEntity be) {

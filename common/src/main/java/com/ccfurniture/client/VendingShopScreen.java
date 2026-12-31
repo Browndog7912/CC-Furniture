@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.screen.VendingShopScreenHandler;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -11,7 +12,7 @@ import net.minecraft.util.Identifier;
 
 /** What customers see: each product, its price and stock, and a Buy button. */
 public class VendingShopScreen extends HandledScreen<VendingShopScreenHandler> {
-	private static final Identifier TEXTURE = new Identifier("cc_furniture", "textures/gui/vending_shop.png");
+	private static final Identifier TEXTURE = Compat.id("cc_furniture", "textures/gui/vending_shop.png");
 	private final ButtonWidget[] buttons = new ButtonWidget[9];
 
 	public VendingShopScreen(VendingShopScreenHandler handler, PlayerInventory inventory, Text title) {

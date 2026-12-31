@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.blockentity.ThermostatBlockEntity;
 import com.ccfurniture.util.ButtonHelper;
@@ -30,15 +35,19 @@ import org.jetbrains.annotations.Nullable;
  * Sneak + right-click starts linking (see ClimateLinking).
  */
 public class ThermostatBlock extends WallMountedBlock {
+//#if MC >= 12004
 	public static final MapCodec<ThermostatBlock> CODEC = createCodec(ThermostatBlock::new);
+//#endif
 
 	public ThermostatBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -56,7 +65,15 @@ public class ThermostatBlock extends WallMountedBlock {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.THERMOSTAT, ThermostatBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof ThermostatBlockEntity thermostat)) return ActionResult.PASS;

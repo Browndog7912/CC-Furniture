@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.ModMenuFactory;
 import com.ccfurniture.mail.MailRegistry;
 import com.ccfurniture.screen.CollectionBoxScreenHandler;
@@ -32,7 +33,7 @@ public class CollectionBoxBlockEntity extends SimpleContainerBlockEntity impleme
 		int before = stack.getCount();
 		for (int i = 0; i < SIZE && !stack.isEmpty(); i++) {
 			ItemStack s = inventory.get(i);
-			if (!s.isEmpty() && ItemStack.canCombine(s, stack)) {
+			if (!s.isEmpty() && Compat.canCombine(s, stack)) {
 				int move = Math.min(stack.getCount(), s.getMaxCount() - s.getCount());
 				if (move > 0) {
 					s.increment(move);

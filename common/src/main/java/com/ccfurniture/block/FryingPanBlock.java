@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.FryingPanBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +36,9 @@ import org.jetbrains.annotations.Nullable;
  * it fries. Right-click with an empty hand to take the food back out.
  */
 public class FryingPanBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<FryingPanBlock> CODEC = createCodec(FryingPanBlock::new);
+//#endif
 	public static final BooleanProperty FOOD = BooleanProperty.of("food");
 
 	public FryingPanBlock(Settings settings) {
@@ -40,8 +46,10 @@ public class FryingPanBlock extends FacingBlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(FOOD, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -65,7 +73,15 @@ public class FryingPanBlock extends FacingBlockWithEntity {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.FRYING_PAN, FryingPanBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		if (!(world.getBlockEntity(pos) instanceof FryingPanBlockEntity pan)) return ActionResult.PASS;

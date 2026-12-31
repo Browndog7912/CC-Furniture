@@ -14,7 +14,9 @@ import net.minecraft.world.BlockView;
 
 /** Striped road barrier. Barriers side by side form one line. Like a fence, it cannot be jumped over. */
 public class RoadBarrierBlock extends HorizontalFacingBlock {
+//#if MC >= 12004
 	public static final MapCodec<RoadBarrierBlock> CODEC = createCodec(RoadBarrierBlock::new);
+//#endif
 	private static final VoxelShape NS = Block.createCuboidShape(0, 0, 3, 16, 16, 13);
 	private static final VoxelShape EW = Block.createCuboidShape(3, 0, 0, 13, 16, 16);
 	private static final VoxelShape NS_COLLISION = Block.createCuboidShape(0, 0, 6.5, 16, 24, 9.5);
@@ -25,8 +27,10 @@ public class RoadBarrierBlock extends HorizontalFacingBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends HorizontalFacingBlock> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

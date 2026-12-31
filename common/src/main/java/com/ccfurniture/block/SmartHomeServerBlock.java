@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.blockentity.SmartHomeServerBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -26,15 +30,19 @@ import org.jetbrains.annotations.Nullable;
 
 /** The smart home server. Right-click (owner): settings. Only the owner can break it. */
 public class SmartHomeServerBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<SmartHomeServerBlock> CODEC = createCodec(SmartHomeServerBlock::new);
+//#endif
 
 	public SmartHomeServerBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -66,7 +74,15 @@ public class SmartHomeServerBlock extends FacingBlockWithEntity {
 		return super.calcBlockBreakingDelta(state, player, world, pos);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof SmartHomeServerBlockEntity server && player instanceof ServerPlayerEntity sp) {

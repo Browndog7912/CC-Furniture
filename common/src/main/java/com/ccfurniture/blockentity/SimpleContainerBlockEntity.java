@@ -61,15 +61,15 @@ public abstract class SimpleContainerBlockEntity extends LockableContainerBlockE
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
-		Inventories.writeNbt(nbt, inventory);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
+		writeItems(nbt, inventory);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		inventory = DefaultedList.ofSize(inventory.size(), ItemStack.EMPTY);
-		Inventories.readNbt(nbt, inventory);
+		readItems(nbt, inventory);
 	}
 }

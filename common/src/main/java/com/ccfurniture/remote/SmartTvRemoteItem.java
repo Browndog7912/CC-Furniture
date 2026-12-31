@@ -1,5 +1,6 @@
 package com.ccfurniture.remote;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -43,13 +44,13 @@ public class SmartTvRemoteItem extends Item {
 
 	@Override
 	public boolean hasGlint(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt != null && (nbt.contains(COMPUTER) || nbt.contains(HOME));
 	}
 
 	@Override
 	public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		if (nbt != null && nbt.contains(COMPUTER)) tooltip.add(paired("computer", nbt.getLong(COMPUTER)));
 		if (nbt != null && nbt.contains(HOME)) tooltip.add(paired("home", nbt.getLong(HOME)));
 		if (!hasGlint(stack)) tooltip.add(Text.translatable("item.cc_furniture.smart_tv_remote.unpaired").formatted(Formatting.GRAY));

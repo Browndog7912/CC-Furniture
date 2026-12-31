@@ -39,7 +39,7 @@ import java.util.UUID;
  * The smart home's computer: it keeps the list of linked devices (with the room each is in), who may control them,
  * and the automations. Home views and the Smart Home Link talk to it.
  */
-public class SmartHomeServerBlockEntity extends BlockEntity {
+public class SmartHomeServerBlockEntity extends ModBlockEntity {
 	/** Rooms 0 ("No room") to BUILTIN_ROOMS - 1 always exist; players add the ones from there up to ROOMS - 1. */
 	public static final int BUILTIN_ROOMS = 8;
 	public static final int ROOMS = 16; // the HomeView syncs which rooms have tiles as 16 bits
@@ -836,8 +836,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 
 	// ---- saving ----
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (owner != null) nbt.putUuid("Owner", owner);
 		nbt.putString("OwnerName", ownerName);
 		nbt.putBoolean("Guests", guests);
@@ -880,8 +880,8 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
 		ownerName = nbt.getString("OwnerName");
 		guests = !nbt.contains("Guests") || nbt.getBoolean("Guests");
@@ -923,7 +923,7 @@ public class SmartHomeServerBlockEntity extends BlockEntity {
 
 	/** Clients only need the owner (for the breaking check). */
 	@Override
-	public NbtCompound toInitialChunkDataNbt() {
+	protected NbtCompound initialData() {
 		NbtCompound nbt = new NbtCompound();
 		if (owner != null) nbt.putUuid("Owner", owner);
 		return nbt;

@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.entity.ModEntities;
 import com.ccfurniture.entity.SeatEntity;
 import com.mojang.serialization.MapCodec;
@@ -23,15 +28,19 @@ import net.minecraft.world.World;
 
 /** Armchair: right-click to sit, sneak to get up. */
 public class ArmchairBlock extends HorizontalFacingBlock {
+//#if MC >= 12004
 	public static final MapCodec<ArmchairBlock> CODEC = createCodec(ArmchairBlock::new);
+//#endif
 
 	public ArmchairBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends HorizontalFacingBlock> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -55,7 +64,15 @@ public class ArmchairBlock extends HorizontalFacingBlock {
 		return VoxelShapes.union(seat, back);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (player.isSneaking() || player.hasVehicle() || !player.getStackInHand(hand).isEmpty()) return ActionResult.PASS;
 		if (world.isClient) return ActionResult.SUCCESS;

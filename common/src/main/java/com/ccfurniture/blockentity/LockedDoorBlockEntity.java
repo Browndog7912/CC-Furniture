@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Who owns a locked smart door and which key and keycards open it (kept in its lower half; server only). */
-public class LockedDoorBlockEntity extends BlockEntity {
+public class LockedDoorBlockEntity extends ModBlockEntity {
 	@Nullable
 	public UUID owner;
 	@Nullable
@@ -27,8 +27,8 @@ public class LockedDoorBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (owner != null) nbt.putUuid("Owner", owner);
 		if (lock != null) nbt.putUuid("Lock", lock);
 		NbtList list = new NbtList();
@@ -42,8 +42,8 @@ public class LockedDoorBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
 		lock = nbt.containsUuid("Lock") ? nbt.getUuid("Lock") : null;
 		cards.clear();

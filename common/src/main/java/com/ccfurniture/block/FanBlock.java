@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.FanBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -29,7 +34,9 @@ import net.minecraft.world.World;
 
 /** Fan: right-click or a redstone signal turns it on; the blades spin (drawn by FanRenderer). */
 public class FanBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<FanBlock> CODEC = createCodec(FanBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	public static final BooleanProperty ON = BooleanProperty.of("on");
 	public static final BooleanProperty POWERED = Properties.POWERED;
@@ -44,8 +51,10 @@ public class FanBlock extends BlockWithEntity {
 			.with(FACING, Direction.NORTH).with(ON, false).with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -88,7 +97,15 @@ public class FanBlock extends BlockWithEntity {
 	}
 
 	/** Right-click toggles. */
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		boolean on = !state.get(ON);

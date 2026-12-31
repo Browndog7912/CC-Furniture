@@ -27,7 +27,7 @@ import java.util.List;
  * Controls the linked units (up to the configured maximum, 8 by default). The shown room temperature moves 1 degree a second towards the target while a
  * matching unit runs, and back towards the outside temperature otherwise.
  */
-public class ThermostatBlockEntity extends BlockEntity {
+public class ThermostatBlockEntity extends ModBlockEntity {
 	private final List<BlockPos> units = new ArrayList<>();
 	private int target = 21;
 	private Climate.Mode mode = Climate.Mode.OFF;
@@ -149,8 +149,8 @@ public class ThermostatBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Target", target);
 		nbt.putInt("Mode", mode.ordinal());
 		nbt.putInt("Room", room);
@@ -159,8 +159,8 @@ public class ThermostatBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		if (nbt.contains("Target")) target = nbt.getInt("Target");
 		mode = Climate.Mode.values()[Math.floorMod(nbt.getInt("Mode"), Climate.Mode.values().length)];
 		if (nbt.contains("Room")) room = nbt.getInt("Room");
@@ -171,7 +171,7 @@ public class ThermostatBlockEntity extends BlockEntity {
 
 	/** The client draws the screen, so it needs the numbers. */
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	public Packet<ClientPlayPacketListener> toUpdatePacket() {

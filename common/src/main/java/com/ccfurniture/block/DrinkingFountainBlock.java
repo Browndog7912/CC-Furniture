@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.DrinkingFountainBlockEntity;
 import com.ccfurniture.item.ModItems;
 import com.ccfurniture.item.ReusableWaterBottleItem;
@@ -18,8 +22,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -45,7 +47,9 @@ import net.minecraft.world.World;
  * and reusable water bottles. With TAN installed a glass bottle becomes TAN's purified water bottle.
  */
 public class DrinkingFountainBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<DrinkingFountainBlock> CODEC = createCodec(DrinkingFountainBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	private static final VoxelShape SHAPE = Block.createCuboidShape(3, 0, 3, 13, 15, 13);
 
@@ -54,8 +58,10 @@ public class DrinkingFountainBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -90,7 +96,15 @@ public class DrinkingFountainBlock extends BlockWithEntity {
 		return new DrinkingFountainBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		boolean usable = held.isEmpty() || held.isOf(Items.BUCKET) || held.isOf(Items.GLASS_BOTTLE)
@@ -147,7 +161,7 @@ public class DrinkingFountainBlock extends BlockWithEntity {
 
 	/** TAN's purified water bottle when available, otherwise a vanilla water bottle. */
 	private static ItemStack filledGlassBottle() {
-		Item purified = Registries.ITEM.getOrEmpty(new Identifier("toughasnails", "purified_water_bottle")).orElse(null);
-		return purified != null ? new ItemStack(purified) : PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+		Item purified = Registries.ITEM.getOrEmpty(Compat.id("toughasnails", "purified_water_bottle")).orElse(null);
+		return purified != null ? new ItemStack(purified) : Compat.waterBottle();
 	}
 }

@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /** Air conditioner or heater: its target temperature and the thermostat it is linked to, if any. */
-public class ClimateUnitBlockEntity extends BlockEntity {
+public class ClimateUnitBlockEntity extends ModBlockEntity {
 	@Nullable
 	private BlockPos thermostat;
 	private int target;
@@ -104,15 +104,15 @@ public class ClimateUnitBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Target", target);
 		if (thermostat != null) nbt.putLong("Thermostat", thermostat.asLong());
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		if (nbt.contains("Target")) target = nbt.getInt("Target");
 		thermostat = nbt.contains("Thermostat") ? BlockPos.fromLong(nbt.getLong("Thermostat")) : null;
 	}

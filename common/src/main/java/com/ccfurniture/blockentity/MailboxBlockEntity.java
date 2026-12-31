@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.ModMenuFactory;
 import com.ccfurniture.block.MailboxBlock;
 import com.ccfurniture.mail.MailRegistry;
@@ -118,7 +119,7 @@ public class MailboxBlockEntity extends SimpleContainerBlockEntity implements Mo
 	public static void deliver(MinecraftServer server, MailRegistry reg, String target) {
 		MailRegistry.Entry e = reg.get(target);
 		if (e == null || !e.owned) return;
-		ServerWorld w = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(e.dim)));
+		ServerWorld w = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Compat.id(e.dim)));
 		BlockPos p = BlockPos.fromLong(e.pos);
 		if (w != null && w.isChunkLoaded(p) && w.getBlockEntity(p) instanceof MailboxBlockEntity m) m.pullMail();
 	}
@@ -148,7 +149,7 @@ public class MailboxBlockEntity extends SimpleContainerBlockEntity implements Mo
 	private void insertInbox(ItemStack stack) {
 		for (int i = 0; i < INBOX && !stack.isEmpty(); i++) {
 			ItemStack s = inventory.get(i);
-			if (!s.isEmpty() && ItemStack.canCombine(s, stack)) {
+			if (!s.isEmpty() && Compat.canCombine(s, stack)) {
 				int move = Math.min(stack.getCount(), s.getMaxCount() - s.getCount());
 				if (move > 0) {
 					s.increment(move);
@@ -200,14 +201,14 @@ public class MailboxBlockEntity extends SimpleContainerBlockEntity implements Mo
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putString("Address", address);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		address = nbt.getString("Address");
 	}
 }

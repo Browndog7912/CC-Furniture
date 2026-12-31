@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.screen.Machine;
 import com.ccfurniture.screen.MachineKind;
 import com.ccfurniture.screen.MachineScreenHandler;
@@ -45,7 +46,7 @@ public class MachineScreen extends HandledScreen<MachineScreenHandler> {
 	@Override
 	protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
 		String name = handler.kind.name().toLowerCase(Locale.ROOT);
-		context.drawTexture(new Identifier("cc_furniture", "textures/gui/machine_" + name + ".png"),
+		context.drawTexture(Compat.id("cc_furniture", "textures/gui/machine_" + name + ".png"),
 			x, y, 0, 0, backgroundWidth, backgroundHeight);
 		// progress bar
 		context.fill(x + PANEL_X, y + 40, x + PANEL_X + PANEL_WIDTH, y + 45, 0xFF555555);

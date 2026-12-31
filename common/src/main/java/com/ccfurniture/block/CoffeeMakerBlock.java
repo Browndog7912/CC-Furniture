@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import net.minecraft.util.ItemScatterer;
 import com.ccfurniture.blockentity.CoffeeMakerBlockEntity;
@@ -45,7 +49,9 @@ import org.jetbrains.annotations.Nullable;
  * Water bucket = water, cocoa beans = coffee beans, anything else opens the GUI.
  */
 public class CoffeeMakerBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<CoffeeMakerBlock> CODEC = createCodec(CoffeeMakerBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	public static final BooleanProperty RUNNING = BooleanProperty.of("running");
 	private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 15, 14);
@@ -55,8 +61,10 @@ public class CoffeeMakerBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(RUNNING, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -97,7 +105,15 @@ public class CoffeeMakerBlock extends BlockWithEntity {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.COFFEE_MAKER, CoffeeMakerBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof CoffeeMakerBlockEntity cm)) return ActionResult.PASS;

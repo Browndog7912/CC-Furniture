@@ -1,5 +1,6 @@
 package com.ccfurniture.item;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -26,11 +27,14 @@ public class ReusableWaterBottleItem extends Item {
 	}
 
 	public static int getDrinks(ItemStack stack) {
-		return stack.getNbt() == null ? 0 : stack.getNbt().getInt(KEY);
+		NbtCompound nbt = Compat.getNbt(stack);
+		return nbt == null ? 0 : nbt.getInt(KEY);
 	}
 
 	public static void setDrinks(ItemStack stack, int drinks) {
-		stack.getOrCreateNbt().putInt(KEY, Math.max(0, Math.min(MAX_DRINKS, drinks)));
+		NbtCompound nbt = Compat.nbtForEdit(stack);
+		nbt.putInt(KEY, Math.max(0, Math.min(MAX_DRINKS, drinks)));
+		Compat.setNbt(stack, nbt);
 	}
 
 	@Override

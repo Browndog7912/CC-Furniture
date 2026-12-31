@@ -13,7 +13,7 @@ import net.minecraft.world.World;
  * container directly below it (for example a water cooler). As a {@link WaterContainer} it takes water of
  * either kind in and gives purified water out.
  */
-public class WaterPurifierBlockEntity extends BlockEntity implements WaterContainer {
+public class WaterPurifierBlockEntity extends ModBlockEntity implements WaterContainer {
 	public static final int TANK_ML = 4000;
 	public static final int STEP_ML = 250;
 
@@ -80,15 +80,15 @@ public class WaterPurifierBlockEntity extends BlockEntity implements WaterContai
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Dirty", dirty);
 		nbt.putInt("Clean", clean);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		dirty = Math.max(0, Math.min(TANK_ML, nbt.getInt("Dirty")));
 		clean = Math.max(0, Math.min(TANK_ML, nbt.getInt("Clean")));
 	}

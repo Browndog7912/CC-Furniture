@@ -5,7 +5,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 
 /** Fan. Holds no data; the client-only fields drive the blade animation. */
-public class FanBlockEntity extends BlockEntity {
+public class FanBlockEntity extends ModBlockEntity {
 	/** Client only: current blade angle in degrees. */
 	public float spin = 0f;
 	/** Client only: current speed in degrees per tick (eases up and down). */

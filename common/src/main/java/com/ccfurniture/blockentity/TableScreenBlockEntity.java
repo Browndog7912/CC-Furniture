@@ -18,7 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
 /** A table's screen: linked to a restaurant server, which gives it a table number and a menu. */
-public class TableScreenBlockEntity extends BlockEntity implements ModMenuFactory {
+public class TableScreenBlockEntity extends ModBlockEntity implements ModMenuFactory {
 	public static final int NONE = 0, WAITING = 1, COOKING = 2, READY = 3;
 
 	@Nullable
@@ -83,23 +83,23 @@ public class TableScreenBlockEntity extends BlockEntity implements ModMenuFactor
 	public void writeScreenOpeningData(ServerPlayerEntity player, PacketByteBuf buf) {}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (server != null) nbt.putLong("Server", server.asLong());
 		nbt.putInt("Number", number);
 		nbt.putInt("Status", status);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		server = nbt.contains("Server") ? BlockPos.fromLong(nbt.getLong("Server")) : null;
 		number = nbt.getInt("Number");
 		status = nbt.getInt("Status");
 	}
 
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }

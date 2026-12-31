@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.WaterCoolerBlockEntity;
 import com.ccfurniture.item.ModItems;
 import com.ccfurniture.item.ReusableWaterBottleItem;
@@ -29,7 +33,9 @@ import net.minecraft.world.World;
  * Fills buckets, glass bottles and reusable bottles.
  */
 public class WaterCoolerBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<WaterCoolerBlock> CODEC = createCodec(WaterCoolerBlock::new);
+//#endif
 	private static final VoxelShape SHAPE = Block.createCuboidShape(3, 0, 3, 13, 15, 13);
 	private static final int REUSABLE_BOTTLE_ML = 750;
 
@@ -37,8 +43,10 @@ public class WaterCoolerBlock extends FacingBlockWithEntity {
 		super(settings);
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -50,7 +58,15 @@ public class WaterCoolerBlock extends FacingBlockWithEntity {
 		return new WaterCoolerBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		boolean reusable = held.isOf(ModItems.REUSABLE_WATER_BOTTLE);

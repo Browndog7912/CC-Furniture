@@ -13,13 +13,17 @@ import net.minecraft.world.WorldView;
 
 /** A smart light that sits flat on the ceiling. */
 public class SmartCeilingLightBlock extends SmartLightBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartCeilingLightBlock> CODEC = createCodec(SmartCeilingLightBlock::new);
+//#endif
 	private static final VoxelShape SHAPE = createCuboidShape(3, 13.5, 3, 13, 16, 13);
 
 	public SmartCeilingLightBlock(Settings settings) { super(settings); }
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends net.minecraft.block.Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) { return SHAPE; }

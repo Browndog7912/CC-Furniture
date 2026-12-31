@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.KitchenCabinetBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +37,9 @@ import net.minecraft.world.World;
 
 /** Kitchen cabinet: a wall unit, 12 pixels deep, with double doors (18 slots). Hoppers work. */
 public class KitchenCabinetBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<KitchenCabinetBlock> CODEC = createCodec(KitchenCabinetBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	private static final VoxelShape N = Block.createCuboidShape(0, 0, 4, 16, 16, 16);
 	private static final VoxelShape E = Block.createCuboidShape(0, 0, 0, 12, 16, 16);
@@ -44,8 +51,10 @@ public class KitchenCabinetBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -85,7 +94,15 @@ public class KitchenCabinetBlock extends BlockWithEntity {
 		return new KitchenCabinetBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof KitchenCabinetBlockEntity be) {

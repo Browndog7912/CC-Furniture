@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.restaurant.RestaurantEvents;
 import com.mojang.serialization.MapCodec;
@@ -26,15 +30,19 @@ import net.minecraft.world.World;
  * Only the owner can break it.
  */
 public class RestaurantServerBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<RestaurantServerBlock> CODEC = createCodec(RestaurantServerBlock::new);
+//#endif
 
 	public RestaurantServerBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -60,7 +68,15 @@ public class RestaurantServerBlock extends FacingBlockWithEntity {
 		return super.calcBlockBreakingDelta(state, player, world, pos);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		RestaurantEvents.openSettings(player, world, pos);

@@ -119,7 +119,7 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<LockedDoorBlockEntity> LOCKED_DOOR = register("locked_door",
 		Platform.blockEntity(LockedDoorBlockEntity::new, ModBlocks.LOCKED_SMART_DOOR));
 
-	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
+	private static <T extends ModBlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, CCFurniture.id(name), type);
 	}
 

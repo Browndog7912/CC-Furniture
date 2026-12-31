@@ -1,5 +1,6 @@
 package com.ccfurniture.item;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -28,13 +29,13 @@ public class SmartHomeLinkItem extends Item {
 	}
 
 	public static void select(ItemStack stack, BlockPos server, String dimension) {
-		NbtCompound nbt = stack.getOrCreateNbt();
+		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putLong(SERVER, server.asLong());
 		nbt.putString(DIMENSION, dimension);
 	}
 
 	public static void clear(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		if (nbt != null) {
 			nbt.remove(SERVER);
 			nbt.remove(DIMENSION);
@@ -43,12 +44,12 @@ public class SmartHomeLinkItem extends Item {
 
 	@Nullable
 	public static BlockPos selectedServer(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt != null && nbt.contains(SERVER) ? BlockPos.fromLong(nbt.getLong(SERVER)) : null;
 	}
 
 	public static String selectedDimension(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt == null ? "" : nbt.getString(DIMENSION);
 	}
 

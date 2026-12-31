@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,7 +27,9 @@ import net.minecraft.world.World;
  * (0, 4, 8, 11, 15) and sets the brightness of the light it is bound to in the smart home server.
  */
 public class SmartDimmerBlock extends SmartWallBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartDimmerBlock> CODEC = createCodec(SmartDimmerBlock::new);
+//#endif
 	public static final int MAX_LEVEL = 4;
 	public static final IntProperty LEVEL = IntProperty.of("level", 0, MAX_LEVEL);
 
@@ -31,8 +38,10 @@ public class SmartDimmerBlock extends SmartWallBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(LEVEL, 0));
 	}
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -40,7 +49,15 @@ public class SmartDimmerBlock extends SmartWallBlock {
 		builder.add(LEVEL);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		int level = state.get(LEVEL);

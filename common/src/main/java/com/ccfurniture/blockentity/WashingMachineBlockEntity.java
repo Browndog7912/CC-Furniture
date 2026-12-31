@@ -124,15 +124,15 @@ public class WashingMachineBlockEntity extends SimpleContainerBlockEntity implem
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Water", water);
 		nbt.putInt("Progress", progress);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		water = nbt.getInt("Water");
 		progress = nbt.getInt("Progress");
 	}

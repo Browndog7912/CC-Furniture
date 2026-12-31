@@ -27,7 +27,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 
 /** A home view (wall or stand): a touch screen for the smart home server it is linked to. */
-public class HomeViewBlockEntity extends BlockEntity implements ModMenuFactory {
+public class HomeViewBlockEntity extends ModBlockEntity implements ModMenuFactory {
 	@Nullable
 	private BlockPos server;
 	/** Settings of this view (the settings menu on its screen). */
@@ -164,8 +164,8 @@ public class HomeViewBlockEntity extends BlockEntity implements ModMenuFactory {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (server != null) nbt.putLong("Server", server.asLong());
 		nbt.putBoolean("ServerTime", serverTime);
 		nbt.putBoolean("TwentyFour", twentyFourHour);
@@ -194,8 +194,8 @@ public class HomeViewBlockEntity extends BlockEntity implements ModMenuFactory {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		server = nbt.contains("Server") ? BlockPos.fromLong(nbt.getLong("Server")) : null;
 		serverTime = nbt.getBoolean("ServerTime");
 		twentyFourHour = nbt.getBoolean("TwentyFour");
@@ -223,7 +223,7 @@ public class HomeViewBlockEntity extends BlockEntity implements ModMenuFactory {
 	}
 
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }

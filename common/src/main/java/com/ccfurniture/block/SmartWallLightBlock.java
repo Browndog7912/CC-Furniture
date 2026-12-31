@@ -15,12 +15,16 @@ import org.jetbrains.annotations.Nullable;
 
 /** A smart light that hangs on the side of a solid block. */
 public class SmartWallLightBlock extends SmartLightBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartWallLightBlock> CODEC = createCodec(SmartWallLightBlock::new);
+//#endif
 
 	public SmartWallLightBlock(Settings settings) { super(settings); }
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends net.minecraft.block.Block> getCodec() { return CODEC; }
+//#endif
 
 	/** Same as FacingBlockWithEntity.rotated, for a north-facing box. */
 	private static VoxelShape rotated(Direction facing, double x0, double y0, double z0, double x1, double y1, double z1) {

@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.blockentity.ToasterBlockEntity;
@@ -46,7 +50,9 @@ import org.jetbrains.annotations.Nullable;
  * click the lever on the front to toast.
  */
 public class ToasterBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<ToasterBlock> CODEC = createCodec(ToasterBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 	public static final BooleanProperty RUNNING = BooleanProperty.of("running");
 	public static final IntProperty SLICES = IntProperty.of("slices", 0, 2);
@@ -60,8 +66,10 @@ public class ToasterBlock extends BlockWithEntity {
 			.with(FACING, Direction.NORTH).with(RUNNING, false).with(SLICES, 0));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -102,7 +110,15 @@ public class ToasterBlock extends BlockWithEntity {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.TOASTER, ToasterBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof ToasterBlockEntity toaster)) return ActionResult.PASS;

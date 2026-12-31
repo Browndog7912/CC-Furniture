@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.KitchenScreenBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -24,15 +29,19 @@ import net.minecraft.world.World;
  * selected restaurant server (see RestaurantEvents).
  */
 public class KitchenScreenBlock extends WallMountedBlock {
+//#if MC >= 12004
 	public static final MapCodec<KitchenScreenBlock> CODEC = createCodec(KitchenScreenBlock::new);
+//#endif
 
 	public KitchenScreenBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -44,7 +53,15 @@ public class KitchenScreenBlock extends WallMountedBlock {
 		return new KitchenScreenBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof KitchenScreenBlockEntity screen && player instanceof ServerPlayerEntity sp) {

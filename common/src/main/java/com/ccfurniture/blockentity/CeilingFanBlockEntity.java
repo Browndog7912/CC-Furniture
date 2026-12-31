@@ -5,7 +5,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 
 /** Smart ceiling fan. Its settings live in the block state; these client-only fields drive the animation. */
-public class CeilingFanBlockEntity extends BlockEntity {
+public class CeilingFanBlockEntity extends ModBlockEntity {
 	/** Client only: current blade angle in degrees. */
 	public float spin = 0f;
 	/** Client only: current speed in degrees per tick (negative when reversed). */

@@ -15,7 +15,7 @@ import java.util.Arrays;
  * A kitchen order screen: linked to a restaurant server, it shows that restaurant's open orders and lets staff
  * work through them. It keeps a copy of the order counts (pushed by the server) for its display.
  */
-public class KitchenScreenBlockEntity extends BlockEntity {
+public class KitchenScreenBlockEntity extends ModBlockEntity {
 	@Nullable
 	private BlockPos server;
 	private int[] counts = new int[3];
@@ -66,23 +66,23 @@ public class KitchenScreenBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (server != null) nbt.putLong("Server", server.asLong());
 		nbt.putIntArray("Counts", counts);
 		nbt.putInt("Calls", calls);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		server = nbt.contains("Server") ? BlockPos.fromLong(nbt.getLong("Server")) : null;
 		counts = Arrays.copyOf(nbt.getIntArray("Counts"), 3);
 		calls = nbt.getInt("Calls");
 	}
 
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }

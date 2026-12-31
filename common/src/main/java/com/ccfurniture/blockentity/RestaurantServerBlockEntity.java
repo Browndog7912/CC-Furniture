@@ -41,7 +41,7 @@ import java.util.UUID;
  * currency item) and links table screens to it. Placed orders show up as tickets that anyone can move along:
  * waiting, cooking, ready, served.
  */
-public class RestaurantServerBlockEntity extends BlockEntity {
+public class RestaurantServerBlockEntity extends ModBlockEntity {
 	public static final int MENU = 96;
 	public static final int CATEGORIES = 4;
 	public static final int MAX_QTY = 9;
@@ -443,19 +443,19 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 
 	// ---- saving and syncing ----
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (owner != null) nbt.putUuid("Owner", owner);
 		NbtList menu = new NbtList();
 		for (int i = 0; i < MENU; i++) {
 			NbtCompound entry = new NbtCompound();
-			if (!dishes[i].isEmpty()) entry.put("Dish", dishes[i].writeNbt(new NbtCompound()));
+			if (!dishes[i].isEmpty()) entry.put("Dish", stackToNbt(dishes[i]));
 			entry.putInt("Price", prices[i]);
 			entry.putInt("Category", categories[i]);
 			menu.add(entry);
 		}
 		nbt.put("Menu", menu);
-		nbt.put("Currency", currency.writeNbt(new NbtCompound()));
+		nbt.put("Currency", stackToNbt(currency));
 		nbt.putInt("Earnings", earnings);
 		nbt.putInt("NextId", nextOrderId);
 		NbtList orderList = new NbtList();
@@ -478,20 +478,20 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
 		if (nbt.contains("Menu", NbtElement.LIST_TYPE)) {
 			NbtList menu = nbt.getList("Menu", NbtElement.COMPOUND_TYPE);
 			for (int i = 0; i < MENU; i++) {
 				NbtCompound entry = i < menu.size() ? menu.getCompound(i) : new NbtCompound();
-				dishes[i] = entry.contains("Dish") ? ItemStack.fromNbt(entry.getCompound("Dish")) : ItemStack.EMPTY;
+				dishes[i] = entry.contains("Dish") ? stackFromNbt(entry.getCompound("Dish")) : ItemStack.EMPTY;
 				prices[i] = Math.max(0, Math.min(MAX_PRICE, entry.getInt("Price")));
 				categories[i] = Math.max(0, Math.min(CATEGORIES - 1, entry.getInt("Category")));
 			}
 		}
 		if (nbt.contains("Currency")) {
-			ItemStack c = ItemStack.fromNbt(nbt.getCompound("Currency"));
+			ItemStack c = stackFromNbt(nbt.getCompound("Currency"));
 			if (!c.isEmpty()) currency = c;
 		}
 		earnings = nbt.getInt("Earnings");
@@ -522,7 +522,7 @@ public class RestaurantServerBlockEntity extends BlockEntity {
 
 	/** Clients only need the owner (for the breaking check). */
 	@Override
-	public NbtCompound toInitialChunkDataNbt() {
+	protected NbtCompound initialData() {
 		NbtCompound nbt = new NbtCompound();
 		if (owner != null) nbt.putUuid("Owner", owner);
 		return nbt;

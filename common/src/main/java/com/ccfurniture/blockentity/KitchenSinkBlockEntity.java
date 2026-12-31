@@ -7,7 +7,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 
 /** Kitchen sink: the tap state lives in the block state; this just counts the water used. */
-public class KitchenSinkBlockEntity extends BlockEntity {
+public class KitchenSinkBlockEntity extends ModBlockEntity {
 	private long waterUsedMl = 0;
 
 	public KitchenSinkBlockEntity(BlockPos pos, BlockState state) {
@@ -33,14 +33,14 @@ public class KitchenSinkBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putLong("WaterUsed", waterUsedMl);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		waterUsedMl = nbt.getLong("WaterUsed");
 	}
 }

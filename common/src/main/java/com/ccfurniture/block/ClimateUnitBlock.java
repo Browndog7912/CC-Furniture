@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.ClimateUnitBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import net.minecraft.block.Block;
@@ -53,7 +58,15 @@ public abstract class ClimateUnitBlock extends WallMountedBlock {
 		return validateTicker(type, ModBlockEntities.CLIMATE_UNIT, ClimateUnitBlockEntity::serverTick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof ClimateUnitBlockEntity unit)) return ActionResult.PASS;

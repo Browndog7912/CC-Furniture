@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.PlateBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -30,7 +34,9 @@ import net.minecraft.world.World;
  * (sneak + empty hand takes it back).
  */
 public class PlateBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<PlateBlock> CODEC = createCodec(PlateBlock::new);
+//#endif
 	public static final BooleanProperty FULL = BooleanProperty.of("full");
 	private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 2, 14);
 
@@ -39,8 +45,10 @@ public class PlateBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FULL, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -60,13 +68,21 @@ public class PlateBlock extends BlockWithEntity {
 		return new PlateBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (!(world.getBlockEntity(pos) instanceof PlateBlockEntity plate)) return ActionResult.PASS;
 		ItemStack held = player.getStackInHand(hand);
 
 		if (!plate.hasFood()) {
-			if (!held.isFood()) return ActionResult.PASS;
+			if (!Compat.isFood(held)) return ActionResult.PASS;
 			if (world.isClient) return ActionResult.SUCCESS;
 			plate.setFood(held.copyWithCount(1));
 			if (!player.getAbilities().creativeMode) held.decrement(1);

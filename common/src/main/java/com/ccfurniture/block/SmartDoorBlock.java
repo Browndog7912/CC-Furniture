@@ -6,7 +6,9 @@ import net.minecraft.block.DoorBlock;
 
 /** A door the smart home can open and close. It also works by hand and with redstone like a wooden door. */
 public class SmartDoorBlock extends DoorBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartDoorBlock> CODEC = createCodec(SmartDoorBlock::new);
+//#endif
 
 	public SmartDoorBlock(Settings settings) {
 		this(BlockSetType.OAK, settings);
@@ -16,6 +18,8 @@ public class SmartDoorBlock extends DoorBlock {
 		super(type, settings);
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends DoorBlock> getCodec() { return CODEC; }
+//#endif
 }

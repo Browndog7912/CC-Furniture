@@ -8,7 +8,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 
 /** A block entity with one water tank. */
-public abstract class WaterBlockEntity extends BlockEntity implements WaterContainer {
+public abstract class WaterBlockEntity extends ModBlockEntity implements WaterContainer {
 	private final int capacity;
 	protected int water;
 	protected boolean purified;
@@ -57,15 +57,15 @@ public abstract class WaterBlockEntity extends BlockEntity implements WaterConta
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Water", water);
 		nbt.putBoolean("Purified", purified);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		water = Math.max(0, Math.min(capacity, nbt.getInt("Water")));
 		purified = nbt.getBoolean("Purified");
 	}

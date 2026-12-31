@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.FloorLampBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -32,7 +36,9 @@ import net.minecraft.world.WorldAccess;
 
 /** Two-block floor lamp. Right-click or a redstone signal switches it. Both halves always share ON. */
 public class FloorLampBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<FloorLampBlock> CODEC = createCodec(FloorLampBlock::new);
+//#endif
 	public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
 	public static final BooleanProperty ON = BooleanProperty.of("on");
 	public static final BooleanProperty POWERED = Properties.POWERED;
@@ -45,8 +51,10 @@ public class FloorLampBlock extends BlockWithEntity {
 			.with(HALF, DoubleBlockHalf.LOWER).with(ON, false).with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -101,7 +109,15 @@ public class FloorLampBlock extends BlockWithEntity {
 		return super.onBreak(world, pos, state, player);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		boolean on = !state.get(ON);

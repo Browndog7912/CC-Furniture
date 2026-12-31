@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.ClientPlatform;
 import com.ccfurniture.platform.Net;
 import com.ccfurniture.mail.MailboxNetworking;
@@ -15,7 +16,7 @@ import net.minecraft.util.Identifier;
 
 /** Collection box GUI: a "Send to" text box, a Send button and the 9 slots to drop mail into. */
 public class CollectionBoxScreen extends HandledScreen<CollectionBoxScreenHandler> {
-	private static final Identifier TEXTURE = new Identifier("cc_furniture", "textures/gui/collection_box.png");
+	private static final Identifier TEXTURE = Compat.id("cc_furniture", "textures/gui/collection_box.png");
 
 	private TextFieldWidget targetField;
 

@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -21,7 +26,9 @@ import net.minecraft.world.World;
 
 /** A camera on a wall. Link it to a smart home server to watch it from a HomeView; right-click turns it off and on. */
 public class SmartCameraBlock extends SmartWallBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartCameraBlock> CODEC = createCodec(SmartCameraBlock::new);
+//#endif
 	public static final BooleanProperty ON = BooleanProperty.of("on");
 
 	public SmartCameraBlock(Settings settings) {
@@ -29,8 +36,10 @@ public class SmartCameraBlock extends SmartWallBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(ON, true));
 	}
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -46,7 +55,15 @@ public class SmartCameraBlock extends SmartWallBlock {
 	@Override
 	public boolean emitsRedstonePower(BlockState state) { return false; }
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		boolean on = !state.get(ON);

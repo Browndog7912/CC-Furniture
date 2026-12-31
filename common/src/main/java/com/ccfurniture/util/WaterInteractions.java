@@ -5,8 +5,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
 import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -34,14 +32,14 @@ public final class WaterInteractions {
 	}
 
 	private static Item purifiedBottleItem() {
-		return Registries.ITEM.getOrEmpty(new Identifier("toughasnails", "purified_water_bottle")).orElse(null);
+		return Registries.ITEM.getOrEmpty(Compat.id("toughasnails", "purified_water_bottle")).orElse(null);
 	}
 
 	/** A bottle of water: TAN's purified bottle when that is the right kind and TAN is installed. */
 	public static ItemStack waterBottle(boolean purified) {
 		Item tan = purifiedBottleItem();
 		if (purified && tan != null) return new ItemStack(tan);
-		return PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+		return Compat.waterBottle();
 	}
 
 	private static Held classify(ItemStack stack) {
@@ -51,7 +49,7 @@ public final class WaterInteractions {
 		if (stack.isOf(Items.GLASS_BOTTLE)) return Held.EMPTY_BOTTLE;
 		Item tan = purifiedBottleItem();
 		if (tan != null && stack.isOf(tan)) return Held.PURIFIED_BOTTLE;
-		if (stack.isOf(Items.POTION) && PotionUtil.getPotion(stack) == Potions.WATER) return Held.WATER_BOTTLE;
+		if (Compat.isWaterBottle(stack)) return Held.WATER_BOTTLE;
 		return Held.NONE;
 	}
 

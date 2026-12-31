@@ -29,7 +29,7 @@ public class WallShelfBlockEntity extends SimpleContainerBlockEntity {
 	public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }
 
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	protected Text getContainerName() { return Text.translatable("block.cc_furniture.wall_shelf"); }

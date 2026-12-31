@@ -27,7 +27,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** Grill: works like the oven (furnace GUI, smoking recipes). The lid swings open while it burns. */
 public class GrillBlock extends AbstractFurnaceBlock {
+//#if MC >= 12004
 	public static final MapCodec<GrillBlock> CODEC = createCodec(GrillBlock::new);
+//#endif
 	private static final VoxelShape NS = Block.createCuboidShape(1, 0, 2, 15, 10, 14);
 	private static final VoxelShape EW = Block.createCuboidShape(2, 0, 1, 14, 10, 15);
 
@@ -35,10 +37,12 @@ public class GrillBlock extends AbstractFurnaceBlock {
 		super(settings);
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends AbstractFurnaceBlock> getCodec() {
 		return CODEC;
 	}
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {

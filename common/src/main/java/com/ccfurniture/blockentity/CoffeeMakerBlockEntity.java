@@ -30,7 +30,7 @@ import net.minecraft.world.World;
  * Coffee maker. Fill it with a water bucket (4 brews) and cocoa beans (1 bean per brew).
  * A brew takes 5 seconds and makes 2 cups, up to 8 waiting cups.
  */
-public class CoffeeMakerBlockEntity extends BlockEntity implements Machine {
+public class CoffeeMakerBlockEntity extends ModBlockEntity implements Machine {
 	public static final int MAX_WATER = 4;
 	public static final int MAX_BEANS = 16;
 	public static final int MAX_CUPS = 8;
@@ -164,21 +164,21 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements Machine {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putInt("Water", water);
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(items.size(), ItemStack.EMPTY);
 		for (int i = 0; i < items.size(); i++) list.set(i, items.getStack(i));
-		nbt.put("Slots", Inventories.writeNbt(new NbtCompound(), list));
+		nbt.put("Slots", writeItems(new NbtCompound(), list));
 		nbt.putInt("Progress", progress);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		water = nbt.getInt("Water");
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(items.size(), ItemStack.EMPTY);
-		Inventories.readNbt(nbt.getCompound("Slots"), list);
+		readItems(nbt.getCompound("Slots"), list);
 		for (int i = 0; i < items.size(); i++) items.setStack(i, list.get(i));
 		// worlds saved before the GUI stored plain numbers
 		if (nbt.contains("Beans")) setCount(MachineKind.COFFEE_BEANS, Items.COCOA_BEANS, nbt.getInt("Beans"));

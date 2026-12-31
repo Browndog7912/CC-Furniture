@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.blockentity.WaterTapBlockEntity;
 import com.ccfurniture.util.WaterInteractions;
@@ -36,7 +40,9 @@ import org.jetbrains.annotations.Nullable;
  * bottle can be filled from it.
  */
 public class WaterTapBlock extends WallMountedBlock {
+//#if MC >= 12004
 	public static final MapCodec<WaterTapBlock> CODEC = createCodec(WaterTapBlock::new);
+//#endif
 	public static final BooleanProperty ON = BooleanProperty.of("on");
 
 	public WaterTapBlock(Settings settings) {
@@ -44,8 +50,10 @@ public class WaterTapBlock extends WallMountedBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(ON, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -69,7 +77,15 @@ public class WaterTapBlock extends WallMountedBlock {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.WATER_TAP, WaterTapBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		if (!held.isEmpty() && !WaterInteractions.isWaterItem(held)) return ActionResult.PASS;

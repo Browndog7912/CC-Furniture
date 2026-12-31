@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /** While the tap is on it pours (unpurified) water into whatever water container is directly below it. */
-public class WaterTapBlockEntity extends BlockEntity {
+public class WaterTapBlockEntity extends ModBlockEntity {
 	public static final int POUR_ML = 100;
 
 	public WaterTapBlockEntity(BlockPos pos, BlockState state) {

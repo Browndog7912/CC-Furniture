@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.screen.VendingOwnerScreenHandler;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -13,7 +14,7 @@ import net.minecraft.util.Identifier;
 
 /** The owner's GUI: restock, set prices, collect earnings. */
 public class VendingOwnerScreen extends HandledScreen<VendingOwnerScreenHandler> {
-	private static final Identifier TEXTURE = new Identifier("cc_furniture", "textures/gui/vending_owner.png");
+	private static final Identifier TEXTURE = Compat.id("cc_furniture", "textures/gui/vending_owner.png");
 	/** Column whose price the buttons change. */
 	private int selected;
 

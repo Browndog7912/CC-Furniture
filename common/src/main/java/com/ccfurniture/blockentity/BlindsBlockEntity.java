@@ -5,7 +5,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 
 /** Holds no data; exists so computers can attach. */
-public class BlindsBlockEntity extends BlockEntity {
+public class BlindsBlockEntity extends ModBlockEntity {
 	public BlindsBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.BLINDS, pos, state);
 	}

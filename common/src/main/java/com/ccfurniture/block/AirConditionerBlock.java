@@ -9,14 +9,18 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 public class AirConditionerBlock extends ClimateUnitBlock {
+//#if MC >= 12004
 	public static final MapCodec<AirConditionerBlock> CODEC = createCodec(AirConditionerBlock::new);
+//#endif
 
 	public AirConditionerBlock(Settings settings) {
 		super(settings);
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public boolean isHeater() { return false; }

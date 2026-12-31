@@ -26,7 +26,7 @@ import java.time.ZoneId;
  * Base of every block that shows a clock (the alarm clock and the kitchen hood). Stores the clock's two settings. The client draws the time, so it needs them (plus, for server time, the
  * server's time zone and the difference between the server's and its own real-world clock).
  */
-public class ClockBlockEntity extends BlockEntity {
+public class ClockBlockEntity extends ModBlockEntity {
 	private boolean serverTime;
 	private boolean twentyFourHour;
 
@@ -88,8 +88,8 @@ public class ClockBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putBoolean("ServerTime", serverTime);
 		nbt.putBoolean("TwentyFour", twentyFourHour);
 		long now = System.currentTimeMillis();
@@ -98,8 +98,8 @@ public class ClockBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		serverTime = nbt.getBoolean("ServerTime");
 		twentyFourHour = nbt.getBoolean("TwentyFour");
 		zoneOffsetSeconds = nbt.getInt("ZoneOffset");
@@ -107,7 +107,7 @@ public class ClockBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+	protected NbtCompound initialData() { return fullData(); }
 
 	@Override
 	public Packet<ClientPlayPacketListener> toUpdatePacket() {

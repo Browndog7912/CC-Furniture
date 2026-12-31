@@ -6,7 +6,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 
 /** Drinking fountain: remembers whether a computer shut it off and how much water was used. */
-public class DrinkingFountainBlockEntity extends BlockEntity {
+public class DrinkingFountainBlockEntity extends ModBlockEntity {
 	private boolean enabled = true;
 	private long waterUsed = 0;
 
@@ -35,15 +35,15 @@ public class DrinkingFountainBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		nbt.putBoolean("Disabled", !enabled);
 		nbt.putLong("WaterUsed", waterUsed);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		enabled = !nbt.getBoolean("Disabled");
 		waterUsed = nbt.getLong("WaterUsed");
 	}

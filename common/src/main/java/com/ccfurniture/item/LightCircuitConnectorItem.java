@@ -1,5 +1,6 @@
 package com.ccfurniture.item;
 
+import com.ccfurniture.util.Compat;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -25,13 +26,13 @@ public class LightCircuitConnectorItem extends Item {
 	}
 
 	public static void select(ItemStack stack, BlockPos light, String dimension) {
-		NbtCompound nbt = stack.getOrCreateNbt();
+		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putLong(LIGHT, light.asLong());
 		nbt.putString(DIMENSION, dimension);
 	}
 
 	public static void clear(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		if (nbt != null) {
 			nbt.remove(LIGHT);
 			nbt.remove(DIMENSION);
@@ -40,12 +41,12 @@ public class LightCircuitConnectorItem extends Item {
 
 	@Nullable
 	public static BlockPos selected(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt != null && nbt.contains(LIGHT) ? BlockPos.fromLong(nbt.getLong(LIGHT)) : null;
 	}
 
 	public static String selectedDimension(ItemStack stack) {
-		NbtCompound nbt = stack.getNbt();
+		NbtCompound nbt = Compat.getNbt(stack);
 		return nbt == null ? "" : nbt.getString(DIMENSION);
 	}
 

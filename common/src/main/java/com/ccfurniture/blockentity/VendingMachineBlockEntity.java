@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.platform.ModMenuFactory;
 import com.ccfurniture.screen.VendingOwnerScreenHandler;
@@ -35,7 +36,7 @@ import java.util.UUID;
  *
  * This deliberately does not implement Inventory, so hoppers and pipes can't take stock or money.
  */
-public class VendingMachineBlockEntity extends BlockEntity {
+public class VendingMachineBlockEntity extends ModBlockEntity {
 	public static final int PRODUCTS = 9;
 	public static final int ROWS = 3;
 	public static final int STOCK_SIZE = PRODUCTS * ROWS;
@@ -93,7 +94,7 @@ public class VendingMachineBlockEntity extends BlockEntity {
 		for (int row = 0; row < ROWS; row++) {
 			int other = row * PRODUCTS + slot % PRODUCTS;
 			ItemStack there = inv.getStack(other);
-			if (other != slot && !there.isEmpty() && !ItemStack.canCombine(there, stack)) return false;
+			if (other != slot && !there.isEmpty() && !Compat.canCombine(there, stack)) return false;
 		}
 		return true;
 	}
@@ -140,7 +141,7 @@ public class VendingMachineBlockEntity extends BlockEntity {
 			ItemStack now = getProduct(column);
 			if (now.isEmpty()) continue;
 			ItemStack before = lastProducts.get(column);
-			if (!before.isEmpty() && !ItemStack.canCombine(before, now)) clearPrice(column);
+			if (!before.isEmpty() && !Compat.canCombine(before, now)) clearPrice(column);
 			lastProducts.set(column, now);
 		}
 		markDirty();
@@ -159,7 +160,7 @@ public class VendingMachineBlockEntity extends BlockEntity {
 
 		int held = 0;
 		for (ItemStack s : player.getInventory().main) {
-			if (ItemStack.canCombine(s, currency)) held += s.getCount();
+			if (Compat.canCombine(s, currency)) held += s.getCount();
 		}
 		if (held < amount) { fail(player, "message.cc_furniture.vending_cannot_afford"); return; }
 
@@ -167,13 +168,13 @@ public class VendingMachineBlockEntity extends BlockEntity {
 		for (int i = 0; i < EARNINGS_SIZE; i++) {
 			ItemStack s = earnings.getStack(i);
 			if (s.isEmpty()) room += currency.getMaxCount();
-			else if (ItemStack.canCombine(s, currency)) room += s.getMaxCount() - s.getCount();
+			else if (Compat.canCombine(s, currency)) room += s.getMaxCount() - s.getCount();
 		}
 		if (room < amount) { fail(player, "message.cc_furniture.vending_full"); return; }
 
 		int owed = amount;
 		for (ItemStack s : player.getInventory().main) {
-			if (owed > 0 && ItemStack.canCombine(s, currency)) {
+			if (owed > 0 && Compat.canCombine(s, currency)) {
 				int take = Math.min(owed, s.getCount());
 				s.decrement(take);
 				owed -= take;
@@ -188,7 +189,7 @@ public class VendingMachineBlockEntity extends BlockEntity {
 	private void addEarnings(ItemStack currency, int amount) {
 		for (int i = 0; i < EARNINGS_SIZE && amount > 0; i++) {
 			ItemStack s = earnings.getStack(i);
-			if (!s.isEmpty() && ItemStack.canCombine(s, currency)) {
+			if (!s.isEmpty() && Compat.canCombine(s, currency)) {
 				int move = Math.max(0, Math.min(amount, s.getMaxCount() - s.getCount()));
 				s.increment(move);
 				amount -= move;
@@ -261,37 +262,37 @@ public class VendingMachineBlockEntity extends BlockEntity {
 	private static void write(NbtCompound nbt, String key, Inventory inv) {
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(inv.size(), ItemStack.EMPTY);
 		for (int i = 0; i < inv.size(); i++) list.set(i, inv.getStack(i));
-		nbt.put(key, Inventories.writeNbt(new NbtCompound(), list));
+		nbt.put(key, writeItems(new NbtCompound(), list));
 	}
 
 	private static void read(NbtCompound nbt, String key, Inventory inv) {
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(inv.size(), ItemStack.EMPTY);
-		Inventories.readNbt(nbt.getCompound(key), list);
+		readItems(nbt.getCompound(key), list);
 		for (int i = 0; i < inv.size(); i++) inv.setStack(i, list.get(i));
 	}
 
 	@Override
-	protected void writeNbt(NbtCompound nbt) {
-		super.writeNbt(nbt);
+	protected void writeData(NbtCompound nbt) {
+		super.writeData(nbt);
 		if (owner != null) nbt.putUuid("Owner", owner);
 		write(nbt, "Stock", stock);
 		write(nbt, "Prices", prices);
 		write(nbt, "Earnings", earnings);
 		NbtCompound last = new NbtCompound();
-		nbt.put("LastProducts", Inventories.writeNbt(last, lastProducts));
+		nbt.put("LastProducts", writeItems(last, lastProducts));
 		nbt.putIntArray("Amounts", amounts);
 	}
 
 	@Override
-	public void readNbt(NbtCompound nbt) {
-		super.readNbt(nbt);
+	public void readData(NbtCompound nbt) {
+		super.readData(nbt);
 		loading = true;
 		owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
 		read(nbt, "Stock", stock);
 		read(nbt, "Prices", prices);
 		read(nbt, "Earnings", earnings);
 		lastProducts.clear();
-		Inventories.readNbt(nbt.getCompound("LastProducts"), lastProducts);
+		readItems(nbt.getCompound("LastProducts"), lastProducts);
 		int[] saved = nbt.getIntArray("Amounts");
 		for (int i = 0; i < PRODUCTS; i++) amounts[i] = i < saved.length ? saved[i] : 0;
 		loading = false;
@@ -299,7 +300,7 @@ public class VendingMachineBlockEntity extends BlockEntity {
 
 	/** Clients only need the owner (for the breaking check), not the contents. */
 	@Override
-	public NbtCompound toInitialChunkDataNbt() {
+	protected NbtCompound initialData() {
 		NbtCompound nbt = new NbtCompound();
 		if (owner != null) nbt.putUuid("Owner", owner);
 		return nbt;

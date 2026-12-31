@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -20,7 +25,9 @@ import net.minecraft.world.World;
 
 /** A wall button: a one second pulse of redstone, and a press for the smart home server it is linked to. */
 public class SmartButtonBlock extends SmartWallBlock {
+//#if MC >= 12004
 	public static final MapCodec<SmartButtonBlock> CODEC = createCodec(SmartButtonBlock::new);
+//#endif
 	public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
 	public SmartButtonBlock(Settings settings) {
@@ -28,8 +35,10 @@ public class SmartButtonBlock extends SmartWallBlock {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	protected MapCodec<? extends Block> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -45,7 +54,15 @@ public class SmartButtonBlock extends SmartWallBlock {
 		world.playSound(null, pos, SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, SoundCategory.BLOCKS, 0.4f, 1.3f);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		press(world, pos, state);

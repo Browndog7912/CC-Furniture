@@ -1,5 +1,9 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.KettleBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
 import com.ccfurniture.util.WaterInteractions;
@@ -28,15 +32,19 @@ import org.jetbrains.annotations.Nullable;
  * which makes it purified. Take the water back out with an empty bucket or glass bottle.
  */
 public class KettleBlock extends BoilingBlock {
+//#if MC >= 12004
 	public static final MapCodec<KettleBlock> CODEC = createCodec(KettleBlock::new);
+//#endif
 
 	public KettleBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(BOILING, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected double steamHeight() { return 0.6; }
@@ -57,7 +65,15 @@ public class KettleBlock extends BoilingBlock {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.KETTLE, KettleBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		ItemStack held = player.getStackInHand(hand);
 		if (!held.isEmpty() && !WaterInteractions.isWaterItem(held)) return ActionResult.PASS;

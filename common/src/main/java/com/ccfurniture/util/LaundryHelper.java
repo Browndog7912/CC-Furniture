@@ -1,5 +1,6 @@
 package com.ccfurniture.util;
 
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
@@ -11,13 +12,12 @@ public final class LaundryHelper {
 	@Nullable
 	public static ItemStack wash(ItemStack stack) {
 		if (stack.isEmpty()) return null;
-		ItemStack white = null;
-		if (stack.isIn(ItemTags.WOOL) && !stack.isOf(Items.WHITE_WOOL)) white = new ItemStack(Items.WHITE_WOOL, stack.getCount());
-		else if (stack.isIn(ItemTags.WOOL_CARPETS) && !stack.isOf(Items.WHITE_CARPET)) white = new ItemStack(Items.WHITE_CARPET, stack.getCount());
-		else if (stack.isIn(ItemTags.BEDS) && !stack.isOf(Items.WHITE_BED)) white = new ItemStack(Items.WHITE_BED, stack.getCount());
+		Item white = null;
+		if (stack.isIn(ItemTags.WOOL) && !stack.isOf(Items.WHITE_WOOL)) white = Items.WHITE_WOOL;
+		else if (stack.isIn(ItemTags.WOOL_CARPETS) && !stack.isOf(Items.WHITE_CARPET)) white = Items.WHITE_CARPET;
+		else if (stack.isIn(ItemTags.BEDS) && !stack.isOf(Items.WHITE_BED)) white = Items.WHITE_BED;
 		if (white == null) return WashingHelper.wash(stack);
-		if (stack.hasNbt()) white.setNbt(stack.getNbt().copy());
-		return white;
+		return Compat.withItem(stack, white);
 	}
 
 	private LaundryHelper() {}

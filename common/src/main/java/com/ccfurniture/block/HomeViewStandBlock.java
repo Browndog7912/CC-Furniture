@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.HomeViewBlockEntity;
 import com.ccfurniture.blockentity.ModBlockEntities;
@@ -25,15 +30,19 @@ import org.jetbrains.annotations.Nullable;
 
 /** Stand home view: a touch screen for the smart home. Right-click to open it; link it with the Smart Home Link. */
 public class HomeViewStandBlock extends FacingBlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<HomeViewStandBlock> CODEC = createCodec(HomeViewStandBlock::new);
+//#endif
 
 	public HomeViewStandBlock(Settings settings) {
 		super(settings);
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -51,7 +60,15 @@ public class HomeViewStandBlock extends FacingBlockWithEntity {
 		return world.isClient ? null : validateTicker(type, ModBlockEntities.HOME_VIEW, HomeViewBlockEntity::tick);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof HomeViewBlockEntity view && player instanceof ServerPlayerEntity sp) {

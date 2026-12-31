@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.ClientPlatform;
 import com.ccfurniture.platform.Net;
 import com.ccfurniture.mail.MailboxNetworking;
@@ -15,7 +16,7 @@ import net.minecraft.util.Identifier;
 
 /** Mailbox GUI with a text box for this mailbox's address and one for the recipient. */
 public class MailboxScreen extends HandledScreen<MailboxScreenHandler> {
-	private static final Identifier TEXTURE = new Identifier("cc_furniture", "textures/gui/mailbox.png");
+	private static final Identifier TEXTURE = Compat.id("cc_furniture", "textures/gui/mailbox.png");
 
 	private TextFieldWidget addressField;
 	private TextFieldWidget targetField;

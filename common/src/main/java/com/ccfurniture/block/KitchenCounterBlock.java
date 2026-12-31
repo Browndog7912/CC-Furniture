@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
 import com.ccfurniture.blockentity.KitchenCounterBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +37,9 @@ import net.minecraft.world.World;
 
 /** Kitchen counter: a full-height base unit with a drawer (9 slots). Hoppers work. */
 public class KitchenCounterBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<KitchenCounterBlock> CODEC = createCodec(KitchenCounterBlock::new);
+//#endif
 	public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 
 
@@ -41,8 +48,10 @@ public class KitchenCounterBlock extends BlockWithEntity {
 		setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -72,7 +81,15 @@ public class KitchenCounterBlock extends BlockWithEntity {
 		return new KitchenCounterBlockEntity(pos, state);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (world.getBlockEntity(pos) instanceof KitchenCounterBlockEntity be) {

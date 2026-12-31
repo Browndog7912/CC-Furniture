@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.block.HomeViewWallBlock;
 import com.ccfurniture.blockentity.HomeViewBlockEntity;
 import com.ccfurniture.smarthome.Wallpapers;
@@ -26,7 +27,7 @@ import net.minecraft.world.World;
  * white texture, all drawn first; the text goes on top afterwards.
  */
 public class HomeViewRenderer implements BlockEntityRenderer<HomeViewBlockEntity> {
-	private static final Identifier WHITE = new Identifier("cc_furniture", "textures/block/wallpaper_white.png");
+	private static final Identifier WHITE = Compat.id("cc_furniture", "textures/block/wallpaper_white.png");
 	private final TextRenderer textRenderer;
 
 	public HomeViewRenderer(BlockEntityRendererFactory.Context ctx) {

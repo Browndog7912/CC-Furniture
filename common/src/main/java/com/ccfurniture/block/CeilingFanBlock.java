@@ -1,5 +1,10 @@
 package com.ccfurniture.block;
 
+//#if MC >= 12100
+import net.minecraft.util.ItemActionResult;
+//#endif
+import net.minecraft.item.ItemStack;
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.blockentity.CeilingFanBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -34,7 +39,9 @@ import net.minecraft.world.WorldView;
  * The blades are drawn by CeilingFanRenderer.
  */
 public class CeilingFanBlock extends BlockWithEntity {
+//#if MC >= 12004
 	public static final MapCodec<CeilingFanBlock> CODEC = createCodec(CeilingFanBlock::new);
+//#endif
 	public static final int MAX_SPEED = 3;
 	/** Speed used when a redstone signal or setOn(true) starts a stopped fan. */
 	public static final int DEFAULT_SPEED = 2;
@@ -50,8 +57,10 @@ public class CeilingFanBlock extends BlockWithEntity {
 			.with(SPEED, 0).with(LIT, false).with(REVERSED, false).with(POWERED, false));
 	}
 
+//#if MC >= 12004
 	@Override
 	public MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
+//#endif
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
@@ -91,7 +100,15 @@ public class CeilingFanBlock extends BlockWithEntity {
 		return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
 	}
 
+//#if MC >= 12100
 	@Override
+	protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+	                                        Hand hand, BlockHitResult hit) {
+		return Compat.itemResult(onUse(state, world, pos, player, hand, hit));
+	}
+//#else
+	@Override
+//#endif
 	public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (world.isClient) return ActionResult.SUCCESS;
 		BlockState next = player.isSneaking()
