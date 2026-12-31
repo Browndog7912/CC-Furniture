@@ -74,9 +74,11 @@ public class ToolboxBlock extends FacingBlockWithEntity {
 	/** Keeps the name given on an anvil. */
 	@Override
 	public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+//#if MC < 12100
 		if (stack.hasCustomName() && world.getBlockEntity(pos) instanceof ToolboxBlockEntity be) {
 			be.setCustomName(stack.getName());
 		}
+//#endif
 	}
 
 	/** Survival drops come from the loot table; in creative a filled toolbox is still dropped. */
@@ -89,8 +91,12 @@ public class ToolboxBlock extends FacingBlockWithEntity {
 		if (!world.isClient && player.isCreative()
 			&& world.getBlockEntity(pos) instanceof ToolboxBlockEntity be && !be.isEmpty()) {
 			ItemStack stack = new ItemStack(this);
+//#if MC >= 12100
+			stack.applyComponentsFrom(be.createComponentMap());
+//#else
 			be.setStackNbt(stack);
 			if (be.hasCustomName()) stack.setCustomName(be.getCustomName());
+//#endif
 			ItemEntity drop = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
 			drop.setToDefaultPickupDelay();
 			world.spawnEntity(drop);

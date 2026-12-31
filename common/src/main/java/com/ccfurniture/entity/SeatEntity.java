@@ -3,6 +3,9 @@ package com.ccfurniture.entity;
 import com.ccfurniture.block.ArmchairBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+//#if MC >= 12100
+import net.minecraft.entity.data.DataTracker;
+//#endif
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -22,8 +25,13 @@ public class SeatEntity extends Entity {
 		}
 	}
 
+//#if MC >= 12100
+	@Override
+	protected void initDataTracker(DataTracker.Builder builder) {}
+//#else
 	@Override
 	protected void initDataTracker() {}
+//#endif
 
 	@Override
 	protected void readCustomDataFromNbt(NbtCompound nbt) {}

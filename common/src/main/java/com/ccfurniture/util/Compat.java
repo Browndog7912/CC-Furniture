@@ -5,6 +5,11 @@ import net.minecraft.item.FoodComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.text.Text;
+//#if MC >= 12100
+import net.minecraft.text.TextCodecs;
+//#endif
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.SmokingRecipe;
 import net.minecraft.world.World;
@@ -131,6 +136,22 @@ public final class Compat {
 			.map(RecipeEntry::value);
 		//#else
 		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world);
+		//#endif
+	}
+
+	public static void writeText(PacketByteBuf buf, Text text) {
+		//#if MC >= 12100
+		buf.encodeAsJson(TextCodecs.CODEC, text);
+		//#else
+		buf.writeText(text);
+		//#endif
+	}
+
+	public static Text readText(PacketByteBuf buf) {
+		//#if MC >= 12100
+		return buf.decodeAsJson(TextCodecs.CODEC);
+		//#else
+		return buf.readText();
 		//#endif
 	}
 

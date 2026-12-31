@@ -139,6 +139,8 @@ public final class CCFurniture {
 	}
 
 	public static void registerNetworking() {
+		com.ccfurniture.platform.Net.declareToClient(com.ccfurniture.remote.RemoteNetworking.STATUS);
+		com.ccfurniture.platform.Net.declareToClient(com.ccfurniture.smarthome.CameraNetworking.VIEW);
 		com.ccfurniture.mail.MailboxNetworking.register();
 		com.ccfurniture.smarthome.SmartHomeNetworking.register();
 		com.ccfurniture.remote.RemoteNetworking.register();

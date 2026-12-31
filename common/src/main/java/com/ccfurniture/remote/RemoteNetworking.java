@@ -239,7 +239,7 @@ public final class RemoteNetworking {
 
 	private static void status(ServerPlayerEntity player, Text text) {
 		PacketByteBuf buf = Net.newBuf();
-		buf.writeText(text);
+		Compat.writeText(buf, text);
 		Net.sendToPlayer(player, STATUS, buf);
 	}
 

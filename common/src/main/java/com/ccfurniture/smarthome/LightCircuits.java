@@ -3,6 +3,9 @@ package com.ccfurniture.smarthome;
 import com.ccfurniture.block.SmartLightBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
+//#if MC >= 12100
+import net.minecraft.registry.RegistryWrapper;
+//#endif
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
@@ -32,7 +35,9 @@ public class LightCircuits extends PersistentState {
 
 	public static LightCircuits get(ServerWorld world) {
 		return world.getPersistentStateManager().getOrCreate(
-//#if MC >= 12002
+//#if MC >= 12100
+			new PersistentState.Type<>(LightCircuits::new, (nbt, registries) -> LightCircuits.fromNbt(nbt, registries), null), "cc_furniture_circuits");
+//#elif MC >= 12002
 			new PersistentState.Type<>(LightCircuits::new, LightCircuits::fromNbt, null), "cc_furniture_circuits");
 //#else
 			LightCircuits::fromNbt, LightCircuits::new, "cc_furniture_circuits");
@@ -113,8 +118,13 @@ public class LightCircuits extends PersistentState {
 		}
 	}
 
+//#if MC >= 12100
+	@Override
+	public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+//#else
 	@Override
 	public NbtCompound writeNbt(NbtCompound nbt) {
+//#endif
 		NbtList list = new NbtList();
 		circuits.forEach((id, lights) -> {
 			NbtCompound c = new NbtCompound();
@@ -127,7 +137,11 @@ public class LightCircuits extends PersistentState {
 		return nbt;
 	}
 
+//#if MC >= 12100
+	public static LightCircuits fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+//#else
 	public static LightCircuits fromNbt(NbtCompound nbt) {
+//#endif
 		LightCircuits out = new LightCircuits();
 		for (NbtElement el : nbt.getList("Circuits", NbtElement.COMPOUND_TYPE)) {
 			NbtCompound c = (NbtCompound) el;

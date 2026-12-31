@@ -2,6 +2,9 @@ package com.ccfurniture.mail;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+//#if MC >= 12100
+import net.minecraft.registry.RegistryWrapper;
+//#endif
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
@@ -29,7 +32,9 @@ public class MailRegistry extends PersistentState {
 
 	public static MailRegistry get(MinecraftServer server) {
 		return server.getOverworld().getPersistentStateManager().getOrCreate(
-//#if MC >= 12002
+//#if MC >= 12100
+			new PersistentState.Type<>(MailRegistry::new, (nbt, registries) -> MailRegistry.fromNbt(nbt, registries), null), "cc_furniture_mail");
+//#elif MC >= 12002
 			new PersistentState.Type<>(MailRegistry::new, MailRegistry::fromNbt, null), "cc_furniture_mail");
 //#else
 			MailRegistry::fromNbt, MailRegistry::new, "cc_furniture_mail");
@@ -82,8 +87,13 @@ public class MailRegistry extends PersistentState {
 		return out;
 	}
 
+//#if MC >= 12100
+	@Override
+	public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+//#else
 	@Override
 	public NbtCompound writeNbt(NbtCompound nbt) {
+//#endif
 		NbtList list = new NbtList();
 		for (Map.Entry<String, Entry> me : entries.entrySet()) {
 			Entry e = me.getValue();
@@ -93,7 +103,11 @@ public class MailRegistry extends PersistentState {
 			c.putLong("Pos", e.pos);
 			c.putBoolean("Owned", e.owned);
 			NbtList pending = new NbtList();
+//#if MC >= 12100
+			for (ItemStack s : e.pending) if (!s.isEmpty()) pending.add(s.encode(registries));
+//#else
 			for (ItemStack s : e.pending) pending.add(s.writeNbt(new NbtCompound()));
+//#endif
 			c.put("Pending", pending);
 			list.add(c);
 		}
@@ -101,7 +115,11 @@ public class MailRegistry extends PersistentState {
 		return nbt;
 	}
 
+//#if MC >= 12100
+	public static MailRegistry fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+//#else
 	public static MailRegistry fromNbt(NbtCompound nbt) {
+//#endif
 		MailRegistry reg = new MailRegistry();
 		NbtList list = nbt.getList("Entries", NbtElement.COMPOUND_TYPE);
 		for (int i = 0; i < list.size(); i++) {
@@ -112,7 +130,11 @@ public class MailRegistry extends PersistentState {
 			e.owned = c.getBoolean("Owned");
 			NbtList pending = c.getList("Pending", NbtElement.COMPOUND_TYPE);
 			for (int j = 0; j < pending.size(); j++) {
+//#if MC >= 12100
+				ItemStack s = ItemStack.fromNbtOrEmpty(registries, pending.getCompound(j));
+//#else
 				ItemStack s = ItemStack.fromNbt(pending.getCompound(j));
+//#endif
 				if (!s.isEmpty()) e.pending.add(s);
 			}
 			reg.entries.put(c.getString("Address"), e);

@@ -96,7 +96,7 @@ public class MugBlock extends FacingBlockWithEntity {
 		if (held.isEmpty()) {
 			if (mug.hasCoffee()) {
 				mug.setCoffee(false);
-				player.eatFood(world, new ItemStack(ModItems.COFFEE));
+				Compat.eat(player, world, new ItemStack(ModItems.COFFEE));
 			} else if (mug.waterMl() > 0) {
 				WaterInteractions.drink(world, pos, player, mug, MugBlockEntity.CAPACITY_ML);
 			}

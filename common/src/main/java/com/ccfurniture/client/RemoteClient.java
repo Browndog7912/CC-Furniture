@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.ClientPlatform;
 import com.ccfurniture.platform.Net;
 import com.ccfurniture.remote.RemoteButton;
@@ -33,7 +34,7 @@ public final class RemoteClient {
 		ClientPlatform.onEndTick(RemoteClient::tick);
 		ClientPlatform.onDisconnect(() -> keyboard = false);
 		ClientPlatform.clientReceiver(RemoteNetworking.STATUS, (client, buf) -> {
-			Text text = buf.readText();
+			Text text = Compat.readText(buf);
 			client.execute(() -> {
 				if (client.currentScreen instanceof RemoteScreen screen) screen.setStatus(text);
 				else if (client.player != null) client.player.sendMessage(text, true);

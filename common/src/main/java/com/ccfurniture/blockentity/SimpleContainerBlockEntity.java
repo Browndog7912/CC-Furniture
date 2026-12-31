@@ -71,4 +71,12 @@ public abstract class SimpleContainerBlockEntity extends ModContainerBlockEntity
 		inventory = DefaultedList.ofSize(inventory.size(), ItemStack.EMPTY);
 		readItems(nbt, inventory);
 	}
+
+//#if MC >= 12100
+	@Override
+	protected DefaultedList<ItemStack> getHeldStacks() { return inventory; }
+
+	@Override
+	protected void setHeldStacks(DefaultedList<ItemStack> stacks) { inventory = stacks; }
+//#endif
 }

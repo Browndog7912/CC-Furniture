@@ -19,6 +19,9 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.network.PacketByteBuf;
+//#if MC >= 12100
+import net.minecraft.network.packet.CustomPayload;
+//#endif
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
@@ -26,6 +29,17 @@ import net.minecraft.util.Identifier;
 import java.util.function.Consumer;
 
 public final class ClientPlatform {
+//#if MC >= 12100
+	public static void sendToServer(Identifier id, PacketByteBuf buf) {
+		ClientPlayNetworking.send(Payload.of(id, buf));
+	}
+
+	public static void clientReceiver(Identifier id, ClientReceiver receiver) {
+		ClientPlayNetworking.registerGlobalReceiver(new CustomPayload.Id<Payload>(id),
+			(payload, context) -> receiver.receive(context.client(), payload.buf()));
+	}
+
+//#else
 	public static void sendToServer(Identifier id, PacketByteBuf buf) {
 		ClientPlayNetworking.send(id, buf);
 	}
@@ -35,6 +49,7 @@ public final class ClientPlatform {
 			(client, handler, buf, responseSender) -> receiver.receive(client, buf));
 	}
 
+//#endif
 	public static void onEndTick(Consumer<MinecraftClient> action) {
 		ClientTickEvents.END_CLIENT_TICK.register(action::accept);
 	}

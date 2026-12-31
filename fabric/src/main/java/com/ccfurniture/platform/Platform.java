@@ -15,6 +15,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.network.PacketByteBuf;
+//#if MC >= 12100
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.codec.PacketCodecs;
+//#endif
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
@@ -43,6 +47,40 @@ public final class Platform {
 		return FabricBlockEntityTypeBuilder.<T>create(maker::create, blocks).build();
 	}
 
+//#if MC >= 12100
+	public static <T extends ScreenHandler> ScreenHandlerType<T> menu(BufMenuFactory<T> factory) {
+		return new ExtendedScreenHandlerType<T, byte[]>((syncId, inventory, data) ->
+			factory.create(syncId, inventory, new PacketByteBuf(Unpooled.wrappedBuffer(data))), PacketCodecs.BYTE_ARRAY);
+	}
+
+	public static void openMenu(PlayerEntity player, NamedScreenHandlerFactory factory) {
+		if (!(factory instanceof ModMenuFactory menu)) {
+			player.openHandledScreen(factory);
+			return;
+		}
+		player.openHandledScreen(new ExtendedScreenHandlerFactory<byte[]>() {
+			@Override
+			public Text getDisplayName() {
+				return menu.getDisplayName();
+			}
+
+			@Override
+			public ScreenHandler createMenu(int syncId, PlayerInventory inventory, PlayerEntity user) {
+				return menu.createMenu(syncId, inventory, user);
+			}
+
+			@Override
+			public byte[] getScreenOpeningData(ServerPlayerEntity user) {
+				PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+				menu.writeScreenOpeningData(user, buf);
+				byte[] data = new byte[buf.readableBytes()];
+				buf.readBytes(data);
+				return data;
+			}
+		});
+	}
+
+//#else
 	public static <T extends ScreenHandler> ScreenHandlerType<T> menu(BufMenuFactory<T> factory) {
 		return new ExtendedScreenHandlerType<>((syncId, inventory, buf) -> factory.create(syncId, inventory, buf));
 	}
@@ -70,6 +108,7 @@ public final class Platform {
 		});
 	}
 
+//#endif
 	public static void onUseBlock(UseBlockHandler handler) {
 		UseBlockCallback.EVENT.register(handler::use);
 	}
