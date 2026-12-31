@@ -1,0 +1,86 @@
+// A very small preprocessor for code that differs between Minecraft versions or loaders:
+//
+//   //#if MC >= 12100
+//   ...used on 1.21 and newer...
+//   //#elif FABRIC
+//   ...
+//   //#else
+//   ...
+//   //#endif
+//
+// MC is the Minecraft version as a number (1.20.4 = 12004). FABRIC and NEOFORGE are true or false.
+
+def parts = project.property('minecraft_version').split('\\.')*.toInteger()
+def mc = parts[0] * 10000 + parts[1] * 100 + (parts.size() > 2 ? parts[2] : 0)
+def loaderName = project.property('loom.platform')
+def values = [MC: mc, FABRIC: loaderName == 'fabric', NEOFORGE: loaderName == 'neoforge']
+
+def condition = { String text ->
+	text.split('&&').every { term ->
+		def t = term.trim()
+		def compare = t =~ /^MC\s*(>=|<=|==|<|>)\s*(\d+)$/
+		if (compare.matches()) {
+			def wanted = compare.group(2) as int
+			switch (compare.group(1)) {
+				case '>=': return values.MC >= wanted
+				case '<=': return values.MC <= wanted
+				case '==': return values.MC == wanted
+				case '<': return values.MC < wanted
+				default: return values.MC > wanted
+			}
+		}
+		if (t.startsWith('!')) return !values[t.substring(1)]
+		if (!values.containsKey(t)) throw new GradleException("Unknown preprocessor term: ${t}")
+		return values[t]
+	}
+}
+
+tasks.register('preprocess') {
+	def sources = ['common/src/main/java', "${loaderName}/src/main/java"].collect { file(it) }
+	def output = layout.buildDirectory.dir('preprocessed/java')
+	inputs.files(sources.collect { fileTree(it) })
+	inputs.property 'values', values.toString()
+	outputs.dir(output)
+	doLast {
+		def out = output.get().asFile
+		project.delete(out)
+		sources.each { root ->
+			fileTree(root).visit { entry ->
+				if (entry.directory) return
+				// one frame per open #if: [outer block active, a branch already taken, this branch active]
+				def stack = []
+				def lines = entry.file.readLines('UTF-8').collect { line ->
+					def trimmed = line.trim()
+					def active = stack.empty || stack.last()[2]
+					if (trimmed.startsWith('//#if ')) {
+						def result = condition(trimmed.substring(6))
+						stack << [active, result, active && result]
+						return ''
+					}
+					if (trimmed.startsWith('//#elif ')) {
+						def frame = stack.last()
+						def result = !frame[1] && condition(trimmed.substring(8))
+						frame[2] = frame[0] && result
+						frame[1] = frame[1] || result
+						return ''
+					}
+					if (trimmed == '//#else') {
+						def frame = stack.last()
+						frame[2] = frame[0] && !frame[1]
+						return ''
+					}
+					if (trimmed == '//#endif') {
+						stack.removeLast()
+						return ''
+					}
+					// dropped lines stay as blank lines, so compiler line numbers match the real file
+					return active ? line : ''
+				}
+				if (!stack.empty) throw new GradleException("Unclosed //#if in ${entry.file}")
+				def target = new File(out, entry.relativePath.pathString)
+				target.parentFile.mkdirs()
+				target.setText(lines.join('\n') + '\n', 'UTF-8')
+			}
+		}
+	}
+}

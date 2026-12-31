@@ -1,14 +1,21 @@
 plugins {
-	id 'fabric-loom' version '1.6-SNAPSHOT'
+	id 'dev.architectury.loom' version '1.7-SNAPSHOT'
 	id 'maven-publish'
 }
 
-version = project.mod_version
+apply from: 'gradle/preprocess.gradle'
+
+def loader = property('loom.platform')
+
+version = "${project.mod_version}+${project.minecraft_version}-${loader}"
 group = project.maven_group
 
 base {
 	archivesName = project.archives_base_name
 }
+
+// every target gets its own output folder, so switching targets never mixes files
+layout.buildDirectory = file("build/${project.target}")
 
 repositories {
 	maven {
@@ -16,32 +23,36 @@ repositories {
 		url = 'https://maven.squiddev.cc/'
 		content { includeGroup 'cc.tweaked' }
 	}
+	maven { name = 'NeoForge'; url = 'https://maven.neoforged.net/releases/' }
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
 	// CC: Tweaked is optional at runtime: the peripherals only register when it is installed.
 	modCompileOnly "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric-api:${project.cct_version}"
-	modRuntimeOnly "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric:${project.cct_version}"
+	modLocalRuntime "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric:${project.cct_version}"
+}
+
+sourceSets {
+	main {
+		java.srcDirs = [layout.buildDirectory.dir('preprocessed/java')]
+		resources.srcDirs = ['common/src/main/resources', "${loader}/src/main/resources"]
+	}
 }
 
 processResources {
 	inputs.property 'version', project.version
 	filesMatching('fabric.mod.json') {
-		expand 'version': project.version
+		expand 'version': project.version, 'minecraft': project.minecraft_version, 'java': project.java_version
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
+	dependsOn tasks.named('preprocess')
+	options.release = project.java_version.toInteger()
+	options.compilerArgs << '-Xmaxerrs' << '2000'
 }

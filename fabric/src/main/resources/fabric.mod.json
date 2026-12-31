@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "cc_furniture",
+  "version": "${version}",
+  "name": "CC: Furniture",
+  "description": "Kitchen furniture that works: Stove, Oven, Dishwasher, Kitchen Sink, Fridge, Blender, Waffle Maker and more. Every block can be controlled from a CC: Tweaked computer.",
+  "authors": ["Browndog7912"],
+  "license": "GNU GENERAL PUBLIC LICENSE",
+  "icon": "assets/cc_furniture/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.ccfurniture.fabric.CCFurnitureFabric"],
+    "client": ["com.ccfurniture.fabric.CCFurnitureFabricClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "computercraft": "*"
+  }
+}
