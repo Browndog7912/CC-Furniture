@@ -1,7 +1,11 @@
 package com.ccfurniture.item;
 
 import com.ccfurniture.util.Compat;
+//#if MC >= 12100
+import net.minecraft.item.tooltip.TooltipType;
+//#else
 import net.minecraft.client.item.TooltipContext;
+//#endif
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -37,7 +41,11 @@ public class DoorKeyItem extends Item {
 	public boolean hasGlint(ItemStack stack) { return lock(stack) != null; }
 
 	@Override
+//#if MC >= 12100
+	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+//#else
 	public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+//#endif
 		if (lock(stack) == null) {
 			tooltip.add(Text.translatable("item.cc_furniture.door_key.blank").formatted(Formatting.GRAY));
 			return;

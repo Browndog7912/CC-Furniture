@@ -99,12 +99,12 @@ public class BowlBlock extends BlockWithEntity {
 			return ActionResult.CONSUME;
 		}
 
-		FoodComponent fc = bowl.getFood().getItem().getFoodComponent();
+		FoodComponent fc = Compat.food(bowl.getFood());
 		if (fc == null || !player.canConsume(fc.isAlwaysEdible())) {
 			player.sendMessage(Text.translatable("message.cc_furniture.not_hungry"), true);
 			return ActionResult.CONSUME;
 		}
-		player.eatFood(world, bowl.takeFood());
+		Compat.eat(player, world, bowl.takeFood());
 		return ActionResult.CONSUME;
 	}
 

@@ -20,7 +20,11 @@ public class DisposableWaterBottleItem extends Item {
 	public UseAction getUseAction(ItemStack stack) { return UseAction.DRINK; }
 
 	@Override
+//#if MC >= 12100
+	public int getMaxUseTime(ItemStack stack, LivingEntity user) { return 32; }
+//#else
 	public int getMaxUseTime(ItemStack stack) { return 32; }
+//#endif
 
 	@Override
 	public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {

@@ -36,7 +36,13 @@ def condition = { String text ->
 }
 
 // Methods that were only renamed are rewritten here, so the code can use the newer name everywhere.
-def renames = mc < 12004 ? [(~/\bvalidateTicker\(/): 'checkType('] : [:]
+def renames = [:]
+if (mc < 12004) renames[~/\bvalidateTicker\(/] = 'checkType('
+if (mc >= 12005) {
+	renames[~/net\.minecraft\.item\.FoodComponent\b/] = 'net.minecraft.component.type.FoodComponent'
+	renames[~/\.hunger\(/] = '.nutrition('
+	renames[~/\.isAlwaysEdible\(\)/] = '.canAlwaysEat()'
+}
 
 tasks.register('preprocess') {
 	def sources = ['common/src/main/java', "${loaderName}/src/main/java"].collect { file(it) }

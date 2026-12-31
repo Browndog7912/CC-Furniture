@@ -1,7 +1,11 @@
 package com.ccfurniture.item;
 
 import com.ccfurniture.util.Compat;
+//#if MC >= 12100
+import net.minecraft.item.tooltip.TooltipType;
+//#else
 import net.minecraft.client.item.TooltipContext;
+//#endif
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -42,7 +46,11 @@ public class ReusableWaterBottleItem extends Item {
 	public UseAction getUseAction(ItemStack stack) { return UseAction.DRINK; }
 
 	@Override
+//#if MC >= 12100
+	public int getMaxUseTime(ItemStack stack, LivingEntity user) { return 32; }
+//#else
 	public int getMaxUseTime(ItemStack stack) { return 32; }
+//#endif
 
 	@Override
 	public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
@@ -70,7 +78,11 @@ public class ReusableWaterBottleItem extends Item {
 	public int getItemBarColor(ItemStack stack) { return 0x3FA9F5; }
 
 	@Override
+//#if MC >= 12100
+	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+//#else
 	public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+//#endif
 		tooltip.add(Text.translatable("tooltip.cc_furniture.drinks", getDrinks(stack), MAX_DRINKS)
 			.formatted(Formatting.GRAY));
 	}

@@ -1,5 +1,7 @@
 package com.ccfurniture.util;
 
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.FoodComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -129,6 +131,24 @@ public final class Compat {
 			.map(RecipeEntry::value);
 		//#else
 		return world.getRecipeManager().getFirstMatch(RecipeType.SMOKING, new SimpleInventory(stack), world);
+		//#endif
+	}
+
+	@Nullable
+	public static FoodComponent food(ItemStack stack) {
+		//#if MC >= 12100
+		return stack.get(DataComponentTypes.FOOD);
+		//#else
+		return stack.getItem().getFoodComponent();
+		//#endif
+	}
+
+	/** Eats one item of a stack that has {@link #food}. */
+	public static void eat(PlayerEntity player, World world, ItemStack stack) {
+		//#if MC >= 12100
+		player.eatFood(world, stack, food(stack));
+		//#else
+		player.eatFood(world, stack);
 		//#endif
 	}
 
