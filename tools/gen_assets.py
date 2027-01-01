@@ -5,7 +5,7 @@ import json, os, random
 from PIL import Image, ImageDraw
 
 MOD = "cc_furniture"
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", MOD)
 DATA = os.path.join(ROOT, "data", MOD)
 

@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GNU GENERAL PUBLIC LICENSE"
+
+[[mods]]
+modId = "cc_furniture"
+version = "${version}"
+displayName = "CC: Furniture"
+authors = "Browndog7912"
+description = "Kitchen furniture that works: Stove, Oven, Dishwasher, Kitchen Sink, Fridge, Blender, Waffle Maker and more. Every block can be controlled from a CC: Tweaked computer."
+
+[[dependencies.cc_furniture]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+
+[[dependencies.cc_furniture]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+
+[[dependencies.cc_furniture]]
+modId = "computercraft"
+type = "optional"
+ordering = "AFTER"

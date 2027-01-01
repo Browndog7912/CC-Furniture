@@ -13,5 +13,5 @@ for x in (5, 10):                                                               
 d.line((6, 3, 9, 3), fill=(255, 232, 120, 255))                                  # the spark between them
 d.point((7, 2), fill=(255, 255, 210, 255)); d.point((8, 4), fill=(255, 255, 210, 255))
 
-root = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "cc_furniture")
+root = os.path.join(os.path.dirname(__file__), "..", "common", "src", "main", "resources", "assets", "cc_furniture")
 img.save(os.path.join(root, "textures", "item", "light_circuit_connector.png"))

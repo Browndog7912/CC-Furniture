@@ -3,7 +3,7 @@ import json
 import os
 
 path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                    "src/main/resources/assets/cc_furniture/lang/en_us.json")
+                    "common/src/main/resources/assets/cc_furniture/lang/en_us.json")
 with open(path, encoding="utf-8") as f:
     lang = json.load(f)
 h = "gui.cc_furniture.home."

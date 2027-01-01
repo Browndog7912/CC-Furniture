@@ -5,7 +5,7 @@ import json, os
 from PIL import Image, ImageDraw
 
 MOD = "cc_furniture"
-ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", MOD)
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "src", "main", "resources", "assets", MOD)
 
 GRID = [(26 + c * 18, 17 + r * 18) for r in range(3) for c in range(3)]
 # keep in step with MachineKind

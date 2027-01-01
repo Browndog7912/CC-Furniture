@@ -1,4 +1,4 @@
-# CC: Furniture (Fabric 1.20.4)
+# CC: Furniture (Fabric 1.20.1, 1.20.4, 1.21.1 and NeoForge 1.21.1)
 
 Kitchen furniture where every block works on its own and can be driven from a CC: Tweaked computer.
 CC: Tweaked is optional. Without it the blocks still work, there are just no peripherals.
@@ -190,13 +190,33 @@ Out-of-range values are clamped. The server (or single-player world) reads the f
 
 ## Building
 
-1. Install JDK 17.
-2. `gradle wrapper --gradle-version 8.5` (once, if there is no `gradlew` yet), then `./gradlew build`.
-3. The jar is in `build/libs/`.
-4. `./gradlew runClient` starts a test client with CC: Tweaked included.
+Use JDK 21 and Gradle 8.10.2. One build makes one jar; pick it with `-Ptarget`:
 
-`gradle.properties` pins `cct_version`. If Gradle can't resolve it, pick a 1.20.4 build from
-https://maven.squiddev.cc/cc/tweaked/ and update the property.
+| Target | Jar ends up in |
+|---|---|
+| `1.20.1-fabric` | `build/1.20.1-fabric/libs/` |
+| `1.20.4-fabric` (default) | `build/1.20.4-fabric/libs/` |
+| `1.21.1-fabric` | `build/1.21.1-fabric/libs/` |
+| `1.21.1-neoforge` | `build/1.21.1-neoforge/libs/` |
+
+```
+gradle build -Ptarget=1.21.1-neoforge
+```
+
+Versions of Minecraft, the loaders and CC: Tweaked for each target are in `versions/`.
+
+## Code layout
+
+| Folder | What is in it |
+|---|---|
+| `common/` | Almost all of the mod: blocks, items, screens, peripherals, assets and data. |
+| `fabric/` | Fabric entry points and the Fabric side of `platform/`. |
+| `neoforge/` | NeoForge entry points and the NeoForge side of `platform/`. |
+
+Code that differs between versions is marked with `//#if MC >= 12100` ... `//#else` ... `//#endif`
+(see `gradle/preprocess.gradle`, which also lists a few renames it applies on its own). Data files are written in
+the 1.20 format and converted for 1.21 by `gradle/data-format.gradle`. New block entities extend `ModBlockEntity`
+or `SimpleContainerBlockEntity` and override `writeData` / `readData`.
 
 `python3 tools/gen_assets.py` regenerates all textures, models, blockstates, recipes, loot tables and lang
 (needs Pillow). Edit the script to change the look or recipes.
