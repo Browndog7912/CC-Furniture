@@ -12,9 +12,9 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-/** All the remote's buttons. The keyboard works here too. */
+/** All the remote's buttons, in the bottom right corner. The keyboard works here too. */
 public class RemoteScreen extends Screen {
-	private static final int W = 132, H = 206;
+	private static final int W = 132, H = 206, MARGIN = 6;
 
 	private final Hand hand;
 	private Text status = Text.empty();
@@ -26,9 +26,9 @@ public class RemoteScreen extends Screen {
 
 	public void setStatus(Text text) { status = text; }
 
-	private int left() { return (width - W) / 2; }
+	private int left() { return width - W - MARGIN; }
 
-	private int top() { return (height - H) / 2; }
+	private int top() { return height - H - MARGIN; }
 
 	@Override
 	protected void init() {
@@ -81,14 +81,13 @@ public class RemoteScreen extends Screen {
 	@Override
 	public boolean shouldPause() { return false; }
 
+	/** Only the panel: no super call, so the world behind is neither dimmed nor blurred. */
 //#if MC >= 12002
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-		super.renderBackground(context, mouseX, mouseY, delta);
 //#else
 	@Override
 	public void renderBackground(DrawContext context) {
-		super.renderBackground(context);
 //#endif
 		int x = left(), y = top();
 		context.fill(x, y, x + W, y + H, 0xFF23262E);
