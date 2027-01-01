@@ -14,7 +14,6 @@ public final class CCFurnitureClient {
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.WALL_SHELF, WallShelfRenderer::new);
 		ClientPlatform.entityRenderer(
 			com.ccfurniture.entity.ModEntities.SEAT, SeatRenderer::new);
-		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.MAILBOX, MailboxScreen::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.THERMOSTAT, ThermostatRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.ALARM_CLOCK, AlarmClockRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
@@ -23,6 +22,8 @@ public final class CCFurnitureClient {
 	}
 
 	public static void registerScreens() {
+		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.MAILBOX, MailboxScreen::new);
+		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.SMARTHOME_SERVER, SmartHomeServerScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.COLLECTION_BOX, CollectionBoxScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.VENDING_SHOP, VendingShopScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.VENDING_OWNER, VendingOwnerScreen::new);
@@ -52,7 +53,6 @@ public final class CCFurnitureClient {
 					client.setScreen(new CameraViewScreen(cameras, start));
 				});
 			});
-		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.SMARTHOME_SERVER, SmartHomeServerScreen::new);
 		// the blender jar is translucent glass
 		ClientPlatform.translucent(ModBlocks.BLENDER);
 	}

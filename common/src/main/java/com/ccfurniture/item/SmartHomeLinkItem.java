@@ -36,6 +36,7 @@ public class SmartHomeLinkItem extends Item {
 		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putLong(SERVER, server.asLong());
 		nbt.putString(DIMENSION, dimension);
+		Compat.setNbt(stack, nbt);
 	}
 
 	public static void clear(ItemStack stack) {
@@ -43,6 +44,7 @@ public class SmartHomeLinkItem extends Item {
 		if (nbt != null) {
 			nbt.remove(SERVER);
 			nbt.remove(DIMENSION);
+			Compat.setNbt(stack, nbt);
 		}
 	}
 

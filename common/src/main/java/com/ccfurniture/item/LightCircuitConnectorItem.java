@@ -33,6 +33,7 @@ public class LightCircuitConnectorItem extends Item {
 		NbtCompound nbt = Compat.nbtForEdit(stack);
 		nbt.putLong(LIGHT, light.asLong());
 		nbt.putString(DIMENSION, dimension);
+		Compat.setNbt(stack, nbt);
 	}
 
 	public static void clear(ItemStack stack) {
@@ -40,6 +41,7 @@ public class LightCircuitConnectorItem extends Item {
 		if (nbt != null) {
 			nbt.remove(LIGHT);
 			nbt.remove(DIMENSION);
+			Compat.setNbt(stack, nbt);
 		}
 	}
 
