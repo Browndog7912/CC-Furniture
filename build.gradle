@@ -29,13 +29,22 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	// CC: Tweaked is optional at runtime: the peripherals only register when it is installed.
-	modCompileOnly "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric-api:${project.cct_version}"
-	modLocalRuntime "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric:${project.cct_version}"
+	if (loader == 'neoforge') {
+		mappings loom.layered {
+			it.mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+			it.mappings "dev.architectury:yarn-mappings-patch-neoforge:${project.neoforge_patch}"
+		}
+		neoForge "net.neoforged:neoforge:${project.neoforge_version}"
+		// CC: Tweaked is optional at runtime: the peripherals only register when it is installed.
+		modCompileOnly "cc.tweaked:cc-tweaked-${project.minecraft_version}-forge-api:${project.cct_version}"
+	} else {
+		mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+		modCompileOnly "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric-api:${project.cct_version}"
+		modLocalRuntime "cc.tweaked:cc-tweaked-${project.minecraft_version}-fabric:${project.cct_version}"
+	}
 }
 
 sourceSets {
@@ -47,7 +56,7 @@ sourceSets {
 
 processResources {
 	inputs.property 'version', project.version
-	filesMatching('fabric.mod.json') {
+	filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
 		expand 'version': project.version, 'minecraft': project.minecraft_version, 'java': project.java_version
 	}
 }

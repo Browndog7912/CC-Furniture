@@ -5,8 +5,8 @@ import com.ccfurniture.block.ModBlocks;
 import com.ccfurniture.blockentity.ModBlockEntities;
 
 public final class CCFurnitureClient {
-	public static void init() {
-		RemoteClient.register();
+	// Split up because NeoForge has a separate moment for each of these.
+	public static void registerRenderers() {
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_HOOD, KitchenHoodRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.FAN, FanRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.CEILING_FAN, CeilingFanRenderer::new);
@@ -15,21 +15,28 @@ public final class CCFurnitureClient {
 		ClientPlatform.entityRenderer(
 			com.ccfurniture.entity.ModEntities.SEAT, SeatRenderer::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.MAILBOX, MailboxScreen::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.THERMOSTAT, ThermostatRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.ALARM_CLOCK, AlarmClockRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.TABLE_SCREEN, TableScreenRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOME_VIEW, HomeViewRenderer::new);
+	}
+
+	public static void registerScreens() {
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.COLLECTION_BOX, CollectionBoxScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.VENDING_SHOP, VendingShopScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.VENDING_OWNER, VendingOwnerScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.MACHINE, MachineScreen::new);
-		ClientPlatform.blockEntityRenderer(ModBlockEntities.THERMOSTAT, ThermostatRenderer::new);
-		ClientPlatform.blockEntityRenderer(ModBlockEntities.ALARM_CLOCK, AlarmClockRenderer::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.ALARM_CLOCK, AlarmClockScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.THERMOSTAT, ThermostatScreen::new);
-		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
-		ClientPlatform.blockEntityRenderer(ModBlockEntities.TABLE_SCREEN, TableScreenRenderer::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.KITCHEN_ORDERS, KitchenOrdersScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.RESTAURANT_SERVER, RestaurantServerScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.TABLE_ORDER, TableOrderScreen::new);
-		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOME_VIEW, HomeViewRenderer::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.HOME_VIEW, HomeViewScreen::new);
+	}
+
+	public static void registerOther() {
+		RemoteClient.register();
 		ClientPlatform.clientReceiver(
 			com.ccfurniture.smarthome.CameraNetworking.VIEW, (client, buf) -> {
 				int start = buf.readInt();
