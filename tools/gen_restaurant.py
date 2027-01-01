@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_climate as g
 
 c = g.cube
-NAMES = {"restaurant_server": "Restaurant Server", "kitchen_screen": "Kitchen Order Screen", "table_screen": "Table Screen"}
+NAMES = {"restaurant_server": "Restaurant Server", "kitchen_screen": "Kitchen Order Screen", "table_screen": "Table Screen",
+         "ordering_tablet": "Self-Service Ordering Tablet", "pos_terminal": "POS Order Terminal"}
 
 
 def server():
@@ -50,6 +51,35 @@ def table_screen():
     ]
 
 
+def ordering_tablet():
+    # a taller tablet on a pedestal; the screen's face is at z = 6.5 like the table screen
+    return [
+        c((3, 0, 4), (13, 1, 12), "k"),                    # base
+        c((7, 1, 7.5), (9, 4.5, 9.5), "m"),                # post
+        c((2.5, 4.5, 7), (13.5, 14, 9.5), "m"),            # frame
+        c((3, 5.5, 6.5), (13, 13.5, 7), "k"),              # screen
+        c((11, 4.7, 6.8), (12.5, 5.2, 7), "g"),            # light
+        c((3.5, 2, 6), (6, 4.5, 7), "k"),                  # card reader
+        c((4, 2.8, 5.9), (5.5, 3.2, 6), "g"),
+    ]
+
+
+def pos_terminal():
+    return [
+        c((2, 0, 3), (14, 3, 13), "c"),                    # cash drawer
+        c((2.5, 0.5, 2.8), (13.5, 2.5, 3), "k"),           # drawer front
+        c((7, 1.25, 2.6), (9, 1.75, 2.8), "m"),            # handle
+        c((7, 3, 8), (9, 5, 9), "m"),                      # neck
+        c((2.5, 4.8, 7), (13.5, 12, 9.5), "m"),            # frame
+        c((3, 5.3, 6.5), (13, 11.5, 7), "k"),              # screen
+        c((10.5, 3, 4), (13, 4.5, 7), "k"),                # receipt printer
+        c((11, 4.5, 5), (12.5, 5, 5.2), "m"),
+        c((3, 3, 4), (8, 3.4, 6.5), "m"),                  # keypad
+        c((3.5, 3.4, 4.5), (4.5, 3.6, 5.5), "g"),
+        c((6.5, 3.4, 4.5), (7.5, 3.6, 5.5), "r"),
+    ]
+
+
 def models():
     g.model("restaurant_server", server())
     g.item("restaurant_server", server(), 0, 0, 1.0)
@@ -65,12 +95,21 @@ def models():
         f"facing={f}": {"model": g.T("table_screen"), "y": y} for f, y in g.YROT}})
 
 
+    for name, els in (("ordering_tablet", ordering_tablet()), ("pos_terminal", pos_terminal())):
+        g.model(name, els)
+        g.item(name, els, 0, 0, 1.2)
+        g.wj(os.path.join(g.ASSETS, "blockstates", name + ".json"), {"variants": {
+            f"facing={f}": {"model": g.T(name), "y": y} for f, y in g.YROT}})
+
+
 def data():
     m = "minecraft:"
     recipes = {
         "restaurant_server": (["III", "RCR", "III"], {"I": "iron_ingot", "R": "redstone", "C": "comparator"}),
         "kitchen_screen": (["IGI", "IBI", "IRI"], {"I": "iron_ingot", "G": "glass_pane", "B": "bell", "R": "redstone"}),
         "table_screen": (["GGG", "IRI", "III"], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone"}),
+        "ordering_tablet": (["GGG", "GRG", " I "], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone"}),
+        "pos_terminal": ([" G ", "IRI", "ICI"], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone", "C": "chest"}),
     }
     for name, (pattern, key) in recipes.items():
         g.wj(os.path.join(g.DATA, "recipes", name + ".json"), {
@@ -128,9 +167,9 @@ def data():
         gui + "table.help_4": "Order List shows your basket. Click a food to remove one.",
         gui + "table.help_5": "Checkout pays and sends your order to the kitchen.",
         gui + "table.help_6": "Watch plate shows how your food is coming along.",
-        msg + "kitchen_selected": "Restaurant server selected. Sneak + right-click kitchen screens and table tablets to link them.",
+        msg + "kitchen_selected": "Restaurant server selected. Right-click kitchen screens and table tablets to link them.",
         msg + "kitchen_not_owner": "This restaurant belongs to someone else.",
-        msg + "link_select_first": "Use your restaurant server first (right-click it).",
+        msg + "link_select_first": "Right-click your restaurant server with the Link Tool first.",
         msg + "link_too_far": "That is too far from the restaurant server (at most %s blocks).",
         msg + "kitchen_linked": "Kitchen screen linked.",
         msg + "kitchen_unlinked": "Kitchen screen unlinked.",
@@ -149,6 +188,31 @@ def data():
         msg + "order_busy": "This table already has %2$s orders in progress.",
         msg + "order_not_enough": "You don't have enough %1$s.",
         msg + "order_not_linked": "This table isn't linked to a restaurant.",
+        msg + "order_busy_takeaway": "Too many takeaway orders are open. Try again later.",
+        msg + "order_takeaway": "Order #%s sent to the kitchen. Pick it up at the counter.",
+        msg + "order_pickup": "Order #%s is ready for pickup!",
+        msg + "counter_linked": "Screen linked to the restaurant.",
+        msg + "counter_unlinked": "Screen unlinked.",
+        msg + "counter_full": "A restaurant can have up to %s tablets and terminals.",
+        msg + "counter_not_linked": "This screen isn't linked to a restaurant yet.",
+        f"container.{g.MOD}.ordering_tablet": "Self-Service Ordering",
+        f"container.{g.MOD}.pos_terminal": "POS Order Terminal",
+        gui + "kitchen.counter": "Counter",
+        gui + "kiosk.my_orders": "My orders", gui + "kiosk.order_n": "Order #%1$s - %2$s plate(s)",
+        gui + "table.status_pickup": "Ready! Pick it up at the counter.",
+        gui + "kiosk.help_1": "Click a food card to order it, then press Yes.",
+        gui + "kiosk.help_2": "Right-click a card to take one out.",
+        gui + "kiosk.help_3": "The tabs sort and filter the menu.",
+        gui + "kiosk.help_4": "Order List shows your basket.",
+        gui + "kiosk.help_5": "Checkout pays and gives you an order number.",
+        gui + "kiosk.help_6": "Pick your food up at the counter.",
+        gui + "pos.pickup": "Pickup", gui + "pos.charge": "Charge", gui + "pos.charge_now": "Charge now?",
+        gui + "pos.help_1": "Click a food card to add it, then press Yes.",
+        gui + "pos.help_2": "Right-click a card to take one off.",
+        gui + "pos.help_3": "Use < and > to choose a table or Pickup.",
+        gui + "pos.help_4": "Order List shows what is rung up.",
+        gui + "pos.help_5": "Take the customer's payment first.",
+        gui + "pos.help_6": "Charge pays it in from your inventory.",
     })
     for stale in ("kitchen.remove", "kitchen.collect", "kitchen.currency", "kitchen.earnings", "table.title",
                   "table.order", "table.status_waiting_old"):

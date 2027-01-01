@@ -6,6 +6,7 @@ import com.ccfurniture.item.LinkToolItem;
 import com.ccfurniture.block.KitchenScreenBlock;
 import com.ccfurniture.block.RestaurantServerBlock;
 import com.ccfurniture.block.TableScreenBlock;
+import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.KitchenScreenBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
@@ -19,7 +20,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /**
- * Linking with the Link Tool: right-click the restaurant server, then each kitchen screen and table screen.
+ * Linking with the Link Tool: right-click the restaurant server, then each kitchen screen, table screen, ordering
+ * tablet and POS terminal.
  * Clicking a linked one again unlinks it. Also stops other players from breaking a restaurant server.
  */
 public final class RestaurantEvents {
@@ -112,10 +114,11 @@ public final class RestaurantEvents {
 			say(player, "message.cc_furniture.link_select_first");
 			return;
 		}
+		boolean counter = table instanceof CounterScreenBlockEntity;
 		if (table.isLinkedTo(server.getPos())) {
 			server.unregisterTable(pos);
 			table.unlink();
-			say(player, "message.cc_furniture.table_unlinked");
+			say(player, counter ? "message.cc_furniture.counter_unlinked" : "message.cc_furniture.table_unlinked");
 			return;
 		}
 		if (tooFar(server, pos)) {
@@ -123,6 +126,15 @@ public final class RestaurantEvents {
 			return;
 		}
 		unlinkFromOld(world, table.getServerPos(), pos, false);
+		if (counter) {
+			if (!server.registerCounter(pos)) {
+				say(player, "message.cc_furniture.counter_full", CCFurnitureConfig.restaurantMaxTables);
+				return;
+			}
+			table.link(server.getPos(), 0);
+			say(player, "message.cc_furniture.counter_linked");
+			return;
+		}
 		int number = server.registerTable(pos);
 		if (number == 0) {
 			say(player, "message.cc_furniture.table_full", CCFurnitureConfig.restaurantMaxTables);

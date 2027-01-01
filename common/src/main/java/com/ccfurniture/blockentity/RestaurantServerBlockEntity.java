@@ -48,6 +48,8 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 	public static final int MAX_LINES = 6;
 	public static final int MAX_PRICE = 999;
 	public static final int MAX_ACTIVE_PER_TABLE = 3;
+	/** Most open takeaway orders per restaurant. */
+	public static final int MAX_TAKEAWAY = 24;
 	private static final int FIRST_ORDER_ID = 1000;
 	private static final int LAST_ORDER_ID = 30000;
 
@@ -62,7 +64,9 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 	private int pick = -1;
 	private long pickDay = -1;
 	private final List<BlockPos> kitchens = new ArrayList<>();
-	/** Table numbers that asked for staff. */
+	/** Self-service tablets and POS terminals. */
+	private final List<BlockPos> counters = new ArrayList<>();
+	/** Table numbers that asked for staff (0 = the counter). */
 	private final List<Integer> calls = new ArrayList<>();
 	private final Map<Integer, Long> lastCall = new HashMap<>();
 	private ItemStack currency = new ItemStack(Items.EMERALD);
@@ -213,8 +217,25 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		return 0;
 	}
 
+	/** Forgets a table screen, ordering tablet or POS terminal. */
 	public void unregisterTable(BlockPos table) {
-		if (tables.remove(table) != null) markDirty();
+		boolean counter = counters.remove(table);
+		if (tables.remove(table) != null || counter) markDirty();
+	}
+
+	// ---- counters: ordering tablets and POS terminals ----
+	public boolean hasCounter(BlockPos counter) { return counters.contains(counter); }
+
+	/** @return false if the restaurant already has the most counters (the same limit as for tables) */
+	public boolean registerCounter(BlockPos counter) {
+		if (world == null) return false;
+		counters.removeIf(c -> !c.equals(counter) && world.isChunkLoaded(c)
+			&& !(world.getBlockEntity(c) instanceof CounterScreenBlockEntity be && be.isLinkedTo(pos)));
+		if (counters.contains(counter)) return true;
+		if (counters.size() >= CCFurnitureConfig.restaurantMaxTables) return false;
+		counters.add(counter.toImmutable());
+		markDirty();
+		return true;
 	}
 
 	@Nullable
@@ -302,10 +323,20 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		return total;
 	}
 
-	public PlaceResult placeOrder(PlayerEntity player, BlockPos table, int[] cart) {
-		if (world == null) return PlaceResult.NOT_LINKED;
-		int number = tableNumber(table);
-		if (number == 0) return PlaceResult.NOT_LINKED;
+	/** How many open takeaway orders this player placed at an ordering tablet. */
+	private int takeawayOrders(UUID buyer) {
+		int n = 0;
+		for (KitchenOrder o : orders) if (o.table == 0 && buyer.equals(o.buyer)) n++;
+		return n;
+	}
+
+	/**
+	 * Takes the payment from the player and sends the order to the kitchen. The caller checks the screen is linked.
+	 * @param number the table, or 0 for takeaway
+	 * @param buyer who picks up a self-service order, else null
+	 */
+	public PlaceResult placeOrder(PlayerEntity player, int number, @Nullable UUID buyer, int[] cart) {
+		if (world == null || number != 0 && tablePos(number) == null) return PlaceResult.NOT_LINKED;
 		int lines = 0;
 		for (int i = 0; i < MENU; i++) {
 			if (cart[i] <= 0) continue;
@@ -314,12 +345,16 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		}
 		if (lines == 0) return PlaceResult.EMPTY;
 		if (lines > MAX_LINES) return PlaceResult.UNAVAILABLE;
-		if (activeOrders(number) >= MAX_ACTIVE_PER_TABLE) return PlaceResult.TABLE_BUSY;
+		boolean busy = number != 0 ? activeOrders(number) >= MAX_ACTIVE_PER_TABLE
+			: activeOrders(0) >= MAX_TAKEAWAY || buyer != null && takeawayOrders(buyer) >= MAX_ACTIVE_PER_TABLE;
+		if (busy) return PlaceResult.TABLE_BUSY;
 		int total = totalFor(cart);
 		if (!take(player, currency.getItem(), total)) return PlaceResult.NOT_ENOUGH;
 
 		earnings += total;
-		orders.add(new KitchenOrder(newOrderId(), number, world.getTime(), Arrays.copyOf(cart, MENU)));
+		KitchenOrder order = new KitchenOrder(newOrderId(), number, world.getTime(), Arrays.copyOf(cart, MENU));
+		order.buyer = buyer;
+		orders.add(order);
 		world.playSound(null, pos, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.BLOCKS, 0.8f, 1.2f);
 		changed();
 		return PlaceResult.OK;
@@ -355,7 +390,9 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 			orders.remove(order);
 		} else {
 			order.status = status;
-			if (status == KitchenOrder.READY && world != null) {
+			if (status == KitchenOrder.READY && world != null && order.table == 0) {
+				announcePickup(order);
+			} else if (status == KitchenOrder.READY && world != null) {
 				BlockPos table = tablePos(order.table);
 				if (table != null) {
 					world.playSound(null, table, SoundEvents.BLOCK_BELL_USE, SoundCategory.BLOCKS, 0.7f, 1.4f);
@@ -364,6 +401,16 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		}
 		changed();
 		return true;
+	}
+
+	/** A takeaway order is ready: ring the counters and tell whoever ordered it. */
+	private void announcePickup(KitchenOrder order) {
+		for (BlockPos c : counters) {
+			if (world.isChunkLoaded(c)) world.playSound(null, c, SoundEvents.BLOCK_BELL_USE, SoundCategory.BLOCKS, 0.7f, 1.4f);
+		}
+		if (order.buyer == null || world.getServer() == null) return;
+		ServerPlayerEntity buyer = world.getServer().getPlayerManager().getPlayer(order.buyer);
+		if (buyer != null) buyer.sendMessage(Text.translatable("message.cc_furniture.order_pickup", order.id), false);
 	}
 
 	private void recount() {
@@ -474,6 +521,9 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		NbtList kitchenList = new NbtList();
 		for (BlockPos k : kitchens) kitchenList.add(net.minecraft.nbt.NbtLong.of(k.asLong()));
 		nbt.put("Kitchens", kitchenList);
+		NbtList counterList = new NbtList();
+		for (BlockPos c : counters) counterList.add(net.minecraft.nbt.NbtLong.of(c.asLong()));
+		nbt.put("Counters", counterList);
 		nbt.putIntArray("Calls", calls.stream().mapToInt(Integer::intValue).toArray());
 	}
 
@@ -508,6 +558,10 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		kitchens.clear();
 		for (NbtElement e : nbt.getList("Kitchens", NbtElement.LONG_TYPE)) {
 			kitchens.add(BlockPos.fromLong(((net.minecraft.nbt.NbtLong) e).longValue()));
+		}
+		counters.clear();
+		for (NbtElement e : nbt.getList("Counters", NbtElement.LONG_TYPE)) {
+			counters.add(BlockPos.fromLong(((net.minecraft.nbt.NbtLong) e).longValue()));
 		}
 		calls.clear();
 		for (int n : nbt.getIntArray("Calls")) calls.add(n);

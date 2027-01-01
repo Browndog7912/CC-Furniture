@@ -77,13 +77,15 @@ public class KitchenOrdersScreen extends HandledScreen<KitchenOrdersScreenHandle
 		for (int r = 0; r < KitchenOrdersScreenHandler.ROWS; r++) {
 			if (handler.rowId(r) <= 0) continue;
 			int top = 26 + r * 22;
-			context.drawText(textRenderer, Text.translatable("gui.cc_furniture.kitchen.table", handler.rowTable(r)), 8, top + 3, 0xFFFFFF, true);
+			context.drawText(textRenderer, handler.rowTable(r) == 0 ? Text.literal("#" + handler.rowId(r))
+				: Text.translatable("gui.cc_furniture.kitchen.table", handler.rowTable(r)), 8, top + 3, 0xFFFFFF, true);
 			int age = handler.rowAge(r);
 			context.drawText(textRenderer, String.format("%d:%02d", age / 60, age % 60), 8, top + 12, 0xD0D0D0, false);
 		}
 		if (handler.callCount() > 0) {
 			StringBuilder tables = new StringBuilder();
-			for (int i = 0; i < handler.callCount(); i++) tables.append(i == 0 ? "" : ", ").append(handler.call(i));
+			for (int i = 0; i < handler.callCount(); i++) tables.append(i == 0 ? "" : ", ").append(handler.call(i) == 0
+				? Text.translatable("gui.cc_furniture.kitchen.counter").getString() : String.valueOf(handler.call(i)));
 			context.drawText(textRenderer, Text.translatable("gui.cc_furniture.kitchen.calls", tables.toString()), 62, 16, 0xB02020, false);
 		}
 		if (handler.total() == 0) {

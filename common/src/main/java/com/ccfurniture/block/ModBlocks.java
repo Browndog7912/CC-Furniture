@@ -144,6 +144,10 @@ public final class ModBlocks {
 		new KitchenScreenBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block TABLE_SCREEN = register("table_screen",
 		new TableScreenBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block ORDERING_TABLET = register("ordering_tablet",
+		new OrderingTabletBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block POS_TERMINAL = register("pos_terminal",
+		new PosTerminalBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 
 	public static final Block ALARM_CLOCK = register("alarm_clock",
 		new AlarmClockBlock(metal(MapColor.RED).strength(0.5f, 1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));

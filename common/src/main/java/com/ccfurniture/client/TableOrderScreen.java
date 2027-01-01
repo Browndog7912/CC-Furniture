@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
 /**
- * The customer's tablet: food cards, category tabs, today's pick, a basket and message boxes.
+ * The ordering screen (table screen, self-service tablet, POS terminal): food cards, category tabs, today's pick, a basket and message boxes.
  * Everything is drawn here (no texture); the handler tells it what to show.
  */
 public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
@@ -39,6 +39,15 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 	}
 
 	// ---- layout (window-relative) ----
+	private boolean pos() { return handler.mode() == TableOrderScreenHandler.MODE_POS; }
+	private boolean kiosk() { return handler.mode() == TableOrderScreenHandler.MODE_KIOSK; }
+
+	/** "Table 3" or "Pickup", for the POS. */
+	private String targetName() {
+		return (handler.table() == 0 ? Text.translatable("gui.cc_furniture.pos.pickup")
+			: Text.translatable("gui.cc_furniture.kitchen.table", handler.table())).getString();
+	}
+
 	private static int cardX(int card) { return 9 + (card % 3) * 82; }
 	private static int cardY(int card) { return 10 + (card / 3) * 48; }
 
@@ -77,8 +86,13 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 			}
 		}
 		// the right-hand column
-		if (in(mx, my, 258, 141, 36, 17)) { click(TableOrderScreenHandler.STAFF); return true; }
-		if (in(mx, my, 296, 141, 36, 17)) { overlay = overlay == OVERLAY_HELP ? OVERLAY_NONE : OVERLAY_HELP; return true; }
+		if (!pos() && in(mx, my, 258, 141, 36, 17)) { click(TableOrderScreenHandler.STAFF); return true; }
+		if (pos() ? in(mx, my, 258, 141, 74, 17) : in(mx, my, 296, 141, 36, 17)) { overlay = overlay == OVERLAY_HELP ? OVERLAY_NONE : OVERLAY_HELP; return true; }
+		if (pos() && in(mx, my, 258, 163, 74, 16)) {
+			if (in(mx, my, 258, 163, 16, 16)) click(TableOrderScreenHandler.TARGET_PREV);
+			else if (in(mx, my, 316, 163, 16, 16)) click(TableOrderScreenHandler.TARGET_NEXT);
+			return true;
+		}
 		if (in(mx, my, 258, 163, 74, 16)) { overlay = overlay == OVERLAY_WATCH ? OVERLAY_NONE : OVERLAY_WATCH; return true; }
 		if (in(mx, my, 258, 183, 74, 25)) {
 			if (handler.plates() > 0) dialog = DIALOG_CHECKOUT;
@@ -301,13 +315,22 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 			item(c, handler.currencyStack(), nx + textRenderer.getWidth(String.valueOf(handler.pickPrice())) * 0.8f + 1, y + 129, 0.5f);
 		}
 
-		button(c, right, 141, 36, 17, false, Text.translatable("gui.cc_furniture.table.staff").getString(), 1.0f, mx, my);
-		button(c, right + 38, 141, 36, 17, false, Text.translatable("gui.cc_furniture.table.help").getString(), 1.0f, mx, my);
-		button(c, right, 163, 74, 16, false, Text.translatable("gui.cc_furniture.table.watch").getString(), 1.0f, mx, my);
+		String help = Text.translatable("gui.cc_furniture.table.help").getString();
+		if (pos()) {
+			button(c, right, 141, 74, 17, false, help, 1.0f, mx, my);
+			button(c, right, 163, 16, 16, false, "<", 1.0f, mx, my);
+			button(c, right + 58, 163, 16, 16, false, ">", 1.0f, mx, my);
+			textFit(c, targetName(), x + right + 37, y + 167, 1.0f, 40, 0xFF101820, false);
+		} else {
+			button(c, right, 141, 36, 17, false, Text.translatable("gui.cc_furniture.table.staff").getString(), 1.0f, mx, my);
+			button(c, right + 38, 141, 36, 17, false, help, 1.0f, mx, my);
+			button(c, right, 163, 74, 16, false,
+				Text.translatable(kiosk() ? "gui.cc_furniture.kiosk.my_orders" : "gui.cc_furniture.table.watch").getString(), 1.0f, mx, my);
+		}
 
 		boolean hover = in(mx, my, right, 183, 74, 25);
 		c.fill(x + right, y + 183, x + right + 74, y + 208, hover ? RED_HOVER : RED);
-		textC(c, Text.translatable("gui.cc_furniture.table.checkout").getString(), x + right + 37, y + 187, 1.2f, WHITE, true);
+		textC(c, Text.translatable(pos() ? "gui.cc_furniture.pos.charge" : "gui.cc_furniture.table.checkout").getString(), x + right + 37, y + 187, 1.2f, WHITE, true);
 		textFit(c, handler.total() + " " + currencyName(), x + right + 37, y + 199, 0.8f, 68, 0xFFFFE9A0, false);
 	}
 
@@ -315,14 +338,15 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		box(c, 9, 10, 242, 170, BOX, BOX_EDGE);
 		textC(c, Text.translatable("gui.cc_furniture.table.help").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
 		for (int i = 1; i <= 6; i++) {
-			String line = Text.translatable("gui.cc_furniture.table.help_" + i).getString();
+			String prefix = pos() ? "pos" : kiosk() ? "kiosk" : "table";
+			String line = Text.translatable("gui.cc_furniture." + prefix + ".help_" + i).getString();
 			textL(c, line, x + 16, y + 34 + (i - 1) * 22, 0.85f, 0xFF203040, false);
 		}
 	}
 
 	private void drawWatch(DrawContext c) {
 		box(c, 9, 10, 242, 170, BOX, BOX_EDGE);
-		textC(c, Text.translatable("gui.cc_furniture.table.watch").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
+		textC(c, Text.translatable(kiosk() ? "gui.cc_furniture.kiosk.my_orders" : "gui.cc_furniture.table.watch").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
 		boolean any = false;
 		for (int i = 0; i < TableOrderScreenHandler.ORDERS; i++) {
 			int status = handler.orderStatus(i);
@@ -334,7 +358,9 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 			c.fill(x + 16, y + top, x + 244, y + top + 32, color);
 			String key = status == TableScreenBlockEntity.READY ? "ready"
 				: status == TableScreenBlockEntity.COOKING ? "cooking" : "waiting";
-			textL(c, Text.translatable("gui.cc_furniture.table.order_n", i + 1, handler.orderPlates(i)).getString(), x + 22, y + top + 5, 1.0f, WHITE, true);
+			int number = kiosk() ? handler.orderId(i) : i + 1;
+			textL(c, Text.translatable("gui.cc_furniture." + (kiosk() ? "kiosk" : "table") + ".order_n", number, handler.orderPlates(i)).getString(), x + 22, y + top + 5, 1.0f, WHITE, true);
+			if (kiosk() && key.equals("ready")) key = "pickup";
 			textL(c, Text.translatable("gui.cc_furniture.table.status_" + key).getString(), x + 22, y + top + 18, 1.0f, YELLOW, true);
 			int age = handler.orderAge(i);
 			textL(c, String.format("%d:%02d", age / 60, age % 60), x + 214, y + top + 5, 1.0f, 0xFFD0D0D0, false);
@@ -351,13 +377,15 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		c.fill(bx - 1, by - 1, bx + 181, by + 101, BOX_EDGE);
 		c.fill(bx, by, bx + 180, by + 100, 0xFFFFFFFF);
 		boolean add = dialog == DIALOG_ADD;
-		textC(c, Text.translatable(add ? "gui.cc_furniture.table.order_this" : "gui.cc_furniture.table.check_out_now").getString(),
+		textC(c, Text.translatable(add ? "gui.cc_furniture.table.order_this"
+			: pos() ? "gui.cc_furniture.pos.charge_now" : "gui.cc_furniture.table.check_out_now").getString(),
 			bx + 90, by + 8, 1.6f, 0xFF101820, false);
 		String line = add ? dialogStack.getName().getString()
 			: handler.total() + " " + currencyName();
 		textFit(c, line, bx + 90, by + 36, 1.1f, 168, 0xFF101820, false);
 		if (!add) {
-			textC(c, Text.translatable("gui.cc_furniture.table.plates_count", handler.plates()).getString(), bx + 90, by + 48, 0.9f, 0xFF506070, false);
+			textC(c, Text.translatable("gui.cc_furniture.table.plates_count", handler.plates()).getString()
+				+ (pos() ? " - " + targetName() : ""), bx + 90, by + 48, 0.9f, 0xFF506070, false);
 		}
 		boolean yes = mx >= bx + 14 && mx < bx + 82 && my >= by + 62 && my < by + 88;
 		boolean no = mx >= bx + 98 && mx < bx + 166 && my >= by + 62 && my < by + 88;

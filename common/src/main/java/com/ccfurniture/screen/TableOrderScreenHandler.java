@@ -1,5 +1,6 @@
 package com.ccfurniture.screen;
 
+import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
 import com.ccfurniture.restaurant.KitchenOrder;
@@ -18,13 +19,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
- * The customer's tablet. The server works out what is on screen (the tab, the page, six cards) and the client just
+ * The ordering screen of a table screen, a self-service tablet or a POS terminal (see the MODE constants). The server works out what is on screen (the tab, the page, six cards) and the client just
  * draws it. The basket lives in this handler only.
  *
  * Tabs: 0 recommended (today's pick first), 1 by price, 2-5 a category (entree, drinks, sides, dessert), 6 the basket.
- * Button ids: PREV, NEXT, CHECKOUT, CLEAR, STAFF, TAB + tab, ADD + dish, REMOVE + dish.
+ * Button ids: PREV, NEXT, CHECKOUT, CLEAR, STAFF, TARGET_PREV, TARGET_NEXT, TAB + tab, ADD + dish, REMOVE + dish.
  */
 public class TableOrderScreenHandler extends ScreenHandler {
 	public static final int MENU = RestaurantServerBlockEntity.MENU;
@@ -36,6 +39,10 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public static final int CHECKOUT = 3;
 	public static final int CLEAR = 4;
 	public static final int STAFF = 5;
+	/** POS only: choose which table (or pickup) the order is for. */
+	public static final int TARGET_PREV = 6;
+	public static final int TARGET_NEXT = 7;
+	public static final int MODE_TABLE = 0, MODE_KIOSK = 1, MODE_POS = 2;
 	public static final int TAB = 10;
 	public static final int ADD = 1000;
 	public static final int REMOVE = 2000;
@@ -58,8 +65,10 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	private static final int F_TABLE = F_PICK + 7;
 	private static final int F_LINKED = F_PICK + 8;
 	private static final int F_ACTIVE = F_PICK + 9;
-	private static final int F_ORDERS = F_PICK + 10; // ORDERS x (status + 1, plates, age)
-	private static final int SIZE = F_ORDERS + ORDERS * 3;
+	private static final int F_MODE = F_PICK + 10;
+	private static final int F_ORDERS = F_PICK + 11; // ORDERS x (status + 1, plates, age, ticket number)
+	private static final int ORDER_FIELDS = 4;
+	private static final int SIZE = F_ORDERS + ORDERS * ORDER_FIELDS;
 
 	private final SimpleInventory display = new SimpleInventory(CARDS + 2);
 	private final PropertyDelegate data = new ArrayPropertyDelegate(SIZE);
@@ -68,6 +77,10 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	private final TableScreenBlockEntity be;
 	private int tab;
 	private int page;
+	private final int mode;
+	private final UUID viewer;
+	/** POS only: the table the order is for, 0 = pickup. */
+	private int target;
 
 	/** Client side. */
 	public TableOrderScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) {
@@ -77,6 +90,8 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public TableOrderScreenHandler(int syncId, PlayerInventory inventory, @Nullable TableScreenBlockEntity be) {
 		super(ModScreenHandlers.TABLE_ORDER, syncId);
 		this.be = be;
+		this.viewer = inventory.player.getUuid();
+		this.mode = be instanceof CounterScreenBlockEntity c ? (c.isPos() ? MODE_POS : MODE_KIOSK) : MODE_TABLE;
 		// far outside the window: the screen draws the items itself
 		for (int i = 0; i < CARDS + 2; i++) addSlot(new DisplaySlot(display, i, -3000, -3000));
 		addProperties(data);
@@ -95,13 +110,16 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public int pages() { return data.get(F_PAGES); }
 	public int plates() { return data.get(F_PLATES); }
 	public int total() { return data.get(F_TOTAL); }
+	/** The table number; for a POS the chosen table; 0 = takeaway. */
 	public int table() { return data.get(F_TABLE); }
+	public int mode() { return data.get(F_MODE); }
 	public boolean linked() { return data.get(F_LINKED) != 0; }
 	public int activeOrders() { return data.get(F_ACTIVE); }
 	/** 0 = no order in this slot, else TableScreenBlockEntity status (WAITING, COOKING, READY). */
-	public int orderStatus(int i) { return data.get(F_ORDERS + i * 3); }
-	public int orderPlates(int i) { return data.get(F_ORDERS + i * 3 + 1); }
-	public int orderAge(int i) { return data.get(F_ORDERS + i * 3 + 2); }
+	public int orderStatus(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS); }
+	public int orderPlates(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 1); }
+	public int orderAge(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 2); }
+	public int orderId(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 3); }
 	public ItemStack cardStack(int card) { return slots.get(card).getStack(); }
 	public ItemStack pickStack() { return slots.get(PICK_SLOT).getStack(); }
 	public ItemStack currencyStack() { return slots.get(CURRENCY_SLOT).getStack(); }
@@ -122,6 +140,18 @@ public class TableOrderScreenHandler extends ScreenHandler {
 		if (tab == 0 && pick >= 0 && list.remove(Integer.valueOf(pick))) list.add(0, pick);
 		if (tab == 1) list.sort(Comparator.comparingInt(server::price));
 		return list;
+	}
+
+	/** The table number orders from this screen go to. */
+	private int number() { return mode == MODE_POS ? target : mode == MODE_KIOSK ? 0 : be.getNumber(); }
+
+	/** Steps the POS through pickup (0) and the table numbers. */
+	private void stepTarget(RestaurantServerBlockEntity server, int direction) {
+		List<Integer> choices = new ArrayList<>();
+		choices.add(0);
+		server.tableList().stream().map(Map.Entry::getValue).sorted().forEach(choices::add);
+		int index = Math.max(0, choices.indexOf(target));
+		target = choices.get(Math.floorMod(index + direction, choices.size()));
 	}
 
 	private void refresh() {
@@ -157,24 +187,27 @@ public class TableOrderScreenHandler extends ScreenHandler {
 		}
 		data.set(F_PLATES, plates);
 		data.set(F_TOTAL, Math.min(total, 32000));
-		data.set(F_TABLE, be.getNumber());
-		data.set(F_ACTIVE, server == null ? 0 : server.activeOrders(be.getNumber()));
+		if (target != 0 && (server == null || server.tableList().stream().noneMatch(e -> e.getValue() == target))) target = 0;
+		int number = number();
+		data.set(F_MODE, mode);
+		data.set(F_TABLE, number);
+		data.set(F_ACTIVE, server == null ? 0 : server.activeOrders(number));
 		int slot = 0;
 		if (server != null) {
 			for (KitchenOrder o : server.orders()) {
-				if (o.table != be.getNumber() || slot >= ORDERS) continue;
+				// a self-service tablet shows the viewer's own takeaway orders
+				if (o.table != number || slot >= ORDERS || mode == MODE_KIOSK && !viewer.equals(o.buyer)) continue;
 				int n = 0;
 				for (int q : o.qty) n += q;
-				data.set(F_ORDERS + slot * 3, o.status + 1);
-				data.set(F_ORDERS + slot * 3 + 1, n);
-				data.set(F_ORDERS + slot * 3 + 2, Math.min(server.ageSeconds(o), 32000));
+				data.set(F_ORDERS + slot * ORDER_FIELDS, o.status + 1);
+				data.set(F_ORDERS + slot * ORDER_FIELDS + 1, n);
+				data.set(F_ORDERS + slot * ORDER_FIELDS + 2, Math.min(server.ageSeconds(o), 32000));
+				data.set(F_ORDERS + slot * ORDER_FIELDS + 3, o.id);
 				slot++;
 			}
 		}
 		for (; slot < ORDERS; slot++) {
-			data.set(F_ORDERS + slot * 3, 0);
-			data.set(F_ORDERS + slot * 3 + 1, 0);
-			data.set(F_ORDERS + slot * 3 + 2, 0);
+			for (int f = 0; f < ORDER_FIELDS; f++) data.set(F_ORDERS + slot * ORDER_FIELDS + f, 0);
 		}
 	}
 
@@ -213,19 +246,27 @@ public class TableOrderScreenHandler extends ScreenHandler {
 		} else if (id == CLEAR) {
 			java.util.Arrays.fill(cart, 0);
 		} else if (id == STAFF) {
-			say(player, server.callStaff(be.getNumber()) ? "message.cc_furniture.staff_called" : "message.cc_furniture.staff_wait");
+			say(player, server.callStaff(number()) ? "message.cc_furniture.staff_called" : "message.cc_furniture.staff_wait");
+		} else if ((id == TARGET_PREV || id == TARGET_NEXT) && mode == MODE_POS) {
+			stepTarget(server, id == TARGET_NEXT ? 1 : -1);
 		} else if (id == CHECKOUT) {
-			var result = server.placeOrder(player, be.getPos(), cart);
+			if (be.server() == null) return false;
+			int number = number();
+			var result = server.placeOrder(player, number, mode == MODE_KIOSK ? player.getUuid() : null, cart);
 			String key = switch (result) {
 				case OK -> "ordered";
 				case EMPTY -> "empty";
 				case UNAVAILABLE -> "unavailable";
-				case TABLE_BUSY -> "busy";
+				case TABLE_BUSY -> number == 0 ? "busy_takeaway" : "busy";
 				case NOT_ENOUGH -> "not_enough";
 				case NOT_LINKED -> "not_linked";
 			};
-			say(player, "message.cc_furniture.order_" + key, server.getCurrency().getName(),
-				RestaurantServerBlockEntity.MAX_ACTIVE_PER_TABLE, RestaurantServerBlockEntity.MAX_LINES);
+			if (result == RestaurantServerBlockEntity.PlaceResult.OK && number == 0) {
+				say(player, "message.cc_furniture.order_takeaway", server.lastOrderId());
+			} else {
+				say(player, "message.cc_furniture.order_" + key, server.getCurrency().getName(),
+					RestaurantServerBlockEntity.MAX_ACTIVE_PER_TABLE, RestaurantServerBlockEntity.MAX_LINES);
+			}
 			if (result == RestaurantServerBlockEntity.PlaceResult.OK) java.util.Arrays.fill(cart, 0);
 		} else if (id >= ADD && id < ADD + MENU) {
 			int i = id - ADD;

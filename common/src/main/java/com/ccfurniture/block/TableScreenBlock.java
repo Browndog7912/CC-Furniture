@@ -6,6 +6,7 @@ import net.minecraft.util.ItemActionResult;
 import net.minecraft.item.ItemStack;
 import com.ccfurniture.util.Compat;
 import com.ccfurniture.platform.Platform;
+import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -64,7 +65,8 @@ public class TableScreenBlock extends FacingBlockWithEntity {
 		if (world.isClient) return ActionResult.SUCCESS;
 		if (!(world.getBlockEntity(pos) instanceof TableScreenBlockEntity table)) return ActionResult.PASS;
 		if (table.server() == null) {
-			player.sendMessage(Text.translatable("message.cc_furniture.table_not_linked"), true);
+			player.sendMessage(Text.translatable(table instanceof CounterScreenBlockEntity
+				? "message.cc_furniture.counter_not_linked" : "message.cc_furniture.table_not_linked"), true);
 			return ActionResult.CONSUME;
 		}
 		if (player instanceof ServerPlayerEntity sp) Platform.openMenu(sp, table);

@@ -54,6 +54,8 @@
     "cc_furniture:smart_computer",
     "cc_furniture:smart_door",
     "cc_furniture:locked_smart_door",
-    "cc_furniture:smart_camera_doorbell"
+    "cc_furniture:smart_camera_doorbell",
+    "cc_furniture:ordering_tablet",
+    "cc_furniture:pos_terminal"
   ]
 }

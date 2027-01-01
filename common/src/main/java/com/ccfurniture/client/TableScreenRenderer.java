@@ -1,6 +1,7 @@
 package com.ccfurniture.client;
 
 import com.ccfurniture.block.TableScreenBlock;
+import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.font.TextRenderer;
@@ -12,7 +13,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
 
 /** "TABLE n" and what is happening with the table's orders. */
-public class TableScreenRenderer implements BlockEntityRenderer<TableScreenBlockEntity> {
+public class TableScreenRenderer<T extends TableScreenBlockEntity> implements BlockEntityRenderer<T> {
 	private final TextRenderer textRenderer;
 
 	public TableScreenRenderer(BlockEntityRendererFactory.Context ctx) {
@@ -20,7 +21,7 @@ public class TableScreenRenderer implements BlockEntityRenderer<TableScreenBlock
 	}
 
 	@Override
-	public void render(TableScreenBlockEntity be, float tickDelta, MatrixStack matrices,
+	public void render(T be, float tickDelta, MatrixStack matrices,
 	                   VertexConsumerProvider vertexConsumers, int light, int overlay) {
 		BlockState state = be.getCachedState();
 		if (!(state.getBlock() instanceof TableScreenBlock)) return;
@@ -28,7 +29,11 @@ public class TableScreenRenderer implements BlockEntityRenderer<TableScreenBlock
 		String title;
 		String status;
 		int color;
-		if (!be.isLinked()) {
+		if (be instanceof CounterScreenBlockEntity counter) {
+			title = counter.isPos() ? "POS" : "ORDER";
+			status = !be.isLinked() ? "NOT LINKED" : counter.isPos() ? "REGISTER" : "TAP TO ORDER";
+			color = be.isLinked() ? 0x40E0FF : 0xFF5A4A;
+		} else if (!be.isLinked()) {
 			title = "TABLE";
 			status = "NOT LINKED";
 			color = 0xFF5A4A;

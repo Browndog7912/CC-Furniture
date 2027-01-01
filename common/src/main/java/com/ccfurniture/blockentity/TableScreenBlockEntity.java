@@ -4,6 +4,7 @@ import com.ccfurniture.platform.ModMenuFactory;
 import com.ccfurniture.screen.TableOrderScreenHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.NbtCompound;
@@ -30,6 +31,13 @@ public class TableScreenBlockEntity extends ModBlockEntity implements ModMenuFac
 		super(ModBlockEntities.TABLE_SCREEN, pos, state);
 	}
 
+	protected TableScreenBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
+	}
+
+	/** Whether the server still knows this screen. */
+	protected boolean listedBy(RestaurantServerBlockEntity s) { return s.tableNumber(pos) == number; }
+
 	public boolean isLinked() { return server != null; }
 	public int getNumber() { return number; }
 	public int getStatus() { return status; }
@@ -42,7 +50,7 @@ public class TableScreenBlockEntity extends ModBlockEntity implements ModMenuFac
 	@Nullable
 	public RestaurantServerBlockEntity server() {
 		if (server == null || world == null || !world.isChunkLoaded(server)) return null;
-		if (world.getBlockEntity(server) instanceof RestaurantServerBlockEntity s && s.tableNumber(pos) == number) return s;
+		if (world.getBlockEntity(server) instanceof RestaurantServerBlockEntity s && listedBy(s)) return s;
 		return null;
 	}
 
