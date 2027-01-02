@@ -58,6 +58,10 @@
     "cc_furniture:ordering_tablet",
     "cc_furniture:pos_terminal",
     "cc_furniture:table_marker",
-    "cc_furniture:menu_board"
+    "cc_furniture:menu_board",
+    "cc_furniture:hotel_server",
+    "cc_furniture:checkin_kiosk",
+    "cc_furniture:checkin_terminal",
+    "cc_furniture:hotel_door"
   ]
 }

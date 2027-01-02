@@ -33,6 +33,8 @@
               "cc_furniture:brownie",
               "cc_furniture:burger",
               "cc_furniture:ceiling_fan",
+              "cc_furniture:checkin_kiosk",
+              "cc_furniture:checkin_terminal",
               "cc_furniture:chicken_sandwich",
               "cc_furniture:coffee",
               "cc_furniture:coffee_maker",
@@ -58,6 +60,8 @@
               "cc_furniture:home_view_stand",
               "cc_furniture:home_view_wall",
               "cc_furniture:hot_dog",
+              "cc_furniture:hotel_door",
+              "cc_furniture:hotel_server",
               "cc_furniture:ice_cream",
               "cc_furniture:kettle",
               "cc_furniture:keycard",
@@ -89,6 +93,7 @@
               "cc_furniture:restaurant_server",
               "cc_furniture:reusable_water_bottle",
               "cc_furniture:road_barrier",
+              "cc_furniture:room_card",
               "cc_furniture:smart_button",
               "cc_furniture:smart_camera",
               "cc_furniture:smart_camera_doorbell",
@@ -120,7 +125,8 @@
               "cc_furniture:washing_machine",
               "cc_furniture:water_cooler",
               "cc_furniture:water_purifier",
-              "cc_furniture:water_tap"
+              "cc_furniture:water_tap",
+              "cc_furniture:wrench"
             ]
           }
         ]

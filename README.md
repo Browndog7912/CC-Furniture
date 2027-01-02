@@ -259,6 +259,22 @@ Seven blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall moun
 
 **Config**: `kitchen_max_distance` (default 48, up to 10000) is the furthest a kitchen screen or table can be from its server. See Config for the screen and table limits.
 
+## Hotel system
+
+Blocks: **Hotel Server**, **Check-in Kiosk**, **Check-in POS Terminal**, **Hotel Door**. Items: **Room Card**, **Wrench**.
+
+**Setting up (owner)**
+1. Place the Hotel Server; you become the owner. Right-click it to set the price per night, the currency (click the slot with an item), the most nights per stay, who may use the POS terminal (only you by default) and to collect the earnings.
+2. Place the doors **from the hallway side**: a door always opens from inside the room, which is the far side from where you stood.
+3. With the **Link Tool**, right-click the server, then each desk and door. Click a linked one again to unlink it. A newly linked door gets the next room number, starting at 101.
+4. To change a number, right-click the door with the **Wrench**. Doors with the same number belong to one room.
+
+**Guests** use the Check-in Kiosk: choose a room and nights, pay from their inventory and get a Room Card. Right-click the door with the card. One night is 20 minutes of play; when the stay ends the card stops working. The kiosk also lets a guest check out early or get a new card. One kiosk room per guest.
+
+**Staff** use the Check-in POS Terminal: pick a free room and nights and press Charge. The payment comes from your own inventory (take the guest's money first) and you get the card to hand over. Pick a taken room to check it out or make another card.
+
+**Config:** `hotel_max_distance` (default 128) is the furthest a desk or door can be from its server. The server's area must be loaded for cards to work.
+
 ## Smart home
 
 Not including the restaurant system or the vending machine.
