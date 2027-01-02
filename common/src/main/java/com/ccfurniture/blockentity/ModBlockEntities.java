@@ -115,6 +115,12 @@ public final class ModBlockEntities {
 		Platform.blockEntity(KitchenScreenBlockEntity::new, ModBlocks.KITCHEN_SCREEN));
 	public static final BlockEntityType<TableScreenBlockEntity> TABLE_SCREEN = register("table_screen",
 		Platform.blockEntity(TableScreenBlockEntity::new, ModBlocks.TABLE_SCREEN, ModBlocks.TABLE_MARKER));
+	public static final BlockEntityType<HotelServerBlockEntity> HOTEL_SERVER = register("hotel_server",
+		Platform.blockEntity(HotelServerBlockEntity::new, ModBlocks.HOTEL_SERVER));
+	public static final BlockEntityType<HotelDeskBlockEntity> HOTEL_DESK = register("hotel_desk",
+		Platform.blockEntity(HotelDeskBlockEntity::new, ModBlocks.CHECKIN_KIOSK, ModBlocks.CHECKIN_TERMINAL));
+	public static final BlockEntityType<HotelDoorBlockEntity> HOTEL_DOOR = register("hotel_door",
+		Platform.blockEntity(HotelDoorBlockEntity::new, ModBlocks.HOTEL_DOOR));
 	public static final BlockEntityType<MenuBoardBlockEntity> MENU_BOARD = register("menu_board",
 		Platform.blockEntity(MenuBoardBlockEntity::new, ModBlocks.MENU_BOARD));
 	public static final BlockEntityType<CounterScreenBlockEntity> COUNTER_SCREEN = register("counter_screen",

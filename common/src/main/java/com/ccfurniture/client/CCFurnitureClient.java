@@ -19,6 +19,11 @@ public final class CCFurnitureClient {
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.TABLE_SCREEN, TableScreenRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.MENU_BOARD, MenuBoardRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOTEL_DOOR, HotelDoorRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOTEL_DESK, HotelDeskRenderer::new);
+		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.HOTEL_SERVER, HotelServerScreen::new);
+		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.HOTEL_DESK, HotelDeskScreen::new);
+		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.ROOM_NUMBER, RoomNumberScreen::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.COUNTER_SCREEN, TableScreenRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOME_VIEW, HomeViewRenderer::new);
 	}
