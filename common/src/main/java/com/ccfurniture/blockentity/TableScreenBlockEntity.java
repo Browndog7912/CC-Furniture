@@ -88,7 +88,10 @@ public class TableScreenBlockEntity extends ModBlockEntity implements ModMenuFac
 	}
 
 	@Override
-	public void writeScreenOpeningData(ServerPlayerEntity player, PacketByteBuf buf) {}
+	public void writeScreenOpeningData(ServerPlayerEntity player, PacketByteBuf buf) { buf.writeByte(screenMode()); }
+
+	/** A TableOrderScreenHandler MODE constant. */
+	public int screenMode() { return TableOrderScreenHandler.MODE_TABLE; }
 
 	@Override
 	protected void writeData(NbtCompound nbt) {

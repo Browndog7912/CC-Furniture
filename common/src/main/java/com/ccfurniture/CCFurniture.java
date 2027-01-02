@@ -111,6 +111,7 @@ public final class CCFurniture {
 				entries.add(ModBlocks.RESTAURANT_SERVER);
 				entries.add(ModBlocks.KITCHEN_SCREEN);
 				entries.add(ModBlocks.TABLE_SCREEN);
+				entries.add(ModBlocks.TABLE_MARKER);
 				entries.add(ModBlocks.ORDERING_TABLET);
 				entries.add(ModBlocks.POS_TERMINAL);
 				entries.add(ModBlocks.WATER_TAP);

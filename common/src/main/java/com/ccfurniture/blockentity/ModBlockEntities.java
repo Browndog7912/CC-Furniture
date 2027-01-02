@@ -114,7 +114,7 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<KitchenScreenBlockEntity> KITCHEN_SCREEN = register("kitchen_screen",
 		Platform.blockEntity(KitchenScreenBlockEntity::new, ModBlocks.KITCHEN_SCREEN));
 	public static final BlockEntityType<TableScreenBlockEntity> TABLE_SCREEN = register("table_screen",
-		Platform.blockEntity(TableScreenBlockEntity::new, ModBlocks.TABLE_SCREEN));
+		Platform.blockEntity(TableScreenBlockEntity::new, ModBlocks.TABLE_SCREEN, ModBlocks.TABLE_MARKER));
 	public static final BlockEntityType<CounterScreenBlockEntity> COUNTER_SCREEN = register("counter_screen",
 		Platform.blockEntity(CounterScreenBlockEntity::new, ModBlocks.ORDERING_TABLET, ModBlocks.POS_TERMINAL));
 

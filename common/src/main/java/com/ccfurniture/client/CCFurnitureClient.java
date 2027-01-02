@@ -33,7 +33,12 @@ public final class CCFurnitureClient {
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.THERMOSTAT, ThermostatScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.KITCHEN_ORDERS, KitchenOrdersScreen::new);
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.RESTAURANT_SERVER, RestaurantServerScreen::new);
-		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.TABLE_ORDER, TableOrderScreen::new);
+		// one handler, two looks: the self-service tablet has its own screen
+		ClientPlatform.<com.ccfurniture.screen.TableOrderScreenHandler,
+			net.minecraft.client.gui.screen.ingame.HandledScreen<com.ccfurniture.screen.TableOrderScreenHandler>>screen(
+			com.ccfurniture.screen.ModScreenHandlers.TABLE_ORDER, (handler, inventory, title) ->
+				handler.mode() == com.ccfurniture.screen.TableOrderScreenHandler.MODE_KIOSK
+					? new KioskOrderScreen(handler, inventory, title) : new TableOrderScreen(handler, inventory, title));
 		ClientPlatform.screen(com.ccfurniture.screen.ModScreenHandlers.HOME_VIEW, HomeViewScreen::new);
 	}
 

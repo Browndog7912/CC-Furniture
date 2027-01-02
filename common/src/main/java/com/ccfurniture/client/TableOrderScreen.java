@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
 /**
- * The ordering screen (table screen, self-service tablet, POS terminal): food cards, category tabs, today's pick, a basket and message boxes.
+ * The ordering screen of a table screen and a POS terminal: food cards, category tabs, today's pick, a basket and message boxes.
  * Everything is drawn here (no texture); the handler tells it what to show.
  */
 public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
@@ -18,6 +18,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 	private static final int PANEL = 0xFFBCD8EB, OUTER = 0xFF14141C, CARD = 0xFF2A2A30, BAR = 0xFF0A0A0A;
 	private static final int RED = 0xFFC0392B, RED_HOVER = 0xFFD84B3B, GREY = 0xFF6F7780, GREY_HOVER = 0xFF858E97;
 	private static final int YELLOW = 0xFFFFE04A, WHITE = 0xFFFFFFFF, BOX = 0xFFF2F6FA, BOX_EDGE = 0xFF7C93A8;
+	private static final int POS_PANEL = 0xFFFFFFFF, BLACK = 0xFF000000, BLACK_HOVER = 0xFF3A3A3A;
 	private static final int TAB_ON = 0xFFE8D060, TAB_OFF = 0xFFEEF3F7;
 
 	private static final int CARD_W = 78, CARD_H = 44;
@@ -40,12 +41,16 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 
 	// ---- layout (window-relative) ----
 	private boolean pos() { return handler.mode() == TableOrderScreenHandler.MODE_POS; }
-	private boolean kiosk() { return handler.mode() == TableOrderScreenHandler.MODE_KIOSK; }
-
 	/** "Table 3" or "Pickup", for the POS. */
 	private String targetName() {
 		return (handler.table() == 0 ? Text.translatable("gui.cc_furniture.pos.pickup")
 			: Text.translatable("gui.cc_furniture.kitchen.table", handler.table())).getString();
+	}
+
+	/** The main button colour: black on the POS, red on a table screen. */
+	private int accent(boolean hover) {
+		if (pos()) return hover ? BLACK_HOVER : BLACK;
+		return hover ? RED_HOVER : RED;
 	}
 
 	private static int cardX(int card) { return 9 + (card % 3) * 82; }
@@ -199,7 +204,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 
 	private void button(DrawContext c, int rx, int ry, int w, int h, boolean red, String label, float scale, int mx, int my) {
 		boolean hover = in(mx, my, rx, ry, w, h) && dialog == DIALOG_NONE;
-		c.fill(x + rx, y + ry, x + rx + w, y + ry + h, red ? (hover ? RED_HOVER : RED) : (hover ? GREY_HOVER : GREY));
+		c.fill(x + rx, y + ry, x + rx + w, y + ry + h, red ? accent(hover) : (hover ? GREY_HOVER : GREY));
 		textFit(c, label, x + rx + w / 2f, y + ry + (h - 8 * scale) / 2f + 0.5f, scale, w - 4, WHITE, true);
 	}
 
@@ -225,7 +230,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		int hx = dialog == DIALOG_NONE ? mx : -1000, hy = dialog == DIALOG_NONE ? my : -1000;
 
 		c.fill(x - 3, y - 3, x + W + 3, y + H + 3, OUTER);
-		c.fill(x, y, x + W, y + H, PANEL);
+		c.fill(x, y, x + W, y + H, pos() ? POS_PANEL : PANEL);
 		int tab = handler.tab();
 		boolean basket = tab == TableOrderScreenHandler.BASKET_TAB;
 		ItemStack hovered = ItemStack.EMPTY;
@@ -324,12 +329,11 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		} else {
 			button(c, right, 141, 36, 17, false, Text.translatable("gui.cc_furniture.table.staff").getString(), 1.0f, mx, my);
 			button(c, right + 38, 141, 36, 17, false, help, 1.0f, mx, my);
-			button(c, right, 163, 74, 16, false,
-				Text.translatable(kiosk() ? "gui.cc_furniture.kiosk.my_orders" : "gui.cc_furniture.table.watch").getString(), 1.0f, mx, my);
+			button(c, right, 163, 74, 16, false, Text.translatable("gui.cc_furniture.table.watch").getString(), 1.0f, mx, my);
 		}
 
 		boolean hover = in(mx, my, right, 183, 74, 25);
-		c.fill(x + right, y + 183, x + right + 74, y + 208, hover ? RED_HOVER : RED);
+		c.fill(x + right, y + 183, x + right + 74, y + 208, accent(hover));
 		textC(c, Text.translatable(pos() ? "gui.cc_furniture.pos.charge" : "gui.cc_furniture.table.checkout").getString(), x + right + 37, y + 187, 1.2f, WHITE, true);
 		textFit(c, handler.total() + " " + currencyName(), x + right + 37, y + 199, 0.8f, 68, 0xFFFFE9A0, false);
 	}
@@ -338,7 +342,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		box(c, 9, 10, 242, 170, BOX, BOX_EDGE);
 		textC(c, Text.translatable("gui.cc_furniture.table.help").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
 		for (int i = 1; i <= 6; i++) {
-			String prefix = pos() ? "pos" : kiosk() ? "kiosk" : "table";
+			String prefix = pos() ? "pos" : "table";
 			String line = Text.translatable("gui.cc_furniture." + prefix + ".help_" + i).getString();
 			textL(c, line, x + 16, y + 34 + (i - 1) * 22, 0.85f, 0xFF203040, false);
 		}
@@ -346,7 +350,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 
 	private void drawWatch(DrawContext c) {
 		box(c, 9, 10, 242, 170, BOX, BOX_EDGE);
-		textC(c, Text.translatable(kiosk() ? "gui.cc_furniture.kiosk.my_orders" : "gui.cc_furniture.table.watch").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
+		textC(c, Text.translatable("gui.cc_furniture.table.watch").getString(), x + 130, y + 16, 1.3f, 0xFF203040, false);
 		boolean any = false;
 		for (int i = 0; i < TableOrderScreenHandler.ORDERS; i++) {
 			int status = handler.orderStatus(i);
@@ -358,9 +362,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 			c.fill(x + 16, y + top, x + 244, y + top + 32, color);
 			String key = status == TableScreenBlockEntity.READY ? "ready"
 				: status == TableScreenBlockEntity.COOKING ? "cooking" : "waiting";
-			int number = kiosk() ? handler.orderId(i) : i + 1;
-			textL(c, Text.translatable("gui.cc_furniture." + (kiosk() ? "kiosk" : "table") + ".order_n", number, handler.orderPlates(i)).getString(), x + 22, y + top + 5, 1.0f, WHITE, true);
-			if (kiosk() && key.equals("ready")) key = "pickup";
+			textL(c, Text.translatable("gui.cc_furniture.table.order_n", i + 1, handler.orderPlates(i)).getString(), x + 22, y + top + 5, 1.0f, WHITE, true);
 			textL(c, Text.translatable("gui.cc_furniture.table.status_" + key).getString(), x + 22, y + top + 18, 1.0f, YELLOW, true);
 			int age = handler.orderAge(i);
 			textL(c, String.format("%d:%02d", age / 60, age % 60), x + 214, y + top + 5, 1.0f, 0xFFD0D0D0, false);
@@ -389,7 +391,7 @@ public class TableOrderScreen extends HandledScreen<TableOrderScreenHandler> {
 		}
 		boolean yes = mx >= bx + 14 && mx < bx + 82 && my >= by + 62 && my < by + 88;
 		boolean no = mx >= bx + 98 && mx < bx + 166 && my >= by + 62 && my < by + 88;
-		c.fill(bx + 14, by + 62, bx + 82, by + 88, yes ? RED_HOVER : RED);
+		c.fill(bx + 14, by + 62, bx + 82, by + 88, accent(yes));
 		c.fill(bx + 98, by + 62, bx + 166, by + 88, no ? GREY_HOVER : GREY);
 		textC(c, Text.translatable("gui.cc_furniture.table.yes").getString(), bx + 48, by + 70, 1.4f, WHITE, true);
 		textC(c, Text.translatable("gui.cc_furniture.table.no").getString(), bx + 132, by + 70, 1.4f, WHITE, true);

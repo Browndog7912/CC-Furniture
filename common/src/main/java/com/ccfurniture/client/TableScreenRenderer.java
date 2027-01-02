@@ -1,5 +1,6 @@
 package com.ccfurniture.client;
 
+import com.ccfurniture.block.TableMarkerBlock;
 import com.ccfurniture.block.TableScreenBlock;
 import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
@@ -45,6 +46,21 @@ public class TableScreenRenderer<T extends TableScreenBlockEntity> implements Bl
 				case TableScreenBlockEntity.READY -> { status = "READY!"; color = 0x3CFF5A; }
 				default -> { status = "TAP TO ORDER"; color = 0x40E0FF; }
 			}
+		}
+
+		if (state.getBlock() instanceof TableMarkerBlock) {
+			// a sign read from both sides, its faces at z = 7 and z = 9; no "tap to order"
+			if (be.isLinked() && be.getStatus() == TableScreenBlockEntity.NONE) status = "";
+			for (int turn = 0; turn < 360; turn += 180) {
+				matrices.push();
+				matrices.translate(0.5, 0.5, 0.5);
+				matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(turn - state.get(TableScreenBlock.FACING).asRotation()));
+				matrices.translate(0.0, 0.0, 1.0 / 16.0 + 0.002);
+				line(matrices, vertexConsumers, title, 0.15, 0.011f, 0xFFFFFF);
+				line(matrices, vertexConsumers, status, 0.03, 0.0072f, color);
+				matrices.pop();
+			}
+			return;
 		}
 
 		matrices.push();

@@ -1,6 +1,7 @@
 package com.ccfurniture.blockentity;
 
 import com.ccfurniture.block.PosTerminalBlock;
+import com.ccfurniture.screen.TableOrderScreenHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -12,6 +13,9 @@ public class CounterScreenBlockEntity extends TableScreenBlockEntity {
 	}
 
 	public boolean isPos() { return getCachedState().getBlock() instanceof PosTerminalBlock; }
+
+	@Override
+	public int screenMode() { return isPos() ? TableOrderScreenHandler.MODE_POS : TableOrderScreenHandler.MODE_KIOSK; }
 
 	@Override
 	protected boolean listedBy(RestaurantServerBlockEntity s) { return s.hasCounter(pos); }

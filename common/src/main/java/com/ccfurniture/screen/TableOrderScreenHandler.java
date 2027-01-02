@@ -1,6 +1,5 @@
 package com.ccfurniture.screen;
 
-import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
 import com.ccfurniture.restaurant.KitchenOrder;
@@ -39,7 +38,7 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public static final int CHECKOUT = 3;
 	public static final int CLEAR = 4;
 	public static final int STAFF = 5;
-	/** POS only: choose which table (or pickup) the order is for. */
+	/** POS and self-service tablet: choose which table (or pickup) the order is for. */
 	public static final int TARGET_PREV = 6;
 	public static final int TARGET_NEXT = 7;
 	public static final int MODE_TABLE = 0, MODE_KIOSK = 1, MODE_POS = 2;
@@ -66,8 +65,8 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	private static final int F_LINKED = F_PICK + 8;
 	private static final int F_ACTIVE = F_PICK + 9;
 	private static final int F_MODE = F_PICK + 10;
-	private static final int F_ORDERS = F_PICK + 11; // ORDERS x (status + 1, plates, age, ticket number)
-	private static final int ORDER_FIELDS = 4;
+	private static final int F_ORDERS = F_PICK + 11; // ORDERS x (status + 1, plates, age, ticket number, table)
+	private static final int ORDER_FIELDS = 5;
 	private static final int SIZE = F_ORDERS + ORDERS * ORDER_FIELDS;
 
 	private final SimpleInventory display = new SimpleInventory(CARDS + 2);
@@ -78,20 +77,24 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	private int tab;
 	private int page;
 	private final int mode;
+	/** The tab of the Entree category, where the self-service tablet starts. */
+	public static final int ENTREE_TAB = 2;
 	private final UUID viewer;
-	/** POS only: the table the order is for, 0 = pickup. */
+	/** POS and self-service tablet: the table the order is for, 0 = pickup. */
 	private int target;
 
 	/** Client side. */
 	public TableOrderScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) {
 		this(syncId, inventory, (TableScreenBlockEntity) null);
+		data.set(F_MODE, buf.readByte());
 	}
 
 	public TableOrderScreenHandler(int syncId, PlayerInventory inventory, @Nullable TableScreenBlockEntity be) {
 		super(ModScreenHandlers.TABLE_ORDER, syncId);
 		this.be = be;
 		this.viewer = inventory.player.getUuid();
-		this.mode = be instanceof CounterScreenBlockEntity c ? (c.isPos() ? MODE_POS : MODE_KIOSK) : MODE_TABLE;
+		this.mode = be == null ? MODE_TABLE : be.screenMode();
+		if (mode == MODE_KIOSK) tab = ENTREE_TAB;
 		// far outside the window: the screen draws the items itself
 		for (int i = 0; i < CARDS + 2; i++) addSlot(new DisplaySlot(display, i, -3000, -3000));
 		addProperties(data);
@@ -110,7 +113,7 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public int pages() { return data.get(F_PAGES); }
 	public int plates() { return data.get(F_PLATES); }
 	public int total() { return data.get(F_TOTAL); }
-	/** The table number; for a POS the chosen table; 0 = takeaway. */
+	/** The table number (for a POS or self-service tablet, the chosen one); 0 = takeaway. */
 	public int table() { return data.get(F_TABLE); }
 	public int mode() { return data.get(F_MODE); }
 	public boolean linked() { return data.get(F_LINKED) != 0; }
@@ -120,6 +123,7 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	public int orderPlates(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 1); }
 	public int orderAge(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 2); }
 	public int orderId(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 3); }
+	public int orderTable(int i) { return data.get(F_ORDERS + i * ORDER_FIELDS + 4); }
 	public ItemStack cardStack(int card) { return slots.get(card).getStack(); }
 	public ItemStack pickStack() { return slots.get(PICK_SLOT).getStack(); }
 	public ItemStack currencyStack() { return slots.get(CURRENCY_SLOT).getStack(); }
@@ -143,9 +147,9 @@ public class TableOrderScreenHandler extends ScreenHandler {
 	}
 
 	/** The table number orders from this screen go to. */
-	private int number() { return mode == MODE_POS ? target : mode == MODE_KIOSK ? 0 : be.getNumber(); }
+	private int number() { return mode == MODE_TABLE ? be.getNumber() : target; }
 
-	/** Steps the POS through pickup (0) and the table numbers. */
+	/** Steps through pickup (0) and the table numbers. */
 	private void stepTarget(RestaurantServerBlockEntity server, int direction) {
 		List<Integer> choices = new ArrayList<>();
 		choices.add(0);
@@ -195,14 +199,16 @@ public class TableOrderScreenHandler extends ScreenHandler {
 		int slot = 0;
 		if (server != null) {
 			for (KitchenOrder o : server.orders()) {
-				// a self-service tablet shows the viewer's own takeaway orders
-				if (o.table != number || slot >= ORDERS || mode == MODE_KIOSK && !viewer.equals(o.buyer)) continue;
+				// a self-service tablet shows the viewer's own orders, whichever table they are for
+				boolean mine = mode == MODE_KIOSK ? viewer.equals(o.buyer) : o.table == number;
+				if (!mine || slot >= ORDERS) continue;
 				int n = 0;
 				for (int q : o.qty) n += q;
 				data.set(F_ORDERS + slot * ORDER_FIELDS, o.status + 1);
 				data.set(F_ORDERS + slot * ORDER_FIELDS + 1, n);
 				data.set(F_ORDERS + slot * ORDER_FIELDS + 2, Math.min(server.ageSeconds(o), 32000));
 				data.set(F_ORDERS + slot * ORDER_FIELDS + 3, o.id);
+				data.set(F_ORDERS + slot * ORDER_FIELDS + 4, o.table);
 				slot++;
 			}
 		}
@@ -247,7 +253,7 @@ public class TableOrderScreenHandler extends ScreenHandler {
 			java.util.Arrays.fill(cart, 0);
 		} else if (id == STAFF) {
 			say(player, server.callStaff(number()) ? "message.cc_furniture.staff_called" : "message.cc_furniture.staff_wait");
-		} else if ((id == TARGET_PREV || id == TARGET_NEXT) && mode == MODE_POS) {
+		} else if ((id == TARGET_PREV || id == TARGET_NEXT) && mode != MODE_TABLE) {
 			stepTarget(server, id == TARGET_NEXT ? 1 : -1);
 		} else if (id == CHECKOUT) {
 			if (be.server() == null) return false;
@@ -267,7 +273,11 @@ public class TableOrderScreenHandler extends ScreenHandler {
 				say(player, "message.cc_furniture.order_" + key, server.getCurrency().getName(),
 					RestaurantServerBlockEntity.MAX_ACTIVE_PER_TABLE, RestaurantServerBlockEntity.MAX_LINES);
 			}
-			if (result == RestaurantServerBlockEntity.PlaceResult.OK) java.util.Arrays.fill(cart, 0);
+			if (result == RestaurantServerBlockEntity.PlaceResult.OK) {
+				java.util.Arrays.fill(cart, 0);
+				// the next customer at a self-service tablet starts on pickup again
+				if (mode == MODE_KIOSK) target = 0;
+			}
 		} else if (id >= ADD && id < ADD + MENU) {
 			int i = id - ADD;
 			if (!server.available(i)) return false;
