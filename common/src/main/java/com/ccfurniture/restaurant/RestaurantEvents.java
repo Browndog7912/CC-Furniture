@@ -4,10 +4,12 @@ import com.ccfurniture.platform.Platform;
 import com.ccfurniture.CCFurnitureConfig;
 import com.ccfurniture.item.LinkToolItem;
 import com.ccfurniture.block.KitchenScreenBlock;
+import com.ccfurniture.block.MenuBoardBlock;
 import com.ccfurniture.block.RestaurantServerBlock;
 import com.ccfurniture.block.TableScreenBlock;
 import com.ccfurniture.blockentity.CounterScreenBlockEntity;
 import com.ccfurniture.blockentity.KitchenScreenBlockEntity;
+import com.ccfurniture.blockentity.MenuBoardBlockEntity;
 import com.ccfurniture.blockentity.RestaurantServerBlockEntity;
 import com.ccfurniture.blockentity.TableScreenBlockEntity;
 import net.minecraft.block.BlockState;
@@ -33,10 +35,12 @@ public final class RestaurantEvents {
 			BlockState state = world.getBlockState(pos);
 			boolean server = state.getBlock() instanceof RestaurantServerBlock;
 			boolean kitchen = state.getBlock() instanceof KitchenScreenBlock;
-			if (!server && !kitchen && !(state.getBlock() instanceof TableScreenBlock)) return ActionResult.PASS;
+			boolean board = state.getBlock() instanceof MenuBoardBlock;
+			if (!server && !kitchen && !board && !(state.getBlock() instanceof TableScreenBlock)) return ActionResult.PASS;
 			if (!world.isClient) {
 				if (server) selectServer(player, world, pos, tool);
 				else if (kitchen) linkKitchen(player, world, pos, tool);
+				else if (board) linkBoard(player, world, pos, tool);
 				else linkTable(player, world, pos, tool);
 			}
 			return ActionResult.SUCCESS;
@@ -105,6 +109,22 @@ public final class RestaurantEvents {
 		screen.link(server.getPos());
 		server.pushToKitchens();
 		say(player, "message.cc_furniture.kitchen_linked");
+	}
+
+	private static void linkBoard(PlayerEntity player, World world, BlockPos pos, ItemStack tool) {
+		if (!(world.getBlockEntity(pos) instanceof MenuBoardBlockEntity board)) return;
+		RestaurantServerBlockEntity server = selected(player, world, tool);
+		if (server == null) {
+			say(player, "message.cc_furniture.link_select_first");
+		} else if (board.isLinkedTo(server.getPos())) {
+			board.unlink();
+			say(player, "message.cc_furniture.board_unlinked");
+		} else if (tooFar(server, pos)) {
+			say(player, "message.cc_furniture.link_too_far", CCFurnitureConfig.kitchenMaxDistance);
+		} else {
+			board.link(server.getPos());
+			say(player, "message.cc_furniture.board_linked");
+		}
 	}
 
 	private static void linkTable(PlayerEntity player, World world, BlockPos pos, ItemStack tool) {

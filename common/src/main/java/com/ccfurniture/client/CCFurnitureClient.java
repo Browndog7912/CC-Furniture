@@ -18,6 +18,7 @@ public final class CCFurnitureClient {
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.ALARM_CLOCK, AlarmClockRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.KITCHEN_SCREEN, KitchenScreenRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.TABLE_SCREEN, TableScreenRenderer::new);
+		ClientPlatform.blockEntityRenderer(ModBlockEntities.MENU_BOARD, MenuBoardRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.COUNTER_SCREEN, TableScreenRenderer::new);
 		ClientPlatform.blockEntityRenderer(ModBlockEntities.HOME_VIEW, HomeViewRenderer::new);
 	}
