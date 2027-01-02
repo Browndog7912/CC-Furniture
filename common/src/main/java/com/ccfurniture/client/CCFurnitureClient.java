@@ -61,5 +61,6 @@ public final class CCFurnitureClient {
 			});
 		// the blender jar is translucent glass
 		ClientPlatform.translucent(ModBlocks.BLENDER);
+		ClientPlatform.translucent(ModBlocks.SNACK_COUNTER);
 	}
 }

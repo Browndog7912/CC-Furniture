@@ -1,5 +1,6 @@
 package com.ccfurniture.blockentity;
 
+import com.ccfurniture.block.SnackCounterBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.GenericContainerScreenHandler;
@@ -17,7 +18,10 @@ public class KitchenCounterBlockEntity extends SimpleContainerBlockEntity {
 	}
 
 	@Override
-	protected Text getContainerName() { return Text.translatable("container.cc_furniture.kitchen_counter"); }
+	protected Text getContainerName() {
+		boolean snack = getCachedState().getBlock() instanceof SnackCounterBlock;
+		return Text.translatable("container.cc_furniture." + (snack ? "snack_counter" : "kitchen_counter"));
+	}
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {

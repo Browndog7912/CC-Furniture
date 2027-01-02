@@ -76,6 +76,11 @@ public final class CCFurniture {
 				entries.add(ModBlocks.WALL_SHELF);
 				entries.add(ModBlocks.BLINDS);
 				entries.add(ModBlocks.ARMCHAIR);
+				entries.add(ModBlocks.BOOTH_SEAT);
+				entries.add(ModBlocks.FRONT_DESK);
+				entries.add(ModBlocks.SNACK_COUNTER);
+				entries.add(ModBlocks.DINING_TABLE);
+				entries.add(ModBlocks.COFFEE_TABLE);
 				entries.add(ModBlocks.DESK_LAMP);
 				entries.add(ModBlocks.MAILBOX);
 				entries.add(ModBlocks.COLLECTION_BOX);
@@ -131,6 +136,19 @@ public final class CCFurniture {
 				entries.add(ModItems.BURGER);
 				entries.add(ModItems.FRIES);
 				entries.add(ModItems.CHICKEN_SANDWICH);
+				entries.add(ModItems.PANCAKES);
+				entries.add(ModItems.POPCORN);
+				entries.add(ModItems.ICE_CREAM);
+				entries.add(ModItems.PASTA);
+				entries.add(ModItems.MEATBALL_PASTA);
+				entries.add(ModItems.DONUT);
+				entries.add(ModItems.DANGO);
+				entries.add(ModItems.BROWNIE);
+				entries.add(ModItems.HOT_DOG);
+				entries.add(ModItems.TACO);
+				entries.add(ModItems.LEMONADE);
+				entries.add(ModItems.MILKSHAKE);
+				entries.add(ModItems.SODA);
 				entries.add(ModItems.REUSABLE_WATER_BOTTLE);
 				ItemStack fullBottle = new ItemStack(ModItems.REUSABLE_WATER_BOTTLE);
 				com.ccfurniture.item.ReusableWaterBottleItem.setDrinks(fullBottle,

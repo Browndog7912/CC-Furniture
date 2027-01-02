@@ -38,7 +38,7 @@ public final class ModBlockEntities {
 		Platform.blockEntity(WaffleMakerBlockEntity::new, ModBlocks.WAFFLE_MAKER));
 
 	public static final BlockEntityType<KitchenCounterBlockEntity> KITCHEN_COUNTER = register("kitchen_counter",
-		Platform.blockEntity(KitchenCounterBlockEntity::new, ModBlocks.KITCHEN_COUNTER));
+		Platform.blockEntity(KitchenCounterBlockEntity::new, ModBlocks.KITCHEN_COUNTER, ModBlocks.SNACK_COUNTER));
 	public static final BlockEntityType<KitchenCabinetBlockEntity> KITCHEN_CABINET = register("kitchen_cabinet",
 		Platform.blockEntity(KitchenCabinetBlockEntity::new, ModBlocks.KITCHEN_CABINET));
 

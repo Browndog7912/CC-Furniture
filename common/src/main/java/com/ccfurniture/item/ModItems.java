@@ -23,6 +23,25 @@ public final class ModItems {
 	public static final Item FRIES = food("fries", 6, 0.5f);
 	public static final Item CHICKEN_SANDWICH = food("chicken_sandwich", 9, 0.7f);
 
+
+	public static final Item PANCAKES = food("pancakes", 7, 0.6f);
+	public static final Item POPCORN = food("popcorn", 3, 0.3f);
+	public static final Item ICE_CREAM = food("ice_cream", 4, 0.3f);
+	public static final Item PASTA = food("pasta", 7, 0.6f);
+	public static final Item MEATBALL_PASTA = food("meatball_pasta", 12, 0.8f);
+	public static final Item DONUT = food("donut", 4, 0.3f);
+	public static final Item DANGO = food("dango", 5, 0.5f);
+	public static final Item BROWNIE = food("brownie", 5, 0.4f);
+	public static final Item HOT_DOG = food("hot_dog", 9, 0.7f);
+	public static final Item TACO = food("taco", 9, 0.7f);
+	public static final Item LEMONADE = drink("lemonade", 3);
+	public static final Item MILKSHAKE = drink("milkshake", 5);
+	public static final Item SODA = drink("soda", 2);
+
+	private static Item drink(String name, int hunger) {
+		return Registry.register(Registries.ITEM, CCFurniture.id(name), new DrinkItem(hunger));
+	}
+
 	private static Item food(String name, int hunger, float saturation) {
 		return Registry.register(Registries.ITEM, CCFurniture.id(name),
 			new Item(new Item.Settings().food(new FoodComponent.Builder().hunger(hunger).saturationModifier(saturation).build())));

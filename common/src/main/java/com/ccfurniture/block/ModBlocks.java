@@ -92,6 +92,16 @@ public final class ModBlocks {
 	public static final Block BLINDS = register("blinds",
 		new BlindsBlock(AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(1.0f, 2.0f)
 			.sounds(BlockSoundGroup.BAMBOO_WOOD).nonOpaque()));
+	private static AbstractBlock.Settings wooden(MapColor color) {
+		return AbstractBlock.Settings.create().mapColor(color).strength(2.0f, 3.0f).sounds(BlockSoundGroup.WOOD).nonOpaque();
+	}
+
+	public static final Block BOOTH_SEAT = register("booth_seat", new BoothSeatBlock(wooden(MapColor.RED)));
+	public static final Block FRONT_DESK = register("front_desk", new DecorBlock(wooden(MapColor.OAK_TAN), 16));
+	public static final Block SNACK_COUNTER = register("snack_counter", new SnackCounterBlock(wooden(MapColor.RED)));
+	public static final Block DINING_TABLE = register("dining_table", new DecorBlock(wooden(MapColor.OAK_TAN), 16));
+	public static final Block COFFEE_TABLE = register("coffee_table", new DecorBlock(wooden(MapColor.OAK_TAN), 8));
+
 	public static final Block ARMCHAIR = register("armchair",
 		new ArmchairBlock(AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(1.5f, 3.0f)
 			.sounds(BlockSoundGroup.WOOD).nonOpaque()));

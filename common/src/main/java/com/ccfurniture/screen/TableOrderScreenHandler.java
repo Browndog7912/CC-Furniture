@@ -266,9 +266,12 @@ public class TableOrderScreenHandler extends ScreenHandler {
 				case TABLE_BUSY -> number == 0 ? "busy_takeaway" : "busy";
 				case NOT_ENOUGH -> "not_enough";
 				case NOT_LINKED -> "not_linked";
+				case TOO_MANY -> "too_many";
 			};
 			if (result == RestaurantServerBlockEntity.PlaceResult.OK && number == 0) {
 				say(player, "message.cc_furniture.order_takeaway", server.lastOrderId());
+			} else if (result == RestaurantServerBlockEntity.PlaceResult.TOO_MANY) {
+				say(player, "message.cc_furniture.order_max_items", server.maxItems());
 			} else {
 				say(player, "message.cc_furniture.order_" + key, server.getCurrency().getName(),
 					RestaurantServerBlockEntity.MAX_ACTIVE_PER_TABLE, RestaurantServerBlockEntity.MAX_LINES);
@@ -283,6 +286,10 @@ public class TableOrderScreenHandler extends ScreenHandler {
 			if (!server.available(i)) return false;
 			if (cart[i] >= RestaurantServerBlockEntity.MAX_QTY || (cart[i] == 0 && lines() >= RestaurantServerBlockEntity.MAX_LINES)) {
 				say(player, "message.cc_furniture.order_limit", RestaurantServerBlockEntity.MAX_QTY, RestaurantServerBlockEntity.MAX_LINES);
+				return false;
+			}
+			if (java.util.Arrays.stream(cart).sum() >= server.maxItems()) {
+				say(player, "message.cc_furniture.order_max_items", server.maxItems());
 				return false;
 			}
 			cart[i]++;

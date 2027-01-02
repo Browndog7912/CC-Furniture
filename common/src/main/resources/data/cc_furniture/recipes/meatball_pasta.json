@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "P"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:cooked_beef"
+    },
+    "P": {
+      "item": "cc_furniture:pasta"
+    }
+  },
+  "result": {
+    "item": "cc_furniture:meatball_pasta",
+    "count": 1
+  }
+}

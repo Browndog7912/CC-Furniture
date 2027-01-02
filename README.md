@@ -225,9 +225,15 @@ or `SimpleContainerBlockEntity` and override `writeData` / `readData`.
 - Because these peripherals are custom `IPeripheral`s, CC's generic `inventory` methods (`pushItems`/`pullItems`)
   are not available on them. Use hoppers or pipes to move items in and out.
 
+## Food, drinks and dining furniture
+
+- **Food:** Pancakes, Popcorn, Ice Cream, Pasta, Meatball Pasta, Donut, Dango, Brownie, Hot Dog, Taco.
+- **Drinks:** Lemonade, Milkshake, Soda Drink (drinkable even when full).
+- **Furniture:** Booth Seat (right-click with an empty hand to sit), Front Desk, Snack Counter (9 slots), Dining Table, Coffee Table.
+
 ## Restaurant system
 
-Three blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounted) and the **Table Screen** (the customers' tablet).
+Six blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounted), the **Table Screen** (the customers' tablet), the **Self-Service Ordering Tablet** the **POS Order Terminal** and the **Table Marker** (a table without a screen).
 
 **Setting up (owner)**
 1. Place the Restaurant Server; you become its owner (only you, or a creative op, can break it).
@@ -235,11 +241,16 @@ Three blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall moun
 3. Click a cell with a food item on your cursor to add a dish (the item isn't used up). There are 96 dishes over 8 pages (use the page arrows). Pick a cell, then use -10 / -1 / +1 / +10 for the price, Type to cycle the category (Entree, Drinks, Sides, Dessert) and Remove to clear it. Click the Currency slot with an item to change what customers pay in (emerald by default). Collect takes the earnings. New pick rerolls today's pick.
 4. With the **Link Tool**, right-click the server, then each Kitchen Order Screen and Table Screen. Tables get the lowest free number. Right-click a linked one again to unlink it.
 
-**Customers** (right-click a table screen): click a food card and answer the "Order this?" box to add it to the basket. The tabs sort and filter (Recommended puts today's pick first, Price sorts by price, then the four categories, and Order List shows the basket; click a food there to remove one, right-click a card to remove one too). Today's pick is a random dish from the menu, chosen again every in-game day; you can click it to order it. Checkout opens the "Check out now?" box, then pays from the inventory into the server's earnings. Staff calls a member of staff (a bell rings at the kitchen screens), Watch plate shows the progress of the table's orders. Limits: 9 of one dish, 6 different dishes per order, 3 open orders per table. The food is not delivered automatically; staff carry it over.
+**Customers** (right-click a table screen): click a food card and answer the "Order this?" box to add it to the basket. The tabs sort and filter (Recommended puts today's pick first, Price sorts by price, then the four categories, and Order List shows the basket; click a food there to remove one, right-click a card to remove one too). Today's pick is a random dish from the menu, chosen again every in-game day; you can click it to order it. Checkout opens the "Check out now?" box, then pays from the inventory into the server's earnings. Staff calls a member of staff (a bell rings at the kitchen screens), Watch plate shows the progress of the table's orders. Limits: 9 of one dish, 6 different dishes per order, 3 open orders per table. The owner can also set the most items in one order (1 to 54, default 54) with - and + at the top of the server settings (Shift steps by 10). The food is not delivered automatically; staff carry it over.
+
+**Self-Service Ordering Tablet** and **POS Order Terminal**: link them with the Link Tool like a table screen (they take no table number). On the tablet, customers add food to a cart, choose a table or Pickup in the Check Out box and pay from their inventory. Pickup orders get an order number and a message when ready. Up to 3 open pickup orders per customer. On the POS terminal, staff choose a table or Pickup with < and >, then press Charge. The payment comes from the inventory of whoever presses it, so take the customer's money first. Anyone can use a POS terminal. A restaurant can have 24 takeaway orders open.
+
+**Table Marker**: link it with the Link Tool like a table screen. It gets a table number, shown on both sides, which the tablet and the POS terminal can order for.
 
 **Staff** (right-click a Kitchen Order Screen): each ticket shows the table, its age, the dishes, and one button: Start, then Ready, then Serve (which removes the ticket). Staff calls show at the top, with a Clear button.
 
 **Computercraft**
+- Takeaway orders have `table` 0.
 - `restaurant_server`: `getOrders()`, `getOrderCount()`, `setStatus(id, "cooking"|"ready"|"served")`, `getMenu()`, `getTodaysPick()`, `rerollTodaysPick()`, `getCurrency()`, `getEarnings()`, `getTables()`, `getStaffCalls()`, `clearStaffCalls()`
 - `kitchen_screen`: `isLinked()`, `getOrders()`, `getOrderCount()`, `setStatus(...)`, `getStaffCalls()`, `clearStaffCalls()`
 - `table_screen`: `isLinked()`, `getTable()`, `getStatus()` ("unlinked", "idle", "waiting", "cooking", "ready")

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "Y",
+    "G"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "Y": {
+      "item": "minecraft:dandelion"
+    },
+    "G": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "item": "cc_furniture:lemonade",
+    "count": 1
+  }
+}

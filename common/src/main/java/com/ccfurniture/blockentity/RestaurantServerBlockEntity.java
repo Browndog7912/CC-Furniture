@@ -47,13 +47,15 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 	public static final int MAX_QTY = 9;
 	public static final int MAX_LINES = 6;
 	public static final int MAX_PRICE = 999;
+	/** The highest "max items per order" a server can be set to (also the default): every line full. */
+	public static final int ITEM_LIMIT = MAX_QTY * MAX_LINES;
 	public static final int MAX_ACTIVE_PER_TABLE = 3;
 	/** Most open takeaway orders per restaurant. */
 	public static final int MAX_TAKEAWAY = 24;
 	private static final int FIRST_ORDER_ID = 1000;
 	private static final int LAST_ORDER_ID = 30000;
 
-	public enum PlaceResult { OK, EMPTY, UNAVAILABLE, TABLE_BUSY, NOT_ENOUGH, NOT_LINKED }
+	public enum PlaceResult { OK, EMPTY, UNAVAILABLE, TABLE_BUSY, NOT_ENOUGH, NOT_LINKED, TOO_MANY }
 
 	@Nullable
 	private UUID owner;
@@ -71,6 +73,8 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 	private final Map<Integer, Long> lastCall = new HashMap<>();
 	private ItemStack currency = new ItemStack(Items.EMERALD);
 	private int earnings;
+	/** Most items in one order, set by the owner. */
+	private int maxItems = ITEM_LIMIT;
 	private int nextOrderId = FIRST_ORDER_ID;
 	private final List<KitchenOrder> orders = new ArrayList<>();
 	private final Map<BlockPos, Integer> tables = new LinkedHashMap<>();
@@ -167,6 +171,13 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		}
 		pickDay = day;
 		markDirty();
+	}
+
+	public int maxItems() { return maxItems; }
+
+	public void changeMaxItems(int delta) {
+		maxItems = Math.max(1, Math.min(ITEM_LIMIT, maxItems + delta));
+		changed();
 	}
 
 	public void setCurrency(ItemStack stack) {
@@ -337,12 +348,14 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 	 */
 	public PlaceResult placeOrder(PlayerEntity player, int number, @Nullable UUID buyer, int[] cart) {
 		if (world == null || number != 0 && tablePos(number) == null) return PlaceResult.NOT_LINKED;
-		int lines = 0;
+		int lines = 0, items = 0;
 		for (int i = 0; i < MENU; i++) {
 			if (cart[i] <= 0) continue;
 			if (!available(i) || cart[i] > MAX_QTY) return PlaceResult.UNAVAILABLE;
 			lines++;
+			items += cart[i];
 		}
+		if (items > maxItems) return PlaceResult.TOO_MANY;
 		if (lines == 0) return PlaceResult.EMPTY;
 		if (lines > MAX_LINES) return PlaceResult.UNAVAILABLE;
 		boolean busy = number != 0 ? activeOrders(number) >= MAX_ACTIVE_PER_TABLE
@@ -504,6 +517,7 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 		nbt.put("Menu", menu);
 		nbt.put("Currency", stackToNbt(currency));
 		nbt.putInt("Earnings", earnings);
+		nbt.putInt("MaxItems", maxItems);
 		nbt.putInt("NextId", nextOrderId);
 		NbtList orderList = new NbtList();
 		for (KitchenOrder o : orders) orderList.add(o.toNbt());
@@ -545,6 +559,7 @@ public class RestaurantServerBlockEntity extends ModBlockEntity {
 			if (!c.isEmpty()) currency = c;
 		}
 		earnings = nbt.getInt("Earnings");
+		maxItems = nbt.contains("MaxItems") ? Math.max(1, Math.min(ITEM_LIMIT, nbt.getInt("MaxItems"))) : ITEM_LIMIT;
 		if (nbt.contains("NextId")) nextOrderId = nbt.getInt("NextId");
 		if (nbt.contains("Orders", NbtElement.LIST_TYPE)) {
 			orders.clear();

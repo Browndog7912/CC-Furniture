@@ -33,6 +33,15 @@ public class RestaurantServerScreen extends HandledScreen<RestaurantServerScreen
 		plain(Text.literal(">"), RestaurantServerScreenHandler.PAGE_NEXT, 138, 122, 18, 14);
 		plain(Text.translatable("gui.cc_furniture.server.collect"), RestaurantServerScreenHandler.COLLECT, 84, 150, 40, 14);
 		plain(Text.translatable("gui.cc_furniture.server.reroll"), RestaurantServerScreenHandler.REROLL, 126, 150, 44, 14);
+		maxButton("-", RestaurantServerScreenHandler.MAX_DOWN, RestaurantServerScreenHandler.MAX_DOWN_TEN, 145);
+		maxButton("+", RestaurantServerScreenHandler.MAX_UP, RestaurantServerScreenHandler.MAX_UP_TEN, 159);
+	}
+
+	/** - or + for the most items in one order; with Shift it steps by 10. */
+	private void maxButton(String label, int one, int ten, int left) {
+		addDrawableChild(ButtonWidget.builder(Text.literal(label), b ->
+				client.interactionManager.clickButton(handler.syncId, hasShiftDown() ? ten : one))
+			.dimensions(x + left, y + 4, 12, 13).build());
 	}
 
 	private void plain(Text label, int id, int left, int top, int width, int height) {
@@ -82,6 +91,8 @@ public class RestaurantServerScreen extends HandledScreen<RestaurantServerScreen
 	@Override
 	protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
 		context.drawText(textRenderer, title, 8, 6, 0x404040, false);
+		Text max = Text.translatable("gui.cc_furniture.server.max_items", handler.maxItems());
+		context.drawText(textRenderer, max, 142 - textRenderer.getWidth(max), 7, 0x404040, false);
 		for (int i = 0; i < RestaurantServerScreenHandler.CELLS; i++) {
 			if (handler.slots.get(i).getStack().isEmpty()) continue;
 			int cx = RestaurantServerScreenHandler.cellX(i), cy = RestaurantServerScreenHandler.cellY(i);
