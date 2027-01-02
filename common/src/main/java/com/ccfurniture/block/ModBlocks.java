@@ -154,6 +154,8 @@ public final class ModBlocks {
 		new KitchenScreenBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block TABLE_SCREEN = register("table_screen",
 		new TableScreenBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block MENU_BOARD = register("menu_board",
+		new MenuBoardBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block TABLE_MARKER = register("table_marker",
 		new TableMarkerBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block ORDERING_TABLET = register("ordering_tablet",
