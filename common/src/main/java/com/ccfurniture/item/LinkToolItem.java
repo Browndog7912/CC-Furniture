@@ -24,6 +24,7 @@ import java.util.List;
 public class LinkToolItem extends Item {
 	public static final String THERMOSTAT = "thermostat";
 	public static final String RESTAURANT = "restaurant";
+	public static final String HOTEL = "hotel";
 
 	public LinkToolItem() {
 		super(new Item.Settings().maxCount(1));

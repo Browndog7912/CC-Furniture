@@ -62,6 +62,8 @@ public final class ModItems {
 		CCFurniture.id("smart_tv_remote"), new com.ccfurniture.remote.SmartTvRemoteItem());
 
 	public static final Item LINK_TOOL = Registry.register(Registries.ITEM, CCFurniture.id("link_tool"), new LinkToolItem());
+	public static final Item ROOM_CARD = Registry.register(Registries.ITEM, CCFurniture.id("room_card"), new RoomCardItem());
+	public static final Item WRENCH = Registry.register(Registries.ITEM, CCFurniture.id("wrench"), new WrenchItem());
 	public static final Item DOOR_KEY = Registry.register(Registries.ITEM, CCFurniture.id("door_key"), new DoorKeyItem());
 	public static final Item KEYCARD = Registry.register(Registries.ITEM, CCFurniture.id("keycard"), new KeycardItem());
 

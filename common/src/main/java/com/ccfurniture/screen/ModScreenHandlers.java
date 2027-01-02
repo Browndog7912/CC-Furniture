@@ -55,6 +55,18 @@ public final class ModScreenHandlers {
 		Registries.SCREEN_HANDLER, CCFurniture.id("smarthome_server"),
 		Platform.menu((syncId, inv, buf) -> new SmartHomeServerScreenHandler(syncId, inv, buf)));
 
+	public static final ScreenHandlerType<HotelServerScreenHandler> HOTEL_SERVER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("hotel_server"),
+		Platform.menu((syncId, inv, buf) -> new HotelServerScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<HotelDeskScreenHandler> HOTEL_DESK = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("hotel_desk"),
+		Platform.menu((syncId, inv, buf) -> new HotelDeskScreenHandler(syncId, inv, buf)));
+
+	public static final ScreenHandlerType<RoomNumberScreenHandler> ROOM_NUMBER = Registry.register(
+		Registries.SCREEN_HANDLER, CCFurniture.id("room_number"),
+		Platform.menu((syncId, inv, buf) -> new RoomNumberScreenHandler(syncId, inv, buf)));
+
 	public static void register() {
 		// Touching this class runs the static initializer above.
 	}
