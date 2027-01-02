@@ -8,7 +8,8 @@ import gen_climate as g
 
 c = g.cube
 NAMES = {"restaurant_server": "Restaurant Server", "kitchen_screen": "Kitchen Order Screen", "table_screen": "Table Screen",
-         "ordering_tablet": "Self-Service Ordering Tablet", "pos_terminal": "POS Order Terminal"}
+         "ordering_tablet": "Self-Service Ordering Tablet", "pos_terminal": "POS Order Terminal",
+         "table_marker": "Table Marker"}
 
 
 def server():
@@ -80,6 +81,16 @@ def pos_terminal():
     ]
 
 
+def table_marker():
+    # a standing number sign; both faces (z = 7 and z = 9) get the table number
+    return [
+        c((4, 0, 5), (12, 1, 11), "k"),                    # base
+        c((7.5, 1, 7.5), (8.5, 3, 8.5), "m"),              # post
+        c((3, 3, 7), (13, 12, 9), "k"),                    # sign
+        c((3, 12, 7), (13, 12.5, 9), "m"),                 # top edge
+    ]
+
+
 def models():
     g.model("restaurant_server", server())
     g.item("restaurant_server", server(), 0, 0, 1.0)
@@ -95,7 +106,8 @@ def models():
         f"facing={f}": {"model": g.T("table_screen"), "y": y} for f, y in g.YROT}})
 
 
-    for name, els in (("ordering_tablet", ordering_tablet()), ("pos_terminal", pos_terminal())):
+    for name, els in (("ordering_tablet", ordering_tablet()), ("pos_terminal", pos_terminal()),
+                      ("table_marker", table_marker())):
         g.model(name, els)
         g.item(name, els, 0, 0, 1.2)
         g.wj(os.path.join(g.ASSETS, "blockstates", name + ".json"), {"variants": {
@@ -110,6 +122,7 @@ def data():
         "table_screen": (["GGG", "IRI", "III"], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone"}),
         "ordering_tablet": (["GGG", "GRG", " I "], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone"}),
         "pos_terminal": ([" G ", "IRI", "ICI"], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone", "C": "chest"}),
+        "table_marker": ([" P ", " I ", "III"], {"P": "paper", "I": "iron_ingot"}),
     }
     for name, (pattern, key) in recipes.items():
         g.wj(os.path.join(g.DATA, "recipes", name + ".json"), {
@@ -200,12 +213,18 @@ def data():
         gui + "kitchen.counter": "Counter",
         gui + "kiosk.my_orders": "My orders", gui + "kiosk.order_n": "Order #%1$s - %2$s plate(s)",
         gui + "table.status_pickup": "Ready! Pick it up at the counter.",
-        gui + "kiosk.help_1": "Click a food card to order it, then press Yes.",
-        gui + "kiosk.help_2": "Right-click a card to take one out.",
-        gui + "kiosk.help_3": "The tabs sort and filter the menu.",
-        gui + "kiosk.help_4": "Order List shows your basket.",
-        gui + "kiosk.help_5": "Checkout pays and gives you an order number.",
-        gui + "kiosk.help_6": "Pick your food up at the counter.",
+        gui + "kiosk.help_1": "Click a food to add it to your cart.",
+        gui + "kiosk.help_2": "Right-click a food to take one out.",
+        gui + "kiosk.help_3": "The buttons along the bottom pick a category.",
+        gui + "kiosk.help_4": "Cart shows your food and your orders.",
+        gui + "kiosk.help_5": "Check Out: choose a table or Pickup.",
+        gui + "kiosk.help_6": "Then press Yes to pay.",
+        gui + "kiosk.title": "Order here", gui + "kiosk.cart": "Cart %s",
+        gui + "kiosk.cart_total": "Total: %1$s %2$s",
+        gui + "kiosk.tab_entree": "Entree", gui + "kiosk.tab_drinks": "Drinks", gui + "kiosk.tab_sides": "Sides",
+        gui + "kiosk.tab_dessert": "Desserts", gui + "kiosk.tab_all": "All", gui + "kiosk.check_out": "Check Out",
+        gui + "kiosk.call_staff": "Call staff",
+        msg + "marker_not_linked": "This table marker isn't linked to a restaurant yet.",
         gui + "pos.pickup": "Pickup", gui + "pos.charge": "Charge", gui + "pos.charge_now": "Charge now?",
         gui + "pos.help_1": "Click a food card to add it, then press Yes.",
         gui + "pos.help_2": "Right-click a card to take one off.",
