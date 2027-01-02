@@ -233,7 +233,7 @@ or `SimpleContainerBlockEntity` and override `writeData` / `readData`.
 
 ## Restaurant system
 
-Six blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounted), the **Table Screen** (the customers' tablet), the **Self-Service Ordering Tablet** the **POS Order Terminal** and the **Table Marker** (a table without a screen).
+Seven blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounted), the **Table Screen** (the customers' tablet), the **Self-Service Ordering Tablet** the **POS Order Terminal** the **Table Marker** (a table without a screen) and the **Restaurant Menu Board** (wall mounted).
 
 **Setting up (owner)**
 1. Place the Restaurant Server; you become its owner (only you, or a creative op, can break it).
@@ -246,6 +246,8 @@ Six blocks: the **Restaurant Server**, the **Kitchen Order Screen** (wall mounte
 **Self-Service Ordering Tablet** and **POS Order Terminal**: link them with the Link Tool like a table screen (they take no table number). On the tablet, customers add food to a cart, choose a table or Pickup in the Check Out box and pay from their inventory. Pickup orders get an order number and a message when ready. Up to 3 open pickup orders per customer. On the POS terminal, staff choose a table or Pickup with < and >, then press Charge. The payment comes from the inventory of whoever presses it, so take the customer's money first. Anyone can use a POS terminal. A restaurant can have 24 takeaway orders open.
 
 **Table Marker**: link it with the Link Tool like a table screen. It gets a table number, shown on both sides, which the tablet and the POS terminal can order for.
+
+**Restaurant Menu Board**: place boards side by side and above each other and they join into one large board. Link any one of them with the Link Tool. It lists every dish with its price, by category; if they don't fit, the pages turn every 5 seconds. A board can be up to 8 wide and 6 high.
 
 **Staff** (right-click a Kitchen Order Screen): each ticket shows the table, its age, the dishes, and one button: Start, then Ready, then Serve (which removes the ticket). Staff calls show at the top, with a Clear button.
 

@@ -9,7 +9,8 @@ import gen_climate as g
 c = g.cube
 NAMES = {"restaurant_server": "Restaurant Server", "kitchen_screen": "Kitchen Order Screen", "table_screen": "Table Screen",
          "ordering_tablet": "Self-Service Ordering Tablet", "pos_terminal": "POS Order Terminal",
-         "table_marker": "Table Marker"}
+         "table_marker": "Table Marker",
+         "menu_board": "Restaurant Menu Board"}
 
 
 def server():
@@ -91,7 +92,16 @@ def table_marker():
     ]
 
 
+def menu_board():
+    # a plain panel covering the whole block face, so joined boards look like one (MenuBoardRenderer draws on it)
+    return [c((0, 0, 14), (16, 16, 16), "k")]
+
+
 def models():
+    g.model("menu_board", menu_board())
+    g.item("menu_board", menu_board(), 0, -7, 1.0)
+    g.wj(os.path.join(g.ASSETS, "blockstates", "menu_board.json"), {"variants": {
+        f"facing={f}": {"model": g.T("menu_board"), "y": y} for f, y in g.YROT}})
     g.model("restaurant_server", server())
     g.item("restaurant_server", server(), 0, 0, 1.0)
     g.wj(os.path.join(g.ASSETS, "blockstates", "restaurant_server.json"), {"variants": {
@@ -123,6 +133,7 @@ def data():
         "ordering_tablet": (["GGG", "GRG", " I "], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone"}),
         "pos_terminal": ([" G ", "IRI", "ICI"], {"G": "glass_pane", "I": "iron_ingot", "R": "redstone", "C": "chest"}),
         "table_marker": ([" P ", " I ", "III"], {"P": "paper", "I": "iron_ingot"}),
+        "menu_board": (["GGG", "IPI"], {"G": "glass_pane", "I": "iron_ingot", "P": "paper"}),
     }
     for name, (pattern, key) in recipes.items():
         g.wj(os.path.join(g.DATA, "recipes", name + ".json"), {
@@ -211,6 +222,10 @@ def data():
         f"container.{g.MOD}.ordering_tablet": "Self-Service Ordering",
         f"container.{g.MOD}.pos_terminal": "POS Order Terminal",
         gui + "kitchen.counter": "Counter",
+        gui + "board.title": "MENU", gui + "board.not_linked": "Not linked",
+        gui + "board.empty": "No dishes yet",
+        msg + "board_linked": "Menu board linked. Boards joined to it show the same menu.",
+        msg + "board_unlinked": "Menu board unlinked.",
         gui + "kiosk.my_orders": "My orders", gui + "kiosk.order_n": "Order #%1$s - %2$s plate(s)",
         gui + "table.status_pickup": "Ready! Pick it up at the counter.",
         gui + "kiosk.help_1": "Click a food to add it to your cart.",

@@ -57,6 +57,7 @@
     "cc_furniture:smart_camera_doorbell",
     "cc_furniture:ordering_tablet",
     "cc_furniture:pos_terminal",
-    "cc_furniture:table_marker"
+    "cc_furniture:table_marker",
+    "cc_furniture:menu_board"
   ]
 }
