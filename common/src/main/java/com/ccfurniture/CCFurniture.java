@@ -118,6 +118,12 @@ public final class CCFurniture {
 				entries.add(ModBlocks.TABLE_SCREEN);
 				entries.add(ModBlocks.TABLE_MARKER);
 				entries.add(ModBlocks.MENU_BOARD);
+				entries.add(ModBlocks.HOTEL_SERVER);
+				entries.add(ModBlocks.CHECKIN_KIOSK);
+				entries.add(ModBlocks.CHECKIN_TERMINAL);
+				entries.add(ModBlocks.HOTEL_DOOR);
+				entries.add(ModItems.ROOM_CARD);
+				entries.add(ModItems.WRENCH);
 				entries.add(ModBlocks.ORDERING_TABLET);
 				entries.add(ModBlocks.POS_TERMINAL);
 				entries.add(ModBlocks.WATER_TAP);
@@ -171,6 +177,7 @@ public final class CCFurniture {
 
 	public static void registerEvents() {
 		com.ccfurniture.door.DoorAccess.register();
+		com.ccfurniture.hotel.HotelEvents.register();
 		com.ccfurniture.vending.VendingEvents.register();
 		com.ccfurniture.climate.ClimateLinking.register();
 		com.ccfurniture.restaurant.RestaurantEvents.register();

@@ -154,6 +154,14 @@ public final class ModBlocks {
 		new KitchenScreenBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block TABLE_SCREEN = register("table_screen",
 		new TableScreenBlock(metal(MapColor.BLACK).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+	public static final Block HOTEL_SERVER = register("hotel_server",
+		new HotelServerBlock(metal(MapColor.BLUE).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block CHECKIN_KIOSK = register("checkin_kiosk",
+		new HotelKioskBlock(metal(MapColor.BLUE).strength(1.0f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block CHECKIN_TERMINAL = register("checkin_terminal",
+		new HotelTerminalBlock(metal(MapColor.BLUE).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+	public static final Block HOTEL_DOOR = registerTall("hotel_door",
+		new HotelDoorBlock(metal(MapColor.BROWN).strength(3.0f, 1200.0f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
 	public static final Block MENU_BOARD = register("menu_board",
 		new MenuBoardBlock(metal(MapColor.BLACK).strength(1.5f, 3.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
 	public static final Block TABLE_MARKER = register("table_marker",

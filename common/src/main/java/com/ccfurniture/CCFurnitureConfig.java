@@ -21,6 +21,7 @@ public final class CCFurnitureConfig {
 	public static final int DEFAULT_SMARTHOME_MAX_DEVICES = 32;
 	public static final int DEFAULT_KITCHEN_MAX_SCREENS = 16;
 	public static final int DEFAULT_RESTAURANT_MAX_TABLES = 99;
+	public static final int DEFAULT_HOTEL_MAX_DISTANCE = 128;
 	/** The highest each kind of setting may be set to. */
 	private static final int DISTANCE_LIMIT = 10_000, DEVICE_LIMIT = 512, SCREEN_LIMIT = 256, TABLE_LIMIT = 999;
 
@@ -38,6 +39,9 @@ public final class CCFurnitureConfig {
 	public static int smartHomeMaxDistance = DEFAULT_SMARTHOME_MAX_DISTANCE;
 	/** Most devices one smart home server can control. */
 	public static int smartHomeMaxDevices = DEFAULT_SMARTHOME_MAX_DEVICES;
+
+	/** Furthest a check-in desk or hotel door can be from its hotel server, in blocks. */
+	public static int hotelMaxDistance = DEFAULT_HOTEL_MAX_DISTANCE;
 
 	private static final String FILE_NAME = "cc_furniture.properties";
 
@@ -58,8 +62,9 @@ public final class CCFurnitureConfig {
 			restaurantMaxTables = readInt(props, "restaurant_max_tables", DEFAULT_RESTAURANT_MAX_TABLES, 1, TABLE_LIMIT);
 			smartHomeMaxDistance = readInt(props, "smarthome_max_distance", DEFAULT_SMARTHOME_MAX_DISTANCE, 1, DISTANCE_LIMIT);
 			smartHomeMaxDevices = readInt(props, "smarthome_max_devices", DEFAULT_SMARTHOME_MAX_DEVICES, 1, DEVICE_LIMIT);
+			hotelMaxDistance = readInt(props, "hotel_max_distance", DEFAULT_HOTEL_MAX_DISTANCE, 1, DISTANCE_LIMIT);
 			// a file from an older version: rewrite it, keeping the values, so it shows the new settings and limits
-			if (!props.containsKey("kitchen_max_screens")) write(file);
+			if (!props.containsKey("kitchen_max_screens") || !props.containsKey("hotel_max_distance")) write(file);
 		} else {
 			write(file);
 		}
@@ -107,8 +112,11 @@ public final class CCFurnitureConfig {
 
 			# Smart home: the most devices one smart home server can control (1 - 512).
 			smarthome_max_devices=%d
+
+			# Hotel: the furthest a check-in desk or hotel door can be from its hotel server, in blocks (1 - 10000).
+			hotel_max_distance=%d
 			""".formatted(thermostatMaxDistance, thermostatMaxUnits, kitchenMaxDistance, kitchenMaxScreens,
-			restaurantMaxTables, smartHomeMaxDistance, smartHomeMaxDevices);
+			restaurantMaxTables, smartHomeMaxDistance, smartHomeMaxDevices, hotelMaxDistance);
 		try {
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, text, StandardCharsets.UTF_8);
