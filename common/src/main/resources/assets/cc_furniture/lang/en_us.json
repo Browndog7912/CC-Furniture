@@ -664,5 +664,11 @@
   "block.cc_furniture.coffee_table": "Coffee Table",
   "container.cc_furniture.snack_counter": "Snack Counter",
   "gui.cc_furniture.server.max_items": "Max %s",
-  "message.cc_furniture.order_max_items": "This restaurant allows %s item(s) per order."
+  "message.cc_furniture.order_max_items": "This restaurant allows %s item(s) per order.",
+  "block.cc_furniture.menu_board": "Restaurant Menu Board",
+  "gui.cc_furniture.board.title": "MENU",
+  "gui.cc_furniture.board.not_linked": "Not linked",
+  "gui.cc_furniture.board.empty": "No dishes yet",
+  "message.cc_furniture.board_linked": "Menu board linked. Boards joined to it show the same menu.",
+  "message.cc_furniture.board_unlinked": "Menu board unlinked."
 }
